@@ -25,6 +25,11 @@ class DatabaseSeeder extends Seeder
             'password' => 'password',
         ]);
 
+        // email_verified_at is not in the model's $fillable list, so it is set
+        // on the instance instead of being mass-assigned above.
+        $user->email_verified_at = now();
+        $user->save();
+
         // createMany() on the relation stamps user_id itself, so ownership
         // never travels through a factory or a $fillable array.
         $customers = $user->customers()->createMany(
