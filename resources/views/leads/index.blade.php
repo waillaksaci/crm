@@ -17,8 +17,9 @@
 
                 <div class="px-6 py-4 border-b border-gray-200 flex flex-wrap items-center gap-2">
                     @php
+                        $status ??= '';
                         $filters = [
-                            null => 'All',
+                            '' => 'All',
                             'new' => 'New',
                             'contacted' => 'Contacted',
                             'qualified' => 'Qualified',

@@ -21,9 +21,6 @@ class LeadController extends Controller
      */
     private const FILTERABLE_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted'];
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Lead::class);
@@ -43,9 +40,6 @@ class LeadController extends Controller
         return view('leads.index', compact('leads', 'status'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(): View
     {
         $this->authorize('create', Lead::class);
@@ -53,9 +47,6 @@ class LeadController extends Controller
         return view('leads.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreLeadRequest $request): RedirectResponse
     {
         $this->authorize('create', Lead::class);
@@ -67,9 +58,6 @@ class LeadController extends Controller
             ->with('success', 'Lead created.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Lead $lead): View
     {
         $this->authorize('view', $lead);
@@ -77,9 +65,6 @@ class LeadController extends Controller
         return view('leads.show', compact('lead'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Lead $lead): View
     {
         $this->authorize('update', $lead);
@@ -87,9 +72,6 @@ class LeadController extends Controller
         return view('leads.edit', compact('lead'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(StoreLeadRequest $request, Lead $lead): RedirectResponse
     {
         $this->authorize('update', $lead);
@@ -101,9 +83,6 @@ class LeadController extends Controller
             ->with('success', 'Lead updated.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Lead $lead): RedirectResponse
     {
         $this->authorize('delete', $lead);

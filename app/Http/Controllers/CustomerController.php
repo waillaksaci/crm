@@ -15,9 +15,6 @@ class CustomerController extends Controller
     // below depends on it.
     use AuthorizesRequests;
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Customer::class);
@@ -34,9 +31,6 @@ class CustomerController extends Controller
         return view('customers.index', compact('customers'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(): View
     {
         $this->authorize('create', Customer::class);
@@ -44,9 +38,6 @@ class CustomerController extends Controller
         return view('customers.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreCustomerRequest $request): RedirectResponse
     {
         $this->authorize('create', Customer::class);
@@ -58,9 +49,6 @@ class CustomerController extends Controller
             ->with('success', 'Customer created.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Customer $customer): View
     {
         $this->authorize('view', $customer);
@@ -70,9 +58,6 @@ class CustomerController extends Controller
         return view('customers.show', compact('customer'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Customer $customer): View
     {
         $this->authorize('update', $customer);
@@ -80,9 +65,6 @@ class CustomerController extends Controller
         return view('customers.edit', compact('customer'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(StoreCustomerRequest $request, Customer $customer): RedirectResponse
     {
         $this->authorize('update', $customer);
@@ -94,9 +76,6 @@ class CustomerController extends Controller
             ->with('success', 'Customer updated.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Customer $customer): RedirectResponse
     {
         $this->authorize('delete', $customer);

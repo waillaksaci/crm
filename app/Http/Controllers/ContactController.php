@@ -13,9 +13,6 @@ class ContactController extends Controller
 {
     use AuthorizesRequests;
 
-    /**
-     * Show the form for creating a new contact for the given customer.
-     */
     public function create(Customer $customer): View
     {
         $this->authorize('create', [Contact::class, $customer]);
@@ -23,9 +20,6 @@ class ContactController extends Controller
         return view('contacts.create', compact('customer'));
     }
 
-    /**
-     * Store a newly created contact for the given customer.
-     */
     public function store(StoreContactRequest $request, Customer $customer): RedirectResponse
     {
         $this->authorize('create', [Contact::class, $customer]);
@@ -45,9 +39,6 @@ class ContactController extends Controller
             ->with('success', 'Contact added.');
     }
 
-    /**
-     * Show the form for editing the specified contact.
-     */
     public function edit(Contact $contact): View
     {
         $this->authorize('update', $contact);
@@ -55,9 +46,6 @@ class ContactController extends Controller
         return view('contacts.edit', compact('contact'));
     }
 
-    /**
-     * Update the specified contact in storage.
-     */
     public function update(StoreContactRequest $request, Contact $contact): RedirectResponse
     {
         $this->authorize('update', $contact);
@@ -77,9 +65,6 @@ class ContactController extends Controller
             ->with('success', 'Contact updated.');
     }
 
-    /**
-     * Remove the specified contact from storage.
-     */
     public function destroy(Contact $contact): RedirectResponse
     {
         $this->authorize('delete', $contact);

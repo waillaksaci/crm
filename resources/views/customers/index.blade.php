@@ -46,9 +46,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $customer->phone ?? '—' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $customer->industry ?? '—' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $customer->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800' }}">
-                                                {{ ucfirst($customer->status) }}
-                                            </span>
+                                            <x-customer-status-badge :status="$customer->status" />
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-end">{{ $customer->deals_count }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-end">{{ $customer->contacts_count }}</td>

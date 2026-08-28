@@ -18,9 +18,6 @@ class DealController extends Controller
      */
     private const STAGES = ['prospecting', 'qualification', 'proposal', 'negotiation', 'won', 'lost'];
 
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Deal::class);
@@ -39,6 +36,7 @@ class DealController extends Controller
                 $customerId,
                 fn ($query) => $query->where('customer_id', $customerId)
             )
+            ->orderByRaw('expected_close_date is null')
             ->orderBy('expected_close_date')
             ->paginate(20)
             ->withQueryString();
@@ -70,9 +68,6 @@ class DealController extends Controller
         return view('deals.pipeline', compact('board'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(Request $request): View
     {
         $this->authorize('create', Deal::class);
@@ -82,9 +77,6 @@ class DealController extends Controller
         return view('deals.create', compact('customers'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(StoreDealRequest $request): RedirectResponse
     {
         $this->authorize('create', Deal::class);
@@ -96,9 +88,6 @@ class DealController extends Controller
             ->with('success', 'Deal created.');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Deal $deal): View
     {
         $this->authorize('view', $deal);
@@ -108,9 +97,6 @@ class DealController extends Controller
         return view('deals.show', compact('deal'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Request $request, Deal $deal): View
     {
         $this->authorize('update', $deal);
@@ -120,9 +106,6 @@ class DealController extends Controller
         return view('deals.edit', compact('deal', 'customers'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(StoreDealRequest $request, Deal $deal): RedirectResponse
     {
         $this->authorize('update', $deal);
@@ -134,9 +117,6 @@ class DealController extends Controller
             ->with('success', 'Deal updated.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Deal $deal): RedirectResponse
     {
         $this->authorize('delete', $deal);
