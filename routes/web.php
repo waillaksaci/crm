@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DealController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,10 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('leads', LeadController::class);
     Route::post('leads/{lead}/convert', [LeadController::class, 'convert'])->name('leads.convert');
+
+    Route::get('/pipeline', [DealController::class, 'pipeline'])->name('deals.pipeline');
+    Route::patch('deals/{deal}/stage', [DealController::class, 'updateStage'])->name('deals.stage');
+    Route::resource('deals', DealController::class);
 });
 
 require __DIR__.'/auth.php';

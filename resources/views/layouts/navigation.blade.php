@@ -23,6 +23,14 @@
                     <x-nav-link :href="route('leads.index')" :active="request()->routeIs('leads.*')">
                         {{ __('Leads') }}
                     </x-nav-link>
+
+                    <x-nav-link :href="route('deals.index')" :active="request()->routeIs('deals.*') && ! request()->routeIs('deals.pipeline')">
+                        {{ __('Deals') }}
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('deals.pipeline')" :active="request()->routeIs('deals.pipeline')">
+                        {{ __('Pipeline') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -85,6 +93,14 @@
 
             <x-responsive-nav-link :href="route('leads.index')" :active="request()->routeIs('leads.*')">
                 {{ __('Leads') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('deals.index')" :active="request()->routeIs('deals.*') && ! request()->routeIs('deals.pipeline')">
+                {{ __('Deals') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('deals.pipeline')" :active="request()->routeIs('deals.pipeline')">
+                {{ __('Pipeline') }}
             </x-responsive-nav-link>
         </div>
 

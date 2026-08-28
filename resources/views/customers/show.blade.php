@@ -156,7 +156,11 @@
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @foreach ($customer->deals as $deal)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $deal->title }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <a href="{{ route('deals.show', $deal) }}" class="text-indigo-600 hover:text-indigo-900">
+                                                {{ $deal->title }}
+                                            </a>
+                                        </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-end">{{ number_format($deal->value, 2) }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <span @class([
