@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\DB;
 
 class Contact extends Model
 {
@@ -30,5 +31,19 @@ class Contact extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * Make this contact the sole primary contact for its customer.
+     */
+    public function makePrimary(): void
+    {
+        DB::transaction(function () {
+            $this->customer->contacts()
+                ->where('id', '!=', $this->id)
+                ->update(['is_primary' => false]);
+
+            $this->update(['is_primary' => true]);
+        });
     }
 }

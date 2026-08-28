@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -18,6 +19,13 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::resource('customers', CustomerController::class);
+
+    Route::get('customers/{customer}/contacts/create', [ContactController::class, 'create'])->name('contacts.create');
+    Route::post('customers/{customer}/contacts', [ContactController::class, 'store'])->name('contacts.store');
+
+    Route::get('contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
+    Route::put('contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
+    Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
 });
 
 require __DIR__.'/auth.php';

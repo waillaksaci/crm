@@ -73,10 +73,14 @@
             </div>
 
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="px-6 pt-6">
+                <div class="px-6 pt-6 flex items-center justify-between">
                     <h3 class="text-lg font-medium text-gray-900">
                         {{ __('Contacts') }} <span class="text-sm font-normal text-gray-500">({{ $customer->contacts->count() }})</span>
                     </h3>
+
+                    <a href="{{ route('contacts.create', $customer) }}">
+                        <x-secondary-button type="button">{{ __('Add Contact') }}</x-secondary-button>
+                    </a>
                 </div>
 
                 @if ($customer->contacts->isEmpty())
@@ -90,6 +94,7 @@
                                     <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Job title') }}</th>
                                     <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Email') }}</th>
                                     <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Phone') }}</th>
+                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
@@ -106,6 +111,20 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $contact->job_title ?? '—' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $contact->email ?? '—' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $contact->phone ?? '—' }}</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-end">
+                                            <a href="{{ route('contacts.edit', $contact) }}" class="text-indigo-600 hover:text-indigo-900">
+                                                {{ __('Edit') }}
+                                            </a>
+                                            <form method="POST" action="{{ route('contacts.destroy', $contact) }}"
+                                                class="inline"
+                                                onsubmit="return confirm('{{ __('Delete this contact? This cannot be undone.') }}');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="ms-3 text-red-600 hover:text-red-900">
+                                                    {{ __('Delete') }}
+                                                </button>
+                                            </form>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
