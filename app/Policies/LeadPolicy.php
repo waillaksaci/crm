@@ -49,6 +49,14 @@ class LeadPolicy
     }
 
     /**
+     * Determine whether the user can convert the model to a customer.
+     */
+    public function convert(User $user, Lead $lead): bool
+    {
+        return $lead->user_id === $user->id && $lead->status !== 'converted';
+    }
+
+    /**
      * Determine whether the user can restore the model.
      */
     public function restore(User $user, Lead $lead): bool

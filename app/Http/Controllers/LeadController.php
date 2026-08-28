@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLeadRequest;
 use App\Models\Lead;
+use App\Services\LeadConversionService;
+use DomainException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -111,5 +113,33 @@ class LeadController extends Controller
         return redirect()
             ->route('leads.index')
             ->with('success', 'Lead deleted.');
+    }
+
+    /**
+     * Convert the specified lead into a customer.
+     */
+    public function convert(Request $request, Lead $lead, LeadConversionService $converter): RedirectResponse
+    {
+        $this->authorize('convert', $lead);
+
+        $data = $request->validate([
+            'deal_title' => ['nullable', 'string', 'max:255'],
+            'deal_value' => ['nullable', 'numeric', 'min:0'],
+        ]);
+
+        $dealData = $data['deal_title'] ? [
+            'title' => $data['deal_title'],
+            'value' => $data['deal_value'] ?? 0,
+        ] : null;
+
+        try {
+            $customer = $converter->convert($lead, $dealData);
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('customers.show', $customer)
+            ->with('success', 'Lead converted to customer.');
     }
 }

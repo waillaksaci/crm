@@ -73,6 +73,41 @@
                 </div>
             </div>
 
+            @if ($lead->status !== 'converted')
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 text-gray-900">
+                        <h3 class="text-lg font-medium text-gray-900">{{ __('Convert to Customer') }}</h3>
+                        <p class="mt-1 text-sm text-gray-500">
+                            {{ __('Turns this lead into a customer with a primary contact. Optionally start an initial deal.') }}
+                        </p>
+
+                        <form method="POST" action="{{ route('leads.convert', $lead) }}" class="mt-4"
+                            onsubmit="return confirm('{{ __('Convert this lead to a customer? This cannot be undone.') }}');">
+                            @csrf
+
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <x-input-label for="deal_title" value="Deal title (optional)" />
+                                    <x-text-input id="deal_title" name="deal_title" type="text" class="mt-1 block w-full"
+                                        value="{{ old('deal_title') }}" />
+                                    <x-input-error :messages="$errors->get('deal_title')" class="mt-2" />
+                                </div>
+                                <div>
+                                    <x-input-label for="deal_value" value="Deal value (optional)" />
+                                    <x-text-input id="deal_value" name="deal_value" type="number" step="0.01" min="0"
+                                        class="mt-1 block w-full" value="{{ old('deal_value') }}" />
+                                    <x-input-error :messages="$errors->get('deal_value')" class="mt-2" />
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-end mt-4">
+                                <x-primary-button>{{ __('Convert to Customer') }}</x-primary-button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            @endif
+
         </div>
     </div>
 </x-app-layout>

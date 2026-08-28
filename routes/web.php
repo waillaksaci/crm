@@ -29,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
 
     Route::resource('leads', LeadController::class);
+    Route::post('leads/{lead}/convert', [LeadController::class, 'convert'])->name('leads.convert');
 });
 
 require __DIR__.'/auth.php';
