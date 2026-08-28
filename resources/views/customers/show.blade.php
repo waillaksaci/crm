@@ -5,9 +5,22 @@
                 {{ $customer->company_name }}
             </h2>
 
-            <a href="{{ route('customers.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
-                {{ __('Back to customers') }}
-            </a>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('customers.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                    {{ __('Back to customers') }}
+                </a>
+
+                <a href="{{ route('customers.edit', $customer) }}">
+                    <x-secondary-button type="button">{{ __('Edit') }}</x-secondary-button>
+                </a>
+
+                <form method="POST" action="{{ route('customers.destroy', $customer) }}"
+                    onsubmit="return confirm('{{ __('Delete this customer? This cannot be undone.') }}');">
+                    @csrf
+                    @method('DELETE')
+                    <x-danger-button type="submit">{{ __('Delete') }}</x-danger-button>
+                </form>
+            </div>
         </div>
     </x-slot>
 

@@ -29,6 +29,14 @@
 
             <!-- Page Content -->
             <main>
+                @if (session('success'))
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                        <div class="bg-green-100 border border-green-200 text-green-800 text-sm rounded-md px-4 py-3">
+                            {{ session('success') }}
+                        </div>
+                    </div>
+                @endif
+
                 {{ $slot }}
             </main>
         </div>

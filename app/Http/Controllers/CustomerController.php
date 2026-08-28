@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCustomerRequest;
 use App\Models\Customer;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -35,17 +37,25 @@ class CustomerController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(): View
     {
-        //
+        $this->authorize('create', Customer::class);
+
+        return view('customers.create');
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreCustomerRequest $request): RedirectResponse
     {
-        //
+        $this->authorize('create', Customer::class);
+
+        $customer = $request->user()->customers()->create($request->validated());
+
+        return redirect()
+            ->route('customers.show', $customer)
+            ->with('success', 'Customer created.');
     }
 
     /**
@@ -63,24 +73,38 @@ class CustomerController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Customer $customer)
+    public function edit(Customer $customer): View
     {
-        //
+        $this->authorize('update', $customer);
+
+        return view('customers.edit', compact('customer'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Customer $customer)
+    public function update(StoreCustomerRequest $request, Customer $customer): RedirectResponse
     {
-        //
+        $this->authorize('update', $customer);
+
+        $customer->update($request->validated());
+
+        return redirect()
+            ->route('customers.show', $customer)
+            ->with('success', 'Customer updated.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Customer $customer)
+    public function destroy(Customer $customer): RedirectResponse
     {
-        //
+        $this->authorize('delete', $customer);
+
+        $customer->delete();
+
+        return redirect()
+            ->route('customers.index')
+            ->with('success', 'Customer deleted.');
     }
 }
