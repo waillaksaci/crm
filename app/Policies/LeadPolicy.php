@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\LeadStatus;
 use App\Models\Lead;
 use App\Models\User;
 
@@ -36,7 +37,7 @@ class LeadPolicy
      */
     public function update(User $user, Lead $lead): bool
     {
-        return $lead->user_id === $user->id && $lead->status !== 'converted';
+        return $lead->user_id === $user->id && $lead->status !== LeadStatus::Converted;
     }
 
     /**
@@ -44,7 +45,7 @@ class LeadPolicy
      */
     public function delete(User $user, Lead $lead): bool
     {
-        return $lead->user_id === $user->id && $lead->status !== 'converted';
+        return $lead->user_id === $user->id && $lead->status !== LeadStatus::Converted;
     }
 
     /**
@@ -52,7 +53,7 @@ class LeadPolicy
      */
     public function convert(User $user, Lead $lead): bool
     {
-        return $lead->user_id === $user->id && $lead->status !== 'converted';
+        return $lead->user_id === $user->id && $lead->status !== LeadStatus::Converted;
     }
 
     /**

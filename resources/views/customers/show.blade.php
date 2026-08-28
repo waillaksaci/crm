@@ -161,14 +161,7 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-end">{{ number_format($deal->value, 2) }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <span @class([
-                                                'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
-                                                'bg-green-100 text-green-800' => $deal->stage === 'won',
-                                                'bg-red-100 text-red-800' => $deal->stage === 'lost',
-                                                'bg-blue-100 text-blue-800' => ! in_array($deal->stage, ['won', 'lost']),
-                                            ])>
-                                                {{ ucfirst($deal->stage) }}
-                                            </span>
+                                            <x-deal-stage-badge :stage="$deal->stage" />
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                             {{ $deal->expected_close_date?->format('M j, Y') ?? '—' }}

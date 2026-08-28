@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\DealStage;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,7 @@ class StoreDealRequest extends FormRequest
                 Rule::exists('customers', 'id')->where('user_id', $this->user()->id),
             ],
             'value' => ['required', 'numeric', 'min:0'],
-            'stage' => ['required', 'in:prospecting,qualification,proposal,negotiation,won,lost'],
+            'stage' => ['required', Rule::enum(DealStage::class)],
             'expected_close_date' => ['nullable', 'date'],
         ];
     }

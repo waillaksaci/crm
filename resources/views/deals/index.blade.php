@@ -28,12 +28,9 @@
                         <select id="stage" name="stage"
                             class="mt-1 block border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
                             <option value="">{{ __('All stages') }}</option>
-                            <option value="prospecting" @selected($stage === 'prospecting')>Prospecting</option>
-                            <option value="qualification" @selected($stage === 'qualification')>Qualification</option>
-                            <option value="proposal" @selected($stage === 'proposal')>Proposal</option>
-                            <option value="negotiation" @selected($stage === 'negotiation')>Negotiation</option>
-                            <option value="won" @selected($stage === 'won')>Won</option>
-                            <option value="lost" @selected($stage === 'lost')>Lost</option>
+                            @foreach (\App\Enums\DealStage::cases() as $case)
+                                <option value="{{ $case->value }}" @selected($stage === $case)>{{ $case->label() }}</option>
+                            @endforeach
                         </select>
                     </div>
 

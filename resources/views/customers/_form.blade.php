@@ -42,11 +42,16 @@
 
 <div class="mt-4">
     <x-input-label for="status" value="Status" />
-    @php $status = old('status', $customer->status ?? 'active'); @endphp
+    @php
+        $status = \App\Enums\CustomerStatus::tryFrom(
+            old('status', $customer->status->value ?? \App\Enums\CustomerStatus::Active->value)
+        ) ?? \App\Enums\CustomerStatus::Active;
+    @endphp
     <select id="status" name="status"
         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-        <option value="active" @selected($status === 'active')>Active</option>
-        <option value="inactive" @selected($status === 'inactive')>Inactive</option>
+        @foreach (\App\Enums\CustomerStatus::cases() as $case)
+            <option value="{{ $case->value }}" @selected($status === $case)>{{ $case->label() }}</option>
+        @endforeach
     </select>
     <x-input-error :messages="$errors->get('status')" class="mt-2" />
 </div>

@@ -52,7 +52,7 @@ class DealPolicy
      */
     public function changeStage(User $user, Deal $deal): bool
     {
-        return $deal->user_id === $user->id && ! in_array($deal->stage, ['won', 'lost'], true);
+        return $deal->user_id === $user->id && ! $deal->stage->isClosed();
     }
 
     /**

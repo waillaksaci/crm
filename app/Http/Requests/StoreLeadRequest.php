@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\LeadStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreLeadRequest extends FormRequest
 {
@@ -29,8 +31,8 @@ class StoreLeadRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
             'source' => ['nullable', 'string', 'max:100'],
-            // "converted" is excluded here — it's only ever set by the conversion process.
-            'status' => ['required', 'in:new,contacted,qualified,unqualified'],
+            // Converted is excluded here — it's only ever set by the conversion process.
+            'status' => ['required', Rule::enum(LeadStatus::class)->only(LeadStatus::selectable())],
         ];
     }
 }

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CustomerStatus;
+use App\Enums\DealStage;
+use App\Enums\LeadStatus;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -14,26 +17,28 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        $closedStages = array_filter(DealStage::cases(), fn (DealStage $stage) => $stage->isClosed());
+
         $customerStats = $user->customers()
-            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active")
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as active', [CustomerStatus::Active->value])
             ->first();
 
         $openPipelineValue = $user->deals()
-            ->whereNotIn('stage', ['won', 'lost'])
+            ->whereNotIn('stage', $closedStages)
             ->sum('value');
 
         $wonThisMonth = $user->deals()
-            ->where('stage', 'won')
+            ->where('stage', DealStage::Won)
             ->whereBetween('updated_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->selectRaw('COUNT(*) as count, COALESCE(SUM(value), 0) as total')
             ->first();
 
         $activeLeadsCount = $user->leads()
-            ->whereNotIn('status', ['converted', 'unqualified'])
+            ->whereNotIn('status', [LeadStatus::Converted, LeadStatus::Unqualified])
             ->count();
 
         $leadStats = $user->leads()
-            ->selectRaw("COUNT(*) as total, SUM(CASE WHEN status = 'converted' THEN 1 ELSE 0 END) as converted")
+            ->selectRaw('COUNT(*) as total, SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as converted', [LeadStatus::Converted->value])
             ->first();
 
         $conversionRate = $leadStats->total > 0
@@ -47,14 +52,14 @@ class DashboardController extends Controller
 
         $upcomingDeals = $user->deals()
             ->with('customer')
-            ->whereNotIn('stage', ['won', 'lost'])
+            ->whereNotIn('stage', $closedStages)
             ->whereNotNull('expected_close_date')
             ->orderBy('expected_close_date')
             ->limit(5)
             ->get();
 
         $newLeads = $user->leads()
-            ->where('status', 'new')
+            ->where('status', LeadStatus::New)
             ->latest()
             ->limit(5)
             ->get();

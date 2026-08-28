@@ -10,7 +10,7 @@
                     {{ __('Back to leads') }}
                 </a>
 
-                @if ($lead->status !== 'converted')
+                @if ($lead->status !== \App\Enums\LeadStatus::Converted)
                     <a href="{{ route('leads.edit', $lead) }}">
                         <x-secondary-button type="button">{{ __('Edit') }}</x-secondary-button>
                     </a>
@@ -29,7 +29,7 @@
     <div class="py-12">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            @if ($lead->status === 'converted' && $lead->customer)
+            @if ($lead->status === \App\Enums\LeadStatus::Converted && $lead->customer)
                 <div class="bg-green-50 border border-green-200 text-green-800 text-sm rounded-md px-4 py-3">
                     {{ __('This lead was converted to a customer.') }}
                     <a href="{{ route('customers.show', $lead->customer) }}" class="font-medium underline hover:text-green-900">
@@ -73,7 +73,7 @@
                 </div>
             </div>
 
-            @if ($lead->status !== 'converted')
+            @if ($lead->status !== \App\Enums\LeadStatus::Converted)
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Convert to Customer') }}</h3>

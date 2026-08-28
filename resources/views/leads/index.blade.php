@@ -17,24 +17,21 @@
 
                 <div class="px-6 py-4 border-b border-gray-200 flex flex-wrap items-center gap-2">
                     @php
-                        $status ??= '';
-                        $filters = [
-                            '' => 'All',
-                            'new' => 'New',
-                            'contacted' => 'Contacted',
-                            'qualified' => 'Qualified',
-                            'unqualified' => 'Unqualified',
-                            'converted' => 'Converted',
-                        ];
+                        $filters = collect([['value' => null, 'label' => 'All']])->concat(
+                            collect(\App\Enums\LeadStatus::cases())->map(fn ($case) => [
+                                'value' => $case,
+                                'label' => $case->label(),
+                            ])
+                        );
                     @endphp
-                    @foreach ($filters as $value => $label)
-                        <a href="{{ route('leads.index', $value ? ['status' => $value] : []) }}"
+                    @foreach ($filters as $filter)
+                        <a href="{{ route('leads.index', $filter['value'] ? ['status' => $filter['value']->value] : []) }}"
                             @class([
                                 'px-3 py-1 rounded-full text-sm font-medium',
-                                'bg-gray-800 text-white' => $status === $value,
-                                'bg-gray-100 text-gray-700 hover:bg-gray-200' => $status !== $value,
+                                'bg-gray-800 text-white' => $status === $filter['value'],
+                                'bg-gray-100 text-gray-700 hover:bg-gray-200' => $status !== $filter['value'],
                             ])>
-                            {{ __($label) }}
+                            {{ __($filter['label']) }}
                         </a>
                     @endforeach
                 </div>
@@ -62,7 +59,7 @@
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
                                 @foreach ($leads as $lead)
-                                    <tr @class(['bg-green-50/60' => $lead->status === 'converted', 'hover:bg-gray-50' => $lead->status !== 'converted'])>
+                                    <tr @class(['bg-green-50/60' => $lead->status === \App\Enums\LeadStatus::Converted, 'hover:bg-gray-50' => $lead->status !== \App\Enums\LeadStatus::Converted])>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                             <a href="{{ route('leads.show', $lead) }}" class="text-indigo-600 hover:text-indigo-900">
                                                 {{ $lead->name }}
@@ -74,7 +71,7 @@
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $lead->source ?? '—' }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap">
                                             <x-lead-status-badge :status="$lead->status" />
-                                            @if ($lead->status === 'converted' && $lead->customer)
+                                            @if ($lead->status === \App\Enums\LeadStatus::Converted && $lead->customer)
                                                 <a href="{{ route('customers.show', $lead->customer) }}" class="ms-2 text-xs text-indigo-600 hover:text-indigo-900 underline">
                                                     {{ __('View customer') }}
                                                 </a>
@@ -82,7 +79,7 @@
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $lead->created_at->format('M j, Y') }}</td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-end">
-                                            @if ($lead->status !== 'converted')
+                                            @if ($lead->status !== \App\Enums\LeadStatus::Converted)
                                                 <a href="{{ route('leads.edit', $lead) }}" class="text-indigo-600 hover:text-indigo-900">
                                                     {{ __('Edit') }}
                                                 </a>

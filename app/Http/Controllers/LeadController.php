@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\LeadStatus;
 use App\Http\Requests\StoreLeadRequest;
 use App\Models\Lead;
 use App\Services\LeadConversionService;
@@ -15,22 +16,16 @@ class LeadController extends Controller
 {
     use AuthorizesRequests;
 
-    /**
-     * The statuses a lead can be filtered by on the index page. Includes
-     * "converted", unlike the statuses selectable on the create/edit form.
-     */
-    private const FILTERABLE_STATUSES = ['new', 'contacted', 'qualified', 'unqualified', 'converted'];
-
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Lead::class);
 
-        $status = $request->query('status');
+        $status = LeadStatus::tryFrom((string) $request->query('status'));
 
         $leads = $request->user()
             ->leads()
             ->when(
-                in_array($status, self::FILTERABLE_STATUSES, true),
+                $status,
                 fn ($query) => $query->where('status', $status)
             )
             ->orderByDesc('created_at')

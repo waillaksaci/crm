@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\CustomerStatus;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreCustomerRequest extends FormRequest
 {
@@ -30,7 +32,7 @@ class StoreCustomerRequest extends FormRequest
             'website' => ['nullable', 'url', 'max:255'],
             'industry' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:1000'],
-            'status' => ['required', 'in:active,inactive'],
+            'status' => ['required', Rule::enum(CustomerStatus::class)],
         ];
     }
 

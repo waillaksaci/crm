@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Enums\CustomerStatus;
+use App\Enums\DealStage;
+use App\Enums\LeadStatus;
 use App\Models\Customer;
 use App\Models\Lead;
 use DomainException;
@@ -18,7 +21,7 @@ class LeadConversionService
         return DB::transaction(function () use ($lead, $dealData) {
             $lead = Lead::query()->lockForUpdate()->findOrFail($lead->id);
 
-            if ($lead->status === 'converted') {
+            if ($lead->status === LeadStatus::Converted) {
                 throw new DomainException('This lead has already been converted.');
             }
 
@@ -26,7 +29,7 @@ class LeadConversionService
                 'company_name' => $lead->company ?: $lead->name,
                 'email' => $lead->email,
                 'phone' => $lead->phone,
-                'status' => 'active',
+                'status' => CustomerStatus::Active,
             ]);
 
             [$firstName, $lastName] = $this->splitName($lead->name);
@@ -44,11 +47,11 @@ class LeadConversionService
                     'customer_id' => $customer->id,
                     'title' => $dealData['title'],
                     'value' => $dealData['value'] ?? 0,
-                    'stage' => 'prospecting',
+                    'stage' => DealStage::Prospecting,
                 ]);
             }
 
-            $lead->status = 'converted';
+            $lead->status = LeadStatus::Converted;
             $lead->converted_at = now();
             $lead->customer_id = $customer->id;
             $lead->save();

@@ -2,34 +2,31 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DealStage;
 use App\Http\Requests\StoreDealRequest;
 use App\Models\Deal;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DealController extends Controller
 {
     use AuthorizesRequests;
 
-    /**
-     * The valid pipeline stages, in pipeline order.
-     */
-    private const STAGES = ['prospecting', 'qualification', 'proposal', 'negotiation', 'won', 'lost'];
-
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Deal::class);
 
-        $stage = $request->query('stage');
+        $stage = DealStage::tryFrom((string) $request->query('stage'));
         $customerId = $request->query('customer');
 
         $deals = $request->user()
             ->deals()
             ->with('customer')
             ->when(
-                in_array($stage, self::STAGES, true),
+                $stage,
                 fn ($query) => $query->where('stage', $stage)
             )
             ->when(
@@ -55,10 +52,11 @@ class DealController extends Controller
 
         $deals = $request->user()->deals()->with('customer')->get();
 
-        $board = collect(self::STAGES)->mapWithKeys(function (string $stage) use ($deals) {
+        $board = collect(DealStage::cases())->mapWithKeys(function (DealStage $stage) use ($deals) {
             $stageDeals = $deals->where('stage', $stage);
 
-            return [$stage => [
+            return [$stage->value => [
+                'stage' => $stage,
                 'deals' => $stageDeals,
                 'count' => $stageDeals->count(),
                 'total' => $stageDeals->sum('value'),
@@ -136,7 +134,7 @@ class DealController extends Controller
         $this->authorize('changeStage', $deal);
 
         $data = $request->validate([
-            'stage' => ['required', 'in:'.implode(',', self::STAGES)],
+            'stage' => ['required', Rule::enum(DealStage::class)],
         ]);
 
         $deal->update($data);

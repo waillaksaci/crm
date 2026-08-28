@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\DealStage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +24,7 @@ class Deal extends Model
     {
         return [
             'value' => 'decimal:2',
+            'stage' => DealStage::class,
             'expected_close_date' => 'date',
         ];
     }

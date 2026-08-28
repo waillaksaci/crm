@@ -35,13 +35,16 @@
 
 <div class="mt-4">
     <x-input-label for="status" value="Status" />
-    @php $status = old('status', $lead->status ?? 'new'); @endphp
+    @php
+        $status = \App\Enums\LeadStatus::tryFrom(
+            old('status', $lead->status->value ?? \App\Enums\LeadStatus::New->value)
+        ) ?? \App\Enums\LeadStatus::New;
+    @endphp
     <select id="status" name="status"
         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-        <option value="new" @selected($status === 'new')>New</option>
-        <option value="contacted" @selected($status === 'contacted')>Contacted</option>
-        <option value="qualified" @selected($status === 'qualified')>Qualified</option>
-        <option value="unqualified" @selected($status === 'unqualified')>Unqualified</option>
+        @foreach (\App\Enums\LeadStatus::selectable() as $case)
+            <option value="{{ $case->value }}" @selected($status === $case)>{{ $case->label() }}</option>
+        @endforeach
     </select>
     <x-input-error :messages="$errors->get('status')" class="mt-2" />
 </div>

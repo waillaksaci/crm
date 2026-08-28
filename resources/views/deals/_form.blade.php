@@ -29,15 +29,16 @@
 
 <div class="mt-4">
     <x-input-label for="stage" value="Stage" />
-    @php $stage = old('stage', $deal->stage ?? 'prospecting'); @endphp
+    @php
+        $stage = \App\Enums\DealStage::tryFrom(
+            old('stage', $deal->stage->value ?? \App\Enums\DealStage::Prospecting->value)
+        ) ?? \App\Enums\DealStage::Prospecting;
+    @endphp
     <select id="stage" name="stage"
         class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-        <option value="prospecting" @selected($stage === 'prospecting')>Prospecting</option>
-        <option value="qualification" @selected($stage === 'qualification')>Qualification</option>
-        <option value="proposal" @selected($stage === 'proposal')>Proposal</option>
-        <option value="negotiation" @selected($stage === 'negotiation')>Negotiation</option>
-        <option value="won" @selected($stage === 'won')>Won</option>
-        <option value="lost" @selected($stage === 'lost')>Lost</option>
+        @foreach (\App\Enums\DealStage::cases() as $case)
+            <option value="{{ $case->value }}" @selected($stage === $case)>{{ $case->label() }}</option>
+        @endforeach
     </select>
     <x-input-error :messages="$errors->get('stage')" class="mt-2" />
 </div>

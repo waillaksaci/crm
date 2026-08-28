@@ -21,11 +21,11 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="overflow-x-auto pb-4">
                 <div class="flex gap-4 min-w-max">
-                    @foreach ($board as $stage => $data)
+                    @foreach ($board as $data)
                         <div class="w-72 shrink-0 bg-gray-50 rounded-lg border border-gray-200">
                             <div class="p-4 border-b border-gray-200">
                                 <div class="flex items-center justify-between">
-                                    <x-deal-stage-badge :stage="$stage" />
+                                    <x-deal-stage-badge :stage="$data['stage']" />
                                     <span class="text-xs text-gray-500">{{ $data['count'] }}</span>
                                 </div>
                                 <p class="mt-1 text-sm font-semibold text-gray-900">

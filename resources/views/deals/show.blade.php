@@ -60,7 +60,7 @@
                 </div>
             </div>
 
-            @unless (in_array($deal->stage, ['won', 'lost'], true))
+            @unless ($deal->stage->isClosed())
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                     <div class="p-6 text-gray-900">
                         <h3 class="text-lg font-medium text-gray-900">{{ __('Change Stage') }}</h3>
@@ -73,12 +73,9 @@
                                 <x-input-label for="stage" value="Stage" />
                                 <select id="stage" name="stage"
                                     class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
-                                    <option value="prospecting" @selected($deal->stage === 'prospecting')>Prospecting</option>
-                                    <option value="qualification" @selected($deal->stage === 'qualification')>Qualification</option>
-                                    <option value="proposal" @selected($deal->stage === 'proposal')>Proposal</option>
-                                    <option value="negotiation" @selected($deal->stage === 'negotiation')>Negotiation</option>
-                                    <option value="won" @selected($deal->stage === 'won')>Won</option>
-                                    <option value="lost" @selected($deal->stage === 'lost')>Lost</option>
+                                    @foreach (\App\Enums\DealStage::cases() as $case)
+                                        <option value="{{ $case->value }}" @selected($deal->stage === $case)>{{ $case->label() }}</option>
+                                    @endforeach
                                 </select>
                                 <x-input-error :messages="$errors->get('stage')" class="mt-2" />
                             </div>

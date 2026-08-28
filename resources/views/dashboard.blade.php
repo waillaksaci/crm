@@ -46,10 +46,10 @@
                 <h3 class="text-lg font-medium text-gray-900">{{ __('Deals by Stage') }}</h3>
 
                 <div class="mt-4 flex flex-wrap gap-3">
-                    @forelse (['prospecting', 'qualification', 'proposal', 'negotiation', 'won', 'lost'] as $stage)
+                    @forelse (\App\Enums\DealStage::cases() as $stage)
                         <div class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-gray-50 border border-gray-200">
                             <x-deal-stage-badge :stage="$stage" />
-                            <span class="text-sm font-medium text-gray-700">{{ $dealsByStage->get($stage, 0) }}</span>
+                            <span class="text-sm font-medium text-gray-700">{{ $dealsByStage->get($stage->value, 0) }}</span>
                         </div>
                     @empty
                         <p class="text-sm text-gray-500">{{ __('No deals yet.') }}</p>
