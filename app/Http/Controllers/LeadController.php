@@ -101,7 +101,7 @@ class LeadController extends Controller
             'deal_value' => ['nullable', 'numeric', 'min:0'],
         ]);
 
-        $dealData = $data['deal_title'] ? [
+        $dealData = ($data['deal_title'] ?? null) ? [
             'title' => $data['deal_title'],
             'value' => $data['deal_value'] ?? 0,
         ] : null;
