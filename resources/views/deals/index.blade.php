@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="text-2xl font-semibold tracking-tight text-ink">
                 {{ __('Deals') }}
             </h2>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('deals.pipeline') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                <a href="{{ route('deals.pipeline') }}" class="text-sm text-muted hover:text-ink">
                     {{ __('View Pipeline') }}
                 </a>
 
@@ -17,16 +17,16 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="pb-16">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
 
                 <form method="GET" action="{{ route('deals.index') }}"
-                    class="px-6 py-4 border-b border-gray-200 flex flex-wrap items-end gap-4">
+                    class="px-6 py-4 border-b border-divider flex flex-wrap items-end gap-4">
                     <div>
                         <x-input-label for="stage" value="Stage" />
                         <select id="stage" name="stage"
-                            class="mt-1 block border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
+                            class="mt-1 block border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20 text-sm">
                             <option value="">{{ __('All stages') }}</option>
                             @foreach (\App\Enums\DealStage::cases() as $case)
                                 <option value="{{ $case->value }}" @selected($stage === $case)>{{ $case->label() }}</option>
@@ -37,7 +37,7 @@
                     <div>
                         <x-input-label for="customer" value="Customer" />
                         <select id="customer" name="customer"
-                            class="mt-1 block border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm text-sm">
+                            class="mt-1 block border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20 text-sm">
                             <option value="">{{ __('All customers') }}</option>
                             @foreach ($customers as $customer)
                                 <option value="{{ $customer->id }}" @selected((string) $customerId === (string) $customer->id)>
@@ -50,48 +50,49 @@
                     <x-secondary-button type="submit">{{ __('Filter') }}</x-secondary-button>
 
                     @if ($stage || $customerId)
-                        <a href="{{ route('deals.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                        <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-ink">
                             {{ __('Clear filters') }}
                         </a>
                     @endif
                 </form>
 
                 @if ($deals->isEmpty())
-                    <div class="p-6 text-center">
-                        <p class="text-sm text-gray-500">
-                            {{ __('No deals found.') }}
-                        </p>
+                    <div class="px-6 py-16 text-center">
+                        <p class="text-sm text-muted">{{ __('No deals found.') }}</p>
+                        <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">
+                            {{ __('New deal') }}
+                        </a>
                     </div>
                 @else
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-divider">
+                            <thead>
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Title') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Customer') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Value') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Stage') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Expected close') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Title') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Customer') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted">{{ __('Value') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Stage') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Expected close') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="divide-y divide-divider">
                                 @foreach ($deals as $deal)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                            <a href="{{ route('deals.show', $deal) }}" class="text-indigo-600 hover:text-indigo-900">
+                                    <tr class="hover:bg-canvas">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm font-medium">
+                                            <a href="{{ route('deals.show', $deal) }}" class="font-medium text-ink hover:underline">
                                                 {{ $deal->title }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                            <a href="{{ route('customers.show', $deal->customer) }}" class="text-indigo-600 hover:text-indigo-900">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">
+                                            <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-ink hover:underline">
                                                 {{ $deal->customer->company_name }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-end">${{ number_format($deal->value, 2) }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-ink text-end">${{ number_format($deal->value, 2) }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap">
                                             <x-deal-stage-badge :stage="$deal->stage" />
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">
                                             {{ $deal->expected_close_date?->format('M j, Y') ?? '—' }}
                                         </td>
                                     </tr>
@@ -100,7 +101,7 @@
                         </table>
                     </div>
 
-                    <div class="px-6 py-4 border-t border-gray-200">
+                    <div class="px-6 py-4 border-t border-divider">
                         {{ $deals->links() }}
                     </div>
                 @endif

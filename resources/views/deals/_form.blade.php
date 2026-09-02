@@ -9,7 +9,7 @@
     <x-input-label for="customer_id" value="Customer" />
     @php $customerId = old('customer_id', $deal->customer_id ?? ''); @endphp
     <select id="customer_id" name="customer_id"
-        class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+        class="mt-1 block w-full border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20">
         <option value="" disabled @selected($customerId === '')>{{ __('Select a customer') }}</option>
         @foreach ($customers as $customer)
             <option value="{{ $customer->id }}" @selected((string) $customerId === (string) $customer->id)>
@@ -35,7 +35,7 @@
         ) ?? \App\Enums\DealStage::Prospecting;
     @endphp
     <select id="stage" name="stage"
-        class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+        class="mt-1 block w-full border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20">
         @foreach (\App\Enums\DealStage::cases() as $case)
             <option value="{{ $case->value }}" @selected($stage === $case)>{{ $case->label() }}</option>
         @endforeach

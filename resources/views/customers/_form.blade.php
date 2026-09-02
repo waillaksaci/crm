@@ -36,7 +36,7 @@
 <div class="mt-4">
     <x-input-label for="address" value="Address" />
     <textarea id="address" name="address" rows="3"
-        class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">{{ old('address', $customer->address ?? '') }}</textarea>
+        class="mt-1 block w-full border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20">{{ old('address', $customer->address ?? '') }}</textarea>
     <x-input-error :messages="$errors->get('address')" class="mt-2" />
 </div>
 
@@ -48,7 +48,7 @@
         ) ?? \App\Enums\CustomerStatus::Active;
     @endphp
     <select id="status" name="status"
-        class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+        class="mt-1 block w-full border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20">
         @foreach (\App\Enums\CustomerStatus::cases() as $case)
             <option value="{{ $case->value }}" @selected($status === $case)>{{ $case->label() }}</option>
         @endforeach

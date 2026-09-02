@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="text-2xl font-semibold tracking-tight text-ink">
                 {{ $lead->name }}
             </h2>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('leads.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                <a href="{{ route('leads.index') }}" class="text-sm text-muted hover:text-ink">
                     {{ __('Back to leads') }}
                 </a>
 
@@ -26,58 +26,58 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="pb-16">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
             @if ($lead->status === \App\Enums\LeadStatus::Converted && $lead->customer)
-                <div class="bg-green-50 border border-green-200 text-green-800 text-sm rounded-md px-4 py-3">
+                <div class="bg-badge-green/10 border border-badge-green/20 text-badge-green text-sm rounded-md px-4 py-3">
                     {{ __('This lead was converted to a customer.') }}
-                    <a href="{{ route('customers.show', $lead->customer) }}" class="font-medium underline hover:text-green-900">
+                    <a href="{{ route('customers.show', $lead->customer) }}" class="font-medium underline hover:no-underline">
                         {{ __('View :company', ['company' => $lead->customer->company_name]) }}
                     </a>
                 </div>
             @endif
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    <h3 class="text-lg font-medium text-gray-900">{{ __('Details') }}</h3>
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
+                <div class="p-6">
+                    <h3 class="text-base font-semibold text-ink">{{ __('Details') }}</h3>
 
                     <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Company') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $lead->company ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Company') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $lead->company ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Status') }}</dt>
+                            <dt class="text-sm font-medium text-muted">{{ __('Status') }}</dt>
                             <dd class="mt-1">
                                 <x-lead-status-badge :status="$lead->status" />
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Email') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $lead->email ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Email') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $lead->email ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Phone') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $lead->phone ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Phone') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $lead->phone ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Source') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $lead->source ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Source') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $lead->source ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Created') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $lead->created_at->format('M j, Y') }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Created') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $lead->created_at->format('M j, Y') }}</dd>
                         </div>
                     </dl>
                 </div>
             </div>
 
             @if ($lead->status !== \App\Enums\LeadStatus::Converted)
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6 text-gray-900">
-                        <h3 class="text-lg font-medium text-gray-900">{{ __('Convert to Customer') }}</h3>
-                        <p class="mt-1 text-sm text-gray-500">
+                <div class="bg-surface border border-line overflow-hidden rounded-md">
+                    <div class="p-6">
+                        <h3 class="text-base font-semibold text-ink">{{ __('Convert to Customer') }}</h3>
+                        <p class="mt-1 text-sm text-muted">
                             {{ __('Turns this lead into a customer with a primary contact. Optionally start an initial deal.') }}
                         </p>
 

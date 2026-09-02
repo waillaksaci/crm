@@ -26,12 +26,10 @@ enum DealStage: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Prospecting => 'bg-gray-100 text-gray-800',
-            self::Qualification => 'bg-blue-100 text-blue-800',
-            self::Proposal => 'bg-amber-100 text-amber-800',
-            self::Negotiation => 'bg-purple-100 text-purple-800',
-            self::Won => 'bg-green-100 text-green-800',
-            self::Lost => 'bg-red-100 text-red-800',
+            self::Prospecting => 'bg-badge-slate/10 text-badge-slate',
+            self::Qualification, self::Proposal, self::Negotiation => 'bg-badge-amber/10 text-badge-amber',
+            self::Won => 'bg-badge-green/10 text-badge-green',
+            self::Lost => 'bg-badge-red/10 text-badge-red',
         };
     }
 

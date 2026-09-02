@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="text-2xl font-semibold tracking-tight text-ink">
                 {{ __('Customers') }}
             </h2>
 
@@ -11,52 +11,53 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="pb-16">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
                 @if ($customers->isEmpty())
-                    <div class="p-6 text-center">
-                        <p class="text-sm text-gray-500">
-                            {{ __('No customers yet.') }}
-                        </p>
+                    <div class="px-6 py-16 text-center">
+                        <p class="text-sm text-muted">{{ __('No customers yet.') }}</p>
+                        <a href="{{ route('customers.create') }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">
+                            {{ __('New customer') }}
+                        </a>
                     </div>
                 @else
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-divider">
+                            <thead>
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Company') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Email') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Phone') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Industry') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Status') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Deals') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Contacts') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Company') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Email') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Phone') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Industry') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Status') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted">{{ __('Deals') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted">{{ __('Contacts') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="divide-y divide-divider">
                                 @foreach ($customers as $customer)
-                                    <tr class="hover:bg-gray-50">
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                            <a href="{{ route('customers.show', $customer) }}" class="text-indigo-600 hover:text-indigo-900">
+                                    <tr class="hover:bg-canvas">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm font-medium">
+                                            <a href="{{ route('customers.show', $customer) }}" class="font-medium text-ink hover:underline">
                                                 {{ $customer->company_name }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $customer->email ?? '—' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $customer->phone ?? '—' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $customer->industry ?? '—' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $customer->email ?? '—' }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $customer->phone ?? '—' }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $customer->industry ?? '—' }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap">
                                             <x-customer-status-badge :status="$customer->status" />
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-end">{{ $customer->deals_count }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-end">{{ $customer->contacts_count }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted text-end">{{ $customer->deals_count }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted text-end">{{ $customer->contacts_count }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
 
-                    <div class="px-6 py-4 border-t border-gray-200">
+                    <div class="px-6 py-4 border-t border-divider">
                         {{ $customers->links() }}
                     </div>
                 @endif

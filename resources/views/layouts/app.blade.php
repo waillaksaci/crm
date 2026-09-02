@@ -14,14 +14,14 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
+    <body class="font-sans antialiased text-ink">
+        <div class="min-h-screen bg-canvas">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
             @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header>
+                    <div class="max-w-7xl mx-auto pt-12 pb-8 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>
                 </header>
@@ -30,16 +30,16 @@
             <!-- Page Content -->
             <main>
                 @if (session('success'))
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-                        <div class="bg-green-100 border border-green-200 text-green-800 text-sm rounded-md px-4 py-3">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+                        <div class="bg-badge-green/10 border border-badge-green/20 text-badge-green text-sm rounded-md px-4 py-3">
                             {{ session('success') }}
                         </div>
                     </div>
                 @endif
 
                 @if (session('error'))
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-                        <div class="bg-red-100 border border-red-200 text-red-800 text-sm rounded-md px-4 py-3">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+                        <div class="bg-badge-red/10 border border-badge-red/20 text-badge-red text-sm rounded-md px-4 py-3">
                             {{ session('error') }}
                         </div>
                     </div>

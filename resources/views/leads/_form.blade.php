@@ -41,7 +41,7 @@
         ) ?? \App\Enums\LeadStatus::New;
     @endphp
     <select id="status" name="status"
-        class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+        class="mt-1 block w-full border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20">
         @foreach (\App\Enums\LeadStatus::selectable() as $case)
             <option value="{{ $case->value }}" @selected($status === $case)>{{ $case->label() }}</option>
         @endforeach

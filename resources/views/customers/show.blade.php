@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            <h2 class="text-2xl font-semibold tracking-tight text-ink">
                 {{ $customer->company_name }}
             </h2>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('customers.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                <a href="{{ route('customers.index') }}" class="text-sm text-muted hover:text-ink">
                     {{ __('Back to customers') }}
                 </a>
 
@@ -24,27 +24,27 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="pb-16">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
-                    <h3 class="text-lg font-medium text-gray-900">{{ __('Details') }}</h3>
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
+                <div class="p-6">
+                    <h3 class="text-base font-semibold text-ink">{{ __('Details') }}</h3>
 
                     <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Email') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $customer->email ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Email') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $customer->email ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Phone') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $customer->phone ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Phone') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $customer->phone ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Website') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">
+                            <dt class="text-sm font-medium text-muted">{{ __('Website') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">
                                 @if ($customer->website)
-                                    <a href="{{ $customer->website }}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-900">
+                                    <a href="{{ $customer->website }}" target="_blank" rel="noopener noreferrer" class="font-medium text-ink hover:underline">
                                         {{ $customer->website }}
                                     </a>
                                 @else
@@ -53,27 +53,27 @@
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Industry') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900">{{ $customer->industry ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Industry') }}</dt>
+                            <dd class="mt-1 text-sm text-ink">{{ $customer->industry ?? '—' }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Status') }}</dt>
+                            <dt class="text-sm font-medium text-muted">{{ __('Status') }}</dt>
                             <dd class="mt-1">
                                 <x-customer-status-badge :status="$customer->status" />
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500">{{ __('Address') }}</dt>
-                            <dd class="mt-1 text-sm text-gray-900 whitespace-pre-line">{{ $customer->address ?? '—' }}</dd>
+                            <dt class="text-sm font-medium text-muted">{{ __('Address') }}</dt>
+                            <dd class="mt-1 text-sm text-ink whitespace-pre-line">{{ $customer->address ?? '—' }}</dd>
                         </div>
                     </dl>
                 </div>
             </div>
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
                 <div class="px-6 pt-6 flex items-center justify-between">
-                    <h3 class="text-lg font-medium text-gray-900">
-                        {{ __('Contacts') }} <span class="text-sm font-normal text-gray-500">({{ $customer->contacts->count() }})</span>
+                    <h3 class="text-base font-semibold text-ink">
+                        {{ __('Contacts') }} <span class="text-sm font-normal text-muted">({{ $customer->contacts->count() }})</span>
                     </h3>
 
                     <a href="{{ route('contacts.create', $customer) }}">
@@ -82,35 +82,40 @@
                 </div>
 
                 @if ($customer->contacts->isEmpty())
-                    <p class="p-6 text-sm text-gray-500">{{ __('No contacts for this customer.') }}</p>
+                    <div class="px-6 py-10">
+                        <p class="text-sm text-muted">{{ __('No contacts for this customer.') }}</p>
+                        <a href="{{ route('contacts.create', $customer) }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">
+                            {{ __('Add contact') }}
+                        </a>
+                    </div>
                 @else
                     <div class="mt-4 overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-divider">
+                            <thead>
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Name') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Job title') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Email') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Phone') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Actions') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Name') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Job title') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Email') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Phone') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted">{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="divide-y divide-divider">
                                 @foreach ($customer->contacts as $contact)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-ink">
                                             {{ $contact->first_name }} {{ $contact->last_name }}
                                             @if ($contact->is_primary)
-                                                <span class="ms-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-800">
+                                                <span class="ms-2 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium bg-badge-slate/10 text-badge-slate">
                                                     {{ __('Primary') }}
                                                 </span>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $contact->job_title ?? '—' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $contact->email ?? '—' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $contact->phone ?? '—' }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-end">
-                                            <a href="{{ route('contacts.edit', $contact) }}" class="text-indigo-600 hover:text-indigo-900">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $contact->job_title ?? '—' }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $contact->email ?? '—' }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $contact->phone ?? '—' }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-end">
+                                            <a href="{{ route('contacts.edit', $contact) }}" class="font-medium text-ink hover:underline">
                                                 {{ __('Edit') }}
                                             </a>
                                             <form method="POST" action="{{ route('contacts.destroy', $contact) }}"
@@ -118,7 +123,7 @@
                                                 onsubmit="return confirm('{{ __('Delete this contact? This cannot be undone.') }}');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="ms-3 text-red-600 hover:text-red-900">
+                                                <button type="submit" class="ms-3 text-badge-red hover:underline">
                                                     {{ __('Delete') }}
                                                 </button>
                                             </form>
@@ -131,39 +136,44 @@
                 @endif
             </div>
 
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
                 <div class="px-6 pt-6">
-                    <h3 class="text-lg font-medium text-gray-900">
-                        {{ __('Deals') }} <span class="text-sm font-normal text-gray-500">({{ $customer->deals->count() }})</span>
+                    <h3 class="text-base font-semibold text-ink">
+                        {{ __('Deals') }} <span class="text-sm font-normal text-muted">({{ $customer->deals->count() }})</span>
                     </h3>
                 </div>
 
                 @if ($customer->deals->isEmpty())
-                    <p class="p-6 text-sm text-gray-500">{{ __('No deals for this customer.') }}</p>
+                    <div class="px-6 py-10">
+                        <p class="text-sm text-muted">{{ __('No deals for this customer.') }}</p>
+                        <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">
+                            {{ __('New deal') }}
+                        </a>
+                    </div>
                 @else
                     <div class="mt-4 overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
+                        <table class="min-w-full divide-y divide-divider">
+                            <thead>
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Title') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Value') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Stage') }}</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Expected close') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Title') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted">{{ __('Value') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Stage') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Expected close') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
+                            <tbody class="divide-y divide-divider">
                                 @foreach ($customer->deals as $deal)
                                     <tr>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                            <a href="{{ route('deals.show', $deal) }}" class="text-indigo-600 hover:text-indigo-900">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm font-medium">
+                                            <a href="{{ route('deals.show', $deal) }}" class="font-medium text-ink hover:underline">
                                                 {{ $deal->title }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-end">{{ number_format($deal->value, 2) }}</td>
-                                        <td class="px-6 py-4 whitespace-nowrap">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-ink text-end">{{ number_format($deal->value, 2) }}</td>
+                                        <td class="px-6 py-2.5 whitespace-nowrap">
                                             <x-deal-stage-badge :stage="$deal->stage" />
                                         </td>
-                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">
                                             {{ $deal->expected_close_date?->format('M j, Y') ?? '—' }}
                                         </td>
                                     </tr>

@@ -1,5 +1,5 @@
 @props(['status'])
 
-<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $status->badgeClasses() }}">
+<span class="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium {{ $status->badgeClasses() }}">
     {{ $status->label() }}
 </span>

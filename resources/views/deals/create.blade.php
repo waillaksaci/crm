@@ -1,21 +1,21 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="text-2xl font-semibold tracking-tight text-ink">
             {{ __('New Deal') }}
         </h2>
     </x-slot>
 
-    <div class="py-12">
+    <div class="pb-16">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 text-gray-900">
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
+                <div class="p-6">
                     <form method="POST" action="{{ route('deals.store') }}">
                         @csrf
 
                         @include('deals._form')
 
                         <div class="flex items-center justify-end mt-6 gap-4">
-                            <a href="{{ route('deals.index') }}" class="text-sm text-gray-600 hover:text-gray-900">
+                            <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-ink">
                                 {{ __('Cancel') }}
                             </a>
                             <x-primary-button>{{ __('Create Deal') }}</x-primary-button>
