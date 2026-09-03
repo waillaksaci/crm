@@ -3,10 +3,14 @@
 namespace App\Models;
 
 use App\Enums\DealStage;
+use App\Observers\DealObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
+#[ObservedBy(DealObserver::class)]
 class Deal extends Model
 {
     /** @use HasFactory<\Database\Factories\DealFactory> */
@@ -37,5 +41,13 @@ class Deal extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return MorphMany<Activity, $this>
+     */
+    public function activities(): MorphMany
+    {
+        return $this->morphMany(Activity::class, 'subject');
     }
 }

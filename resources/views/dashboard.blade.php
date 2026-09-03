@@ -9,7 +9,7 @@
         <div class="space-y-6">
 
             {{-- Stat cards --}}
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
                 <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
                     <p class="text-sm font-medium text-muted">{{ __('Customers') }}</p>
                     <p class="mt-1 text-xl font-semibold text-ink">{{ number_format($totalCustomers) }}</p>
@@ -35,6 +35,16 @@
                 </div>
 
                 <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
+                    <p class="text-sm font-medium text-muted">{{ __('Overdue Follow-ups') }}</p>
+                    <p @class([
+                        'mt-1 text-xl font-semibold',
+                        'text-badge-red' => $overdueFollowUpsCount > 0,
+                        'text-ink' => $overdueFollowUpsCount === 0,
+                    ])>{{ number_format($overdueFollowUpsCount) }}</p>
+                    <p class="mt-1 text-xs text-muted">{{ __('past their due date') }}</p>
+                </div>
+
+                <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
                     <p class="text-sm font-medium text-muted">{{ __('Conversion Rate') }}</p>
                     <p class="mt-1 text-xl font-semibold text-ink">{{ number_format($conversionRate, 1) }}%</p>
                     <p class="mt-1 text-xs text-muted">{{ __('leads converted to customers') }}</p>
@@ -55,6 +65,42 @@
                         <p class="text-sm text-muted">{{ __('No deals yet.') }}</p>
                     @endforelse
                 </div>
+            </div>
+
+            {{-- Upcoming follow-ups --}}
+            <div class="bg-surface border border-line overflow-hidden rounded-md">
+                <div class="p-6 pb-0">
+                    <h3 class="text-base font-semibold text-ink">{{ __('Upcoming Activities') }}</h3>
+                </div>
+
+                @if ($upcomingActivities->isEmpty())
+                    <p class="p-6 text-sm text-muted">{{ __('No follow-ups scheduled.') }}</p>
+                @else
+                    <ul class="mt-4 divide-y divide-divider">
+                        @foreach ($upcomingActivities as $activity)
+                            <li class="px-6 py-2.5 flex items-center gap-3">
+                                <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded {{ $activity->type->badgeClasses() }}">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $activity->type->icon() }}" />
+                                    </svg>
+                                </span>
+
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm text-ink truncate">{{ $activity->body }}</p>
+                                    @if ($activity->subjectLabel())
+                                        <a href="{{ $activity->subjectUrl() }}" class="text-xs text-muted hover:text-ink hover:underline">
+                                            {{ $activity->subjectLabel() }}
+                                        </a>
+                                    @endif
+                                </div>
+
+                                <span class="shrink-0 text-xs text-muted">
+                                    {{ $activity->due_at->format('M j') }}
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
 
             {{-- Lists --}}

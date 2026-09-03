@@ -64,5 +64,7 @@ class DatabaseSeeder extends Seeder
             $lead->customer()->associate($customers->random());
             $lead->save();
         });
+
+        $this->call(ActivitySeeder::class);
     }
 }

@@ -1,0 +1,111 @@
+@props(['subject', 'type'])
+
+@php
+    // Newest first. The relation is eager-loaded by the show pages.
+    $activities = $subject->activities->sortByDesc('created_at');
+@endphp
+
+<div class="bg-surface border border-line overflow-hidden rounded-md">
+    <div class="p-6">
+        <h3 class="text-base font-semibold text-ink">{{ __('Activity') }}</h3>
+
+        {{-- Add activity --}}
+        <form method="POST" action="{{ route('activities.store', ['type' => $type, 'id' => $subject->id]) }}" class="mt-4">
+            @csrf
+
+            <div>
+                <label for="activity-body" class="sr-only">{{ __('Activity') }}</label>
+                <textarea id="activity-body" name="body" rows="2" required
+                    placeholder="{{ __('Log a note, call, email or meeting…') }}"
+                    class="block w-full border border-line bg-surface text-ink placeholder-muted rounded text-sm focus:border-ink focus:ring-1 focus:ring-ink/20">{{ old('body') }}</textarea>
+                <x-input-error :messages="$errors->get('body')" class="mt-2" />
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-end gap-3">
+                <div>
+                    <label for="activity-type" class="block text-xs font-medium text-muted">{{ __('Type') }}</label>
+                    <select id="activity-type" name="type"
+                        class="mt-1 block border border-line bg-surface text-ink rounded text-sm focus:border-ink focus:ring-1 focus:ring-ink/20">
+                        @foreach (\App\Enums\ActivityType::cases() as $case)
+                            <option value="{{ $case->value }}" @selected(old('type') === $case->value)>{{ $case->label() }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="activity-due-at" class="block text-xs font-medium text-muted">{{ __('Follow up (optional)') }}</label>
+                    <input id="activity-due-at" name="due_at" type="date" value="{{ old('due_at') }}"
+                        class="mt-1 block border border-line bg-surface text-ink rounded text-sm focus:border-ink focus:ring-1 focus:ring-ink/20">
+                </div>
+
+                <x-primary-button>{{ __('Add') }}</x-primary-button>
+            </div>
+
+            <x-input-error :messages="$errors->get('type')" class="mt-2" />
+            <x-input-error :messages="$errors->get('due_at')" class="mt-2" />
+        </form>
+
+        {{-- Timeline --}}
+        @if ($activities->isEmpty())
+            <p class="mt-6 text-sm text-muted">{{ __('Nothing logged yet.') }}</p>
+        @else
+            <ul class="mt-6 divide-y divide-divider">
+                @foreach ($activities as $activity)
+                    <li class="py-3 flex gap-3">
+                        <span class="mt-0.5 shrink-0 inline-flex items-center justify-center w-6 h-6 rounded {{ $activity->type->badgeClasses() }}">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $activity->type->icon() }}" />
+                            </svg>
+                        </span>
+
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm text-ink whitespace-pre-line">{{ $activity->body }}</p>
+
+                            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                                <span>{{ $activity->type->label() }}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{{ $activity->user->name }}</span>
+                                <span aria-hidden="true">·</span>
+                                <time datetime="{{ $activity->created_at->toIso8601String() }}" title="{{ $activity->created_at->format('M j, Y g:ia') }}">
+                                    {{ $activity->created_at->diffForHumans() }}
+                                </time>
+
+                                @if ($activity->completed_at)
+                                    <span aria-hidden="true">·</span>
+                                    <span class="text-badge-green">{{ __('Done') }}</span>
+                                @elseif ($activity->due_at)
+                                    <span aria-hidden="true">·</span>
+                                    <span @class(['text-badge-red' => $activity->due_at->isPast(), 'text-badge-amber' => ! $activity->due_at->isPast()])>
+                                        {{ $activity->due_at->isPast() ? __('Overdue') : __('Due') }}
+                                        {{ $activity->due_at->format('M j') }}
+                                    </span>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="shrink-0 flex items-start gap-1">
+                            @if ($activity->isOutstanding())
+                                <form method="POST" action="{{ route('activities.complete', $activity) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="text-xs font-medium text-ink underline hover:no-underline">
+                                        {{ __('Complete') }}
+                                    </button>
+                                </form>
+                            @endif
+
+                            <form method="POST" action="{{ route('activities.destroy', $activity) }}"
+                                onsubmit="return confirm('{{ __('Delete this activity? This cannot be undone.') }}');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="ms-2 text-xs text-badge-red hover:underline">
+                                    {{ __('Delete') }}
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
+</div>

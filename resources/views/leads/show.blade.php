@@ -76,6 +76,8 @@
                         </dl>
                     </div>
                 </div>
+
+                <x-activity-timeline :subject="$lead" type="leads" />
             </div>
 
             @if ($lead->status !== \App\Enums\LeadStatus::Converted)

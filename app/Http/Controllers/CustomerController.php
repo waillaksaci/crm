@@ -53,7 +53,7 @@ class CustomerController extends Controller
     {
         $this->authorize('view', $customer);
 
-        $customer->load(['contacts', 'deals']);
+        $customer->load(['contacts', 'deals', 'activities.user']);
 
         return view('customers.show', compact('customer'));
     }

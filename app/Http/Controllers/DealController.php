@@ -90,7 +90,7 @@ class DealController extends Controller
     {
         $this->authorize('view', $deal);
 
-        $deal->load('customer');
+        $deal->load(['customer', 'activities.user']);
 
         return view('deals.show', compact('deal'));
     }

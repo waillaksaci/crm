@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\ActivityType;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+
+class Activity extends Model
+{
+    /** @use HasFactory<\Database\Factories\ActivityFactory> */
+    use HasFactory;
+
+    /**
+     * user_id and the subject columns are deliberately absent: ownership and
+     * the subject are set through their relations, never mass-assigned.
+     */
+    protected $fillable = [
+        'type',
+        'body',
+        'due_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'type' => ActivityType::class,
+            'due_at' => 'datetime',
+            'completed_at' => 'datetime',
+        ];
+    }
+
+    public function subject(): MorphTo
+    {
+        return $this->morphTo();
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Follow-ups that are still ahead of us.
+     *
+     * @param  Builder<Activity>  $query
+     */
+    public function scopePending(Builder $query): void
+    {
+        $query->whereNotNull('due_at')
+            ->where('due_at', '>', now())
+            ->whereNull('completed_at');
+    }
+
+    /**
+     * Follow-ups whose due date has passed without being completed.
+     *
+     * @param  Builder<Activity>  $query
+     */
+    public function scopeOverdue(Builder $query): void
+    {
+        $query->whereNotNull('due_at')
+            ->where('due_at', '<=', now())
+            ->whereNull('completed_at');
+    }
+
+    /**
+     * Whether this activity is a follow-up still waiting to be done.
+     */
+    public function isOutstanding(): bool
+    {
+        return $this->due_at !== null && $this->completed_at === null;
+    }
+
+    /**
+     * A display name for whatever this activity is attached to.
+     *
+     * Polymorphic columns carry no foreign key, so a subject deleted out from
+     * under its activities leaves subject() returning null. Both helpers below
+     * tolerate that rather than fataling in a view.
+     */
+    public function subjectLabel(): ?string
+    {
+        return match (true) {
+            $this->subject instanceof Customer => $this->subject->company_name,
+            $this->subject instanceof Lead => $this->subject->name,
+            $this->subject instanceof Deal => $this->subject->title,
+            default => null,
+        };
+    }
+
+    /**
+     * The show route for this activity's subject, or null if it is gone.
+     */
+    public function subjectUrl(): ?string
+    {
+        return match (true) {
+            $this->subject instanceof Customer => route('customers.show', $this->subject),
+            $this->subject instanceof Lead => route('leads.show', $this->subject),
+            $this->subject instanceof Deal => route('deals.show', $this->subject),
+            default => null,
+        };
+    }
+}

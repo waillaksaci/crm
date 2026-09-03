@@ -57,6 +57,8 @@ class LeadController extends Controller
     {
         $this->authorize('view', $lead);
 
+        $lead->load('activities.user');
+
         return view('leads.show', compact('lead'));
     }
 

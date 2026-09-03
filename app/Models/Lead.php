@@ -3,10 +3,14 @@
 namespace App\Models;
 
 use App\Enums\LeadStatus;
+use App\Observers\LeadObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
+#[ObservedBy(LeadObserver::class)]
 class Lead extends Model
 {
     /** @use HasFactory<\Database\Factories\LeadFactory> */
@@ -37,5 +41,13 @@ class Lead extends Model
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    /**
+     * @return MorphMany<Activity, $this>
+     */
+    public function activities(): MorphMany
+    {
+        return $this->morphMany(Activity::class, 'subject');
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
@@ -34,6 +35,14 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('leads', LeadController::class);
     Route::post('leads/{lead}/convert', [LeadController::class, 'convert'])->name('leads.convert');
+
+    // Activities hang off a customer, lead or deal via the morph map alias.
+    Route::post('{type}/{id}/activities', [ActivityController::class, 'store'])
+        ->whereIn('type', ['customers', 'leads', 'deals'])
+        ->whereNumber('id')
+        ->name('activities.store');
+    Route::patch('activities/{activity}/complete', [ActivityController::class, 'complete'])->name('activities.complete');
+    Route::delete('activities/{activity}', [ActivityController::class, 'destroy'])->name('activities.destroy');
 
     Route::get('/pipeline', [DealController::class, 'pipeline'])->name('deals.pipeline');
     Route::patch('deals/{deal}/stage', [DealController::class, 'updateStage'])->name('deals.stage');

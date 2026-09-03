@@ -64,6 +64,15 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $overdueFollowUpsCount = $user->activities()->overdue()->count();
+
+        $upcomingActivities = $user->activities()
+            ->pending()
+            ->with('subject')
+            ->orderBy('due_at')
+            ->limit(5)
+            ->get();
+
         $recentCustomers = $user->customers()
             ->latest()
             ->limit(5)
@@ -81,6 +90,8 @@ class DashboardController extends Controller
             'upcomingDeals' => $upcomingDeals,
             'newLeads' => $newLeads,
             'recentCustomers' => $recentCustomers,
+            'overdueFollowUpsCount' => $overdueFollowUpsCount,
+            'upcomingActivities' => $upcomingActivities,
         ]);
     }
 }

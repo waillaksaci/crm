@@ -58,6 +58,8 @@
                         </dl>
                     </div>
                 </div>
+
+                <x-activity-timeline :subject="$deal" type="deals" />
             </div>
 
             @unless ($deal->stage->isClosed())

@@ -150,6 +150,8 @@
                         </div>
                     @endif
                 </div>
+
+                <x-activity-timeline :subject="$customer" type="customers" />
             </div>
 
             <div class="space-y-6">
