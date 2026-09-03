@@ -1,9 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-semibold tracking-tight text-ink">
-                {{ __('Customers') }}
-            </h2>
+            <div class="flex items-baseline gap-3">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink">
+                    {{ __('Customers') }}
+                </h2>
+
+                <span class="text-sm text-muted">{{ number_format($customers->total()) }}</span>
+            </div>
 
             <a href="{{ route('customers.create') }}">
                 <x-primary-button>{{ __('New Customer') }}</x-primary-button>
@@ -12,7 +16,7 @@
     </x-slot>
 
     <div class="pb-16">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div>
             <div class="bg-surface border border-line overflow-hidden rounded-md">
                 @if ($customers->isEmpty())
                     <div class="px-6 py-16 text-center">
@@ -38,19 +42,19 @@
                             <tbody class="divide-y divide-divider">
                                 @foreach ($customers as $customer)
                                     <tr class="hover:bg-canvas">
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm font-medium">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
                                             <a href="{{ route('customers.show', $customer) }}" class="font-medium text-ink hover:underline">
                                                 {{ $customer->company_name }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $customer->email ?? '—' }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $customer->phone ?? '—' }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $customer->industry ?? '—' }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $customer->email ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $customer->phone ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $customer->industry ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap">
                                             <x-customer-status-badge :status="$customer->status" />
                                         </td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted text-end">{{ $customer->deals_count }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted text-end">{{ $customer->contacts_count }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted text-end">{{ $customer->deals_count }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted text-end">{{ $customer->contacts_count }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

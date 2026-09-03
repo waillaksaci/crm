@@ -1,9 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-semibold tracking-tight text-ink">
-                {{ __('Deals') }}
-            </h2>
+            <div class="flex items-baseline gap-3">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink">
+                    {{ __('Deals') }}
+                </h2>
+
+                <span class="text-sm text-muted">{{ number_format($deals->total()) }}</span>
+            </div>
 
             <div class="flex items-center gap-4">
                 <a href="{{ route('deals.pipeline') }}" class="text-sm text-muted hover:text-ink">
@@ -18,7 +22,7 @@
     </x-slot>
 
     <div class="pb-16">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div>
             <div class="bg-surface border border-line overflow-hidden rounded-md">
 
                 <form method="GET" action="{{ route('deals.index') }}"
@@ -78,21 +82,21 @@
                             <tbody class="divide-y divide-divider">
                                 @foreach ($deals as $deal)
                                     <tr class="hover:bg-canvas">
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm font-medium">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
                                             <a href="{{ route('deals.show', $deal) }}" class="font-medium text-ink hover:underline">
                                                 {{ $deal->title }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">
                                             <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-ink hover:underline">
                                                 {{ $deal->customer->company_name }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-ink text-end">${{ number_format($deal->value, 2) }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-ink text-end">${{ number_format($deal->value, 2) }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap">
                                             <x-deal-stage-badge :stage="$deal->stage" />
                                         </td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">
                                             {{ $deal->expected_close_date?->format('M j, Y') ?? '—' }}
                                         </td>
                                     </tr>

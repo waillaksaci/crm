@@ -1,9 +1,13 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-semibold tracking-tight text-ink">
-                {{ __('Leads') }}
-            </h2>
+            <div class="flex items-baseline gap-3">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink">
+                    {{ __('Leads') }}
+                </h2>
+
+                <span class="text-sm text-muted">{{ number_format($leads->total()) }}</span>
+            </div>
 
             <a href="{{ route('leads.create') }}">
                 <x-primary-button>{{ __('New Lead') }}</x-primary-button>
@@ -12,7 +16,7 @@
     </x-slot>
 
     <div class="pb-16">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div>
             <div class="bg-surface border border-line overflow-hidden rounded-md">
 
                 <div class="px-6 py-4 border-b border-divider flex flex-wrap items-center gap-2">
@@ -61,16 +65,16 @@
                             <tbody class="divide-y divide-divider">
                                 @foreach ($leads as $lead)
                                     <tr @class(['bg-badge-green/5' => $lead->status === \App\Enums\LeadStatus::Converted, 'hover:bg-canvas' => $lead->status !== \App\Enums\LeadStatus::Converted])>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm font-medium">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
                                             <a href="{{ route('leads.show', $lead) }}" class="font-medium text-ink hover:underline">
                                                 {{ $lead->name }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $lead->company ?? '—' }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $lead->email ?? '—' }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $lead->phone ?? '—' }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $lead->source ?? '—' }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->company ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->email ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->phone ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->source ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap">
                                             <x-lead-status-badge :status="$lead->status" />
                                             @if ($lead->status === \App\Enums\LeadStatus::Converted && $lead->customer)
                                                 <a href="{{ route('customers.show', $lead->customer) }}" class="ms-2 text-xs font-medium text-ink underline hover:no-underline">
@@ -78,8 +82,8 @@
                                                 </a>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-muted">{{ $lead->created_at->format('M j, Y') }}</td>
-                                        <td class="px-6 py-2.5 whitespace-nowrap text-sm text-end">
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->created_at->format('M j, Y') }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-end">
                                             @if ($lead->status !== \App\Enums\LeadStatus::Converted)
                                                 <a href="{{ route('leads.edit', $lead) }}" class="font-medium text-ink hover:underline">
                                                     {{ __('Edit') }}

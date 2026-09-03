@@ -18,7 +18,7 @@
     </x-slot>
 
     <div class="pb-16">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div>
             <div class="overflow-x-auto pb-4">
                 <div class="flex gap-4 min-w-max">
                     @foreach ($board as $data)

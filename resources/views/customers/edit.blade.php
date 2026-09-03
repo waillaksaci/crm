@@ -6,7 +6,7 @@
     </x-slot>
 
     <div class="pb-16">
-        <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
             <div class="bg-surface border border-line overflow-hidden rounded-md">
                 <div class="p-6">
                     <form method="POST" action="{{ route('customers.update', $customer) }}">

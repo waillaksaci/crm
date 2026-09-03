@@ -18,35 +18,35 @@
         <div class="min-h-screen bg-canvas">
             @include('layouts.navigation')
 
-            <!-- Page Heading -->
-            @isset($header)
-                <header>
-                    <div class="max-w-7xl mx-auto pt-12 pb-8 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
-            @endisset
+            <div class="md:ps-60">
+                <div class="mx-auto max-w-[1400px] px-8">
 
-            <!-- Page Content -->
-            <main>
-                @if (session('success'))
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-                        <div class="bg-badge-green/10 border border-badge-green/20 text-badge-green text-sm rounded-md px-4 py-3">
-                            {{ session('success') }}
-                        </div>
-                    </div>
-                @endif
+                    <!-- Page Heading -->
+                    @isset($header)
+                        <header class="pt-8 pb-5">
+                            {{ $header }}
+                        </header>
+                    @endisset
 
-                @if (session('error'))
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-                        <div class="bg-badge-red/10 border border-badge-red/20 text-badge-red text-sm rounded-md px-4 py-3">
-                            {{ session('error') }}
-                        </div>
-                    </div>
-                @endif
+                    <!-- Page Content -->
+                    <main>
+                        @if (session('success'))
+                            <div class="mb-6 bg-badge-green/10 border border-badge-green/20 text-badge-green text-sm rounded-md px-4 py-3">
+                                {{ session('success') }}
+                            </div>
+                        @endif
 
-                {{ $slot }}
-            </main>
+                        @if (session('error'))
+                            <div class="mb-6 bg-badge-red/10 border border-badge-red/20 text-badge-red text-sm rounded-md px-4 py-3">
+                                {{ session('error') }}
+                            </div>
+                        @endif
+
+                        {{ $slot }}
+                    </main>
+
+                </div>
+            </div>
         </div>
     </body>
 </html>

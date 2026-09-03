@@ -1,9 +1,10 @@
 @props(['active'])
 
 @php
+// Active state is a background fill only — the text colour never shifts.
 $classes = ($active ?? false)
-            ? 'inline-flex items-center px-1 pt-1 text-sm font-semibold leading-5 text-ink focus:outline-none transition duration-150 ease-in-out'
-            : 'inline-flex items-center px-1 pt-1 text-sm font-normal leading-5 text-muted hover:text-ink focus:outline-none focus:text-ink transition duration-150 ease-in-out';
+            ? 'flex items-center rounded px-3 py-2 text-sm font-medium text-ink bg-surface'
+            : 'flex items-center rounded px-3 py-2 text-sm font-medium text-ink hover:bg-line/70 transition duration-150 ease-in-out';
 @endphp
 
 <a {{ $attributes->merge(['class' => $classes]) }}>
