@@ -1,4 +1,13 @@
 <x-guest-layout>
+    <x-slot name="footer">
+        <span class="text-sm text-muted">{{ __('Already have an account?') }}</span>
+
+        <a href="{{ route('login') }}"
+            class="ms-1 text-sm font-medium text-ink underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-ink/30">
+            {{ __('Log in') }}
+        </a>
+    </x-slot>
+
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
@@ -23,7 +32,12 @@
             <x-text-input id="password" class="block mt-1 w-full"
                             type="password"
                             name="password"
-                            required autocomplete="new-password" />
+                            required autocomplete="new-password"
+                            aria-describedby="password-hint" />
+
+            <p id="password-hint" class="mt-1 text-xs text-muted">
+                {{ __('At least 8 characters, with upper and lower case letters and a number. Passwords found in known data breaches are rejected.') }}
+            </p>
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
@@ -40,11 +54,7 @@
         </div>
 
         <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-muted hover:text-ink rounded focus:outline-none focus:ring-1 focus:ring-ink/30" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
-
-            <x-primary-button class="ms-4">
+            <x-primary-button>
                 {{ __('Register') }}
             </x-primary-button>
         </div>

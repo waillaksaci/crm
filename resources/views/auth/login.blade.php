@@ -1,4 +1,15 @@
 <x-guest-layout>
+    @if (Route::has('register'))
+        <x-slot name="footer">
+            <span class="text-sm text-muted">{{ __("Don't have an account?") }}</span>
+
+            <a href="{{ route('register') }}"
+                class="ms-1 text-sm font-medium text-ink underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-ink/30">
+                {{ __('Sign up') }}
+            </a>
+        </x-slot>
+    @endif
+
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 

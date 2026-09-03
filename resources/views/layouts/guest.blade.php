@@ -17,14 +17,20 @@
     <body class="font-sans text-ink antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-canvas">
             <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20 fill-current text-muted" />
+                <a href="/" class="text-base font-semibold text-ink">
+                    {{ __('CRM') }}
                 </a>
             </div>
 
             <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-surface border border-line overflow-hidden sm:rounded-md">
                 {{ $slot }}
             </div>
+
+            @isset($footer)
+                <div class="w-full sm:max-w-md mt-4 text-center">
+                    {{ $footer }}
+                </div>
+            @endisset
         </div>
     </body>
 </html>
