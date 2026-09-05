@@ -37,15 +37,10 @@
             <div class="md:ps-60">
                 <div class="mx-auto max-w-[1400px] px-8">
 
-                    <!-- User Bar -->
-                    @include('layouts.header')
-
-                    <!-- Page Heading -->
-                    @isset($header)
-                        <header class="pt-8 pb-5">
-                            {{ $header }}
-                        </header>
-                    @endisset
+                    <!-- Title and account controls, one row -->
+                    <div class="mb-5">
+                        @include('layouts.header')
+                    </div>
 
                     <!-- Page Content -->
                     <main>
