@@ -1,10 +1,10 @@
 <x-guest-layout>
     @if (Route::has('register'))
         <x-slot name="footer">
-            <span class="text-sm text-muted">{{ __("Don't have an account?") }}</span>
+            <span class="text-sm text-muted dark:text-muted-dark">{{ __("Don't have an account?") }}</span>
 
             <a href="{{ route('register') }}"
-                class="ms-1 text-sm font-medium text-ink underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-ink/30">
+                class="ms-1 text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                 {{ __('Sign up') }}
             </a>
         </x-slot>
@@ -38,14 +38,14 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-line text-ink shadow-none focus:ring-1 focus:ring-ink/20" name="remember">
-                <span class="ms-2 text-sm text-muted">{{ __('Remember me') }}</span>
+                <input id="remember_me" type="checkbox" class="rounded border-line dark:border-line-dark text-primary dark:text-primary-dark shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30" name="remember">
+                <span class="ms-2 text-sm text-muted dark:text-muted-dark">{{ __('Remember me') }}</span>
             </label>
         </div>
 
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-muted hover:text-ink rounded focus:outline-none focus:ring-1 focus:ring-ink/30" href="{{ route('password.request') }}">
+                <a class="underline text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif

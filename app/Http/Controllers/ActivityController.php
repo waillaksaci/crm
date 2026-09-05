@@ -10,7 +10,9 @@ use App\Models\Lead;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ActivityController extends Controller
@@ -38,7 +40,7 @@ class ActivityController extends Controller
     /**
      * Mark a follow-up as done.
      */
-    public function complete(Activity $activity): RedirectResponse
+    public function complete(Request $request, Activity $activity): RedirectResponse|JsonResponse
     {
         $this->authorize('complete', $activity);
 
@@ -46,6 +48,12 @@ class ActivityController extends Controller
         if ($activity->completed_at === null) {
             $activity->completed_at = now();
             $activity->save();
+        }
+
+        // The header bell marks things done in place; a form post still
+        // redirects to the record as before.
+        if ($request->wantsJson()) {
+            return response()->json(['completed_at' => $activity->completed_at]);
         }
 
         $subject = $activity->subject;

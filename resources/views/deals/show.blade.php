@@ -2,19 +2,19 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <div class="flex items-baseline gap-3 min-w-0">
-                <h2 class="text-2xl font-semibold tracking-tight text-ink truncate">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink dark:text-ink-dark truncate">
                     {{ $deal->title }}
                 </h2>
 
                 <x-deal-stage-badge :stage="$deal->stage" />
 
-                <span class="text-sm text-muted whitespace-nowrap">
+                <span class="text-sm text-muted dark:text-muted-dark whitespace-nowrap">
                     ${{ number_format($deal->value, 2) }}
                 </span>
             </div>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-ink">
+                <a href="{{ route('deals.index') }}" class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark">
                     {{ __('Back to deals') }}
                 </a>
 
@@ -36,22 +36,22 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
 
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-surface border border-line overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="p-6">
-                        <h3 class="text-base font-semibold text-ink">{{ __('Details') }}</h3>
+                        <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Details') }}</h3>
 
                         <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                             <div>
-                                <dt class="text-sm font-medium text-muted">{{ __('Customer') }}</dt>
-                                <dd class="mt-1 text-sm text-ink">
-                                    <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-ink hover:underline">
+                                <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Customer') }}</dt>
+                                <dd class="mt-1 text-sm text-ink dark:text-ink-dark">
+                                    <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
                                         {{ $deal->customer->company_name }}
                                     </a>
                                 </dd>
                             </div>
                             <div>
-                                <dt class="text-sm font-medium text-muted">{{ __('Expected close') }}</dt>
-                                <dd class="mt-1 text-sm text-ink">
+                                <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Expected close') }}</dt>
+                                <dd class="mt-1 text-sm text-ink dark:text-ink-dark">
                                     {{ $deal->expected_close_date?->format('M j, Y') ?? '—' }}
                                 </dd>
                             </div>
@@ -64,9 +64,9 @@
 
             @unless ($deal->stage->isClosed())
                 <div class="space-y-6">
-                    <div class="bg-surface border border-line overflow-hidden rounded-md">
+                    <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                         <div class="p-6">
-                            <h3 class="text-base font-semibold text-ink">{{ __('Change Stage') }}</h3>
+                            <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Change Stage') }}</h3>
 
                             <form method="POST" action="{{ route('deals.stage', $deal) }}" class="mt-4 space-y-4">
                                 @csrf
@@ -75,7 +75,7 @@
                                 <div>
                                     <x-input-label for="stage" value="Stage" />
                                     <select id="stage" name="stage"
-                                        class="mt-1 block w-full border border-line bg-surface text-ink rounded focus:border-ink focus:ring-1 focus:ring-ink/20">
+                                        class="mt-1 block w-full border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                                         @foreach (\App\Enums\DealStage::cases() as $case)
                                             <option value="{{ $case->value }}" @selected($deal->stage === $case)>{{ $case->label() }}</option>
                                         @endforeach

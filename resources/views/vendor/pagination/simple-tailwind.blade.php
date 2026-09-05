@@ -1,7 +1,7 @@
 @php
-    $base = 'inline-flex items-center px-3 py-1.5 text-sm leading-5 border border-line rounded';
-    $idle = $base.' font-medium text-ink bg-surface hover:bg-divider focus:outline-none focus:ring-1 focus:ring-ink/30 transition ease-in-out duration-150';
-    $disabled = $base.' font-medium text-muted bg-surface cursor-not-allowed';
+    $base = 'inline-flex items-center px-3 py-1.5 text-sm border border-line dark:border-line-dark rounded';
+    $idle = $base.' font-medium text-ink dark:text-ink-dark bg-surface dark:bg-surface-dark hover:bg-canvas dark:hover:bg-line-dark focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 transition ease-in-out duration-150';
+    $disabled = $base.' font-medium text-muted dark:text-muted-dark bg-surface dark:bg-surface-dark cursor-not-allowed';
 @endphp
 
 @if ($paginator->hasPages())

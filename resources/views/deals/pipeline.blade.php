@@ -1,12 +1,12 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex items-center justify-between">
-            <h2 class="text-2xl font-semibold tracking-tight text-ink">
+            <h2 class="text-2xl font-semibold tracking-tight text-ink dark:text-ink-dark">
                 {{ __('Pipeline') }}
             </h2>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-ink">
+                <a href="{{ route('deals.index') }}" class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark">
                     {{ __('View list') }}
                 </a>
 
@@ -22,13 +22,13 @@
             <div class="overflow-x-auto pb-4">
                 <div class="flex gap-4 min-w-max">
                     @foreach ($board as $data)
-                        <div class="w-72 shrink-0 bg-surface rounded-md border border-line">
-                            <div class="p-4 border-b border-divider">
+                        <div class="w-72 shrink-0 bg-surface dark:bg-surface-dark rounded-md border border-line dark:border-line-dark">
+                            <div class="p-4 border-b border-line dark:border-line-dark">
                                 <div class="flex items-center justify-between">
                                     <x-deal-stage-badge :stage="$data['stage']" />
-                                    <span class="text-xs text-muted">{{ $data['count'] }}</span>
+                                    <span class="text-xs text-muted dark:text-muted-dark">{{ $data['count'] }}</span>
                                 </div>
-                                <p class="mt-1 text-sm font-semibold text-ink">
+                                <p class="mt-1 text-sm font-semibold text-ink dark:text-ink-dark">
                                     ${{ number_format($data['total'], 2) }}
                                 </p>
                             </div>
@@ -36,13 +36,13 @@
                             <div class="p-3 space-y-3 max-h-[70vh] overflow-y-auto">
                                 @forelse ($data['deals'] as $deal)
                                     <a href="{{ route('deals.show', $deal) }}"
-                                        class="block bg-surface rounded-md border border-line p-3 hover:bg-canvas transition">
-                                        <p class="text-sm font-medium text-ink">{{ $deal->title }}</p>
-                                        <p class="mt-1 text-xs text-muted">{{ $deal->customer->company_name }}</p>
-                                        <p class="mt-1 text-sm font-semibold text-ink">${{ number_format($deal->value, 2) }}</p>
+                                        class="block bg-surface dark:bg-surface-dark rounded-md border border-line dark:border-line-dark p-3 hover:bg-canvas dark:hover:bg-canvas-dark transition">
+                                        <p class="text-sm font-medium text-ink dark:text-ink-dark">{{ $deal->title }}</p>
+                                        <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ $deal->customer->company_name }}</p>
+                                        <p class="mt-1 text-sm font-semibold text-ink dark:text-ink-dark">${{ number_format($deal->value, 2) }}</p>
                                     </a>
                                 @empty
-                                    <p class="text-xs text-muted text-center py-4">{{ __('No deals') }}</p>
+                                    <p class="text-xs text-muted dark:text-muted-dark text-center py-4">{{ __('No deals') }}</p>
                                 @endforelse
                             </div>
                         </div>

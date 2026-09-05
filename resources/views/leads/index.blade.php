@@ -2,11 +2,11 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <div class="flex items-baseline gap-3">
-                <h2 class="text-2xl font-semibold tracking-tight text-ink">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink dark:text-ink-dark">
                     {{ __('Leads') }}
                 </h2>
 
-                <span class="text-sm text-muted">{{ number_format($leads->total()) }}</span>
+                <span class="text-sm text-muted dark:text-muted-dark">{{ number_format($leads->total()) }}</span>
             </div>
 
             <a href="{{ route('leads.create') }}">
@@ -17,9 +17,9 @@
 
     <div class="pb-16">
         <div>
-            <div class="bg-surface border border-line overflow-hidden rounded-md">
+            <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
 
-                <div class="px-6 py-4 border-b border-divider flex flex-wrap items-center gap-2">
+                <div class="px-6 py-4 border-b border-line dark:border-line-dark flex flex-wrap items-center gap-2">
                     @php
                         $filters = collect([['value' => null, 'label' => 'All']])->concat(
                             collect(\App\Enums\LeadStatus::cases())->map(fn ($case) => [
@@ -32,8 +32,8 @@
                         <a href="{{ route('leads.index', $filter['value'] ? ['status' => $filter['value']->value] : []) }}"
                             @class([
                                 'px-2.5 py-1 rounded text-sm',
-                                'bg-ink text-white font-medium' => $status === $filter['value'],
-                                'text-muted hover:bg-divider hover:text-ink' => $status !== $filter['value'],
+                                'bg-primary dark:bg-primary-dark text-white dark:text-canvas-dark font-medium' => $status === $filter['value'],
+                                'text-muted dark:text-muted-dark hover:bg-canvas dark:hover:bg-line-dark hover:text-ink dark:hover:text-ink-dark' => $status !== $filter['value'],
                             ])>
                             {{ __($filter['label']) }}
                         </a>
@@ -42,50 +42,50 @@
 
                 @if ($leads->isEmpty())
                     <div class="px-6 py-16 text-center">
-                        <p class="text-sm text-muted">{{ __('No leads found.') }}</p>
-                        <a href="{{ route('leads.create') }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">
+                        <p class="text-sm text-muted dark:text-muted-dark">{{ __('No leads found.') }}</p>
+                        <a href="{{ route('leads.create') }}" class="mt-3 inline-block text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline">
                             {{ __('New lead') }}
                         </a>
                     </div>
                 @else
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-divider">
+                        <table class="min-w-full divide-y divide-line dark:divide-line-dark">
                             <thead>
                                 <tr>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Name') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Company') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Email') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Phone') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Source') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Status') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted">{{ __('Created') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted">{{ __('Actions') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Name') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Company') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Email') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Phone') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Source') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Status') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Created') }}</th>
+                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Actions') }}</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-divider">
+                            <tbody class="divide-y divide-line dark:divide-line-dark">
                                 @foreach ($leads as $lead)
-                                    <tr @class(['bg-badge-green/5' => $lead->status === \App\Enums\LeadStatus::Converted, 'hover:bg-canvas' => $lead->status !== \App\Enums\LeadStatus::Converted])>
+                                    <tr @class(['bg-badge-green-tint/60 dark:bg-badge-dark-green-tint/60' => $lead->status === \App\Enums\LeadStatus::Converted, 'hover:bg-canvas dark:hover:bg-canvas-dark' => $lead->status !== \App\Enums\LeadStatus::Converted])>
                                         <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
-                                            <a href="{{ route('leads.show', $lead) }}" class="font-medium text-ink hover:underline">
+                                            <a href="{{ route('leads.show', $lead) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
                                                 {{ $lead->name }}
                                             </a>
                                         </td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->company ?? '—' }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->email ?? '—' }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->phone ?? '—' }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->source ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $lead->company ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $lead->email ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $lead->phone ?? '—' }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $lead->source ?? '—' }}</td>
                                         <td class="px-6 py-2 whitespace-nowrap">
                                             <x-lead-status-badge :status="$lead->status" />
                                             @if ($lead->status === \App\Enums\LeadStatus::Converted && $lead->customer)
-                                                <a href="{{ route('customers.show', $lead->customer) }}" class="ms-2 text-xs font-medium text-ink underline hover:no-underline">
+                                                <a href="{{ route('customers.show', $lead->customer) }}" class="ms-2 text-xs font-medium text-primary dark:text-primary-dark underline hover:no-underline">
                                                     {{ __('View customer') }}
                                                 </a>
                                             @endif
                                         </td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted">{{ $lead->created_at->format('M j, Y') }}</td>
+                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $lead->created_at->format('M j, Y') }}</td>
                                         <td class="px-6 py-2 whitespace-nowrap text-sm text-end">
                                             @if ($lead->status !== \App\Enums\LeadStatus::Converted)
-                                                <a href="{{ route('leads.edit', $lead) }}" class="font-medium text-ink hover:underline">
+                                                <a href="{{ route('leads.edit', $lead) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
                                                     {{ __('Edit') }}
                                                 </a>
                                                 <form method="POST" action="{{ route('leads.destroy', $lead) }}"
@@ -93,7 +93,7 @@
                                                     onsubmit="return confirm('{{ __('Delete this lead? This cannot be undone.') }}');">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="ms-3 text-badge-red hover:underline">
+                                                    <button type="submit" class="ms-3 text-alert dark:text-alert-dark hover:underline">
                                                         {{ __('Delete') }}
                                                     </button>
                                                 </form>
@@ -105,7 +105,7 @@
                         </table>
                     </div>
 
-                    <div class="px-6 py-4 border-t border-divider">
+                    <div class="px-6 py-4 border-t border-line dark:border-line-dark">
                         {{ $leads->links() }}
                     </div>
                 @endif

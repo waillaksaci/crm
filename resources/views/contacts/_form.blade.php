@@ -36,9 +36,9 @@
 <div class="mt-4">
     <label for="is_primary" class="inline-flex items-center">
         <input id="is_primary" name="is_primary" type="checkbox" value="1"
-            class="rounded border-line text-ink shadow-none focus:ring-1 focus:ring-ink/20"
+            class="rounded border-line dark:border-line-dark text-primary dark:text-primary-dark shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30"
             @checked(old('is_primary', $contact->is_primary ?? false))>
-        <span class="ms-2 text-sm text-muted">{{ __('Primary contact') }}</span>
+        <span class="ms-2 text-sm text-muted dark:text-muted-dark">{{ __('Primary contact') }}</span>
     </label>
     <x-input-error :messages="$errors->get('is_primary')" class="mt-2" />
 </div>

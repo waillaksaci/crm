@@ -5,9 +5,9 @@
     $activities = $subject->activities->sortByDesc('created_at');
 @endphp
 
-<div class="bg-surface border border-line overflow-hidden rounded-md">
+<div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
     <div class="p-6">
-        <h3 class="text-base font-semibold text-ink">{{ __('Activity') }}</h3>
+        <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Activity') }}</h3>
 
         {{-- Add activity --}}
         <form method="POST" action="{{ route('activities.store', ['type' => $type, 'id' => $subject->id]) }}" class="mt-4">
@@ -17,15 +17,15 @@
                 <label for="activity-body" class="sr-only">{{ __('Activity') }}</label>
                 <textarea id="activity-body" name="body" rows="2" required
                     placeholder="{{ __('Log a note, call, email or meeting…') }}"
-                    class="block w-full border border-line bg-surface text-ink placeholder-muted rounded text-sm focus:border-ink focus:ring-1 focus:ring-ink/20">{{ old('body') }}</textarea>
+                    class="block w-full border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark placeholder-muted dark:placeholder-muted-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">{{ old('body') }}</textarea>
                 <x-input-error :messages="$errors->get('body')" class="mt-2" />
             </div>
 
             <div class="mt-3 flex flex-wrap items-end gap-3">
                 <div>
-                    <label for="activity-type" class="block text-xs font-medium text-muted">{{ __('Type') }}</label>
+                    <label for="activity-type" class="block text-xs font-medium text-muted dark:text-muted-dark">{{ __('Type') }}</label>
                     <select id="activity-type" name="type"
-                        class="mt-1 block border border-line bg-surface text-ink rounded text-sm focus:border-ink focus:ring-1 focus:ring-ink/20">
+                        class="mt-1 block border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                         @foreach (\App\Enums\ActivityType::cases() as $case)
                             <option value="{{ $case->value }}" @selected(old('type') === $case->value)>{{ $case->label() }}</option>
                         @endforeach
@@ -33,9 +33,9 @@
                 </div>
 
                 <div>
-                    <label for="activity-due-at" class="block text-xs font-medium text-muted">{{ __('Follow up (optional)') }}</label>
+                    <label for="activity-due-at" class="block text-xs font-medium text-muted dark:text-muted-dark">{{ __('Follow up (optional)') }}</label>
                     <input id="activity-due-at" name="due_at" type="date" value="{{ old('due_at') }}"
-                        class="mt-1 block border border-line bg-surface text-ink rounded text-sm focus:border-ink focus:ring-1 focus:ring-ink/20">
+                        class="mt-1 block border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                 </div>
 
                 <x-primary-button>{{ __('Add') }}</x-primary-button>
@@ -47,9 +47,9 @@
 
         {{-- Timeline --}}
         @if ($activities->isEmpty())
-            <p class="mt-6 text-sm text-muted">{{ __('Nothing logged yet.') }}</p>
+            <p class="mt-6 text-sm text-muted dark:text-muted-dark">{{ __('Nothing logged yet.') }}</p>
         @else
-            <ul class="mt-6 divide-y divide-divider">
+            <ul class="mt-6 divide-y divide-line dark:divide-line-dark">
                 @foreach ($activities as $activity)
                     <li class="py-3 flex gap-3">
                         <span class="mt-0.5 shrink-0 inline-flex items-center justify-center w-6 h-6 rounded {{ $activity->type->badgeClasses() }}">
@@ -59,9 +59,9 @@
                         </span>
 
                         <div class="min-w-0 flex-1">
-                            <p class="text-sm text-ink whitespace-pre-line">{{ $activity->body }}</p>
+                            <p class="text-sm text-ink dark:text-ink-dark whitespace-pre-line">{{ $activity->body }}</p>
 
-                            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted dark:text-muted-dark">
                                 <span>{{ $activity->type->label() }}</span>
                                 <span aria-hidden="true">·</span>
                                 <span>{{ $activity->user->name }}</span>
@@ -72,10 +72,10 @@
 
                                 @if ($activity->completed_at)
                                     <span aria-hidden="true">·</span>
-                                    <span class="text-badge-green">{{ __('Done') }}</span>
+                                    <span class="text-badge-green-text dark:text-badge-dark-green-text">{{ __('Done') }}</span>
                                 @elseif ($activity->due_at)
                                     <span aria-hidden="true">·</span>
-                                    <span @class(['text-badge-red' => $activity->due_at->isPast(), 'text-badge-amber' => ! $activity->due_at->isPast()])>
+                                    <span @class(['text-alert dark:text-alert-dark' => $activity->due_at->isPast(), 'text-badge-amber-text dark:text-badge-dark-amber-text' => ! $activity->due_at->isPast()])>
                                         {{ $activity->due_at->isPast() ? __('Overdue') : __('Due') }}
                                         {{ $activity->due_at->format('M j') }}
                                     </span>
@@ -88,7 +88,7 @@
                                 <form method="POST" action="{{ route('activities.complete', $activity) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="text-xs font-medium text-ink underline hover:no-underline">
+                                    <button type="submit" class="text-xs font-medium text-primary dark:text-primary-dark underline hover:no-underline">
                                         {{ __('Complete') }}
                                     </button>
                                 </form>
@@ -98,7 +98,7 @@
                                 onsubmit="return confirm('{{ __('Delete this activity? This cannot be undone.') }}');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="ms-2 text-xs text-badge-red hover:underline">
+                                <button type="submit" class="ms-2 text-xs text-alert dark:text-alert-dark hover:underline">
                                     {{ __('Delete') }}
                                 </button>
                             </form>

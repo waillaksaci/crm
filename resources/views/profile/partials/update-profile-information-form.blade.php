@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="text-base font-semibold text-ink">
+        <h2 class="text-base font-semibold text-ink dark:text-ink-dark">
             {{ __('Profile Information') }}
         </h2>
 
-        <p class="mt-1 text-sm text-muted">
+        <p class="mt-1 text-sm text-muted dark:text-muted-dark">
             {{ __("Update your account's profile information and email address.") }}
         </p>
     </header>
@@ -30,16 +30,16 @@
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
-                    <p class="text-sm mt-2 text-ink">
+                    <p class="text-sm mt-2 text-ink dark:text-ink-dark">
                         {{ __('Your email address is unverified.') }}
 
-                        <button form="send-verification" class="underline text-sm text-muted hover:text-ink rounded focus:outline-none focus:ring-1 focus:ring-ink/30">
+                        <button form="send-verification" class="underline text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                             {{ __('Click here to re-send the verification email.') }}
                         </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 font-medium text-sm text-badge-green">
+                        <p class="mt-2 font-medium text-sm text-badge-green-text dark:text-badge-dark-green-text">
                             {{ __('A new verification link has been sent to your email address.') }}
                         </p>
                     @endif
@@ -56,7 +56,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-muted"
+                    class="text-sm text-muted dark:text-muted-dark"
                 >{{ __('Saved.') }}</p>
             @endif
         </div>

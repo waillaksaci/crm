@@ -5,7 +5,9 @@ namespace App\Providers;
 use App\Models\Customer;
 use App\Models\Deal;
 use App\Models\Lead;
+use App\Support\OverdueFollowUps;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -16,7 +18,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance per request, so the header and the dashboard share a
+        // single COUNT rather than each issuing their own. scoped() rather
+        // than singleton() so the memoised value is flushed between requests
+        // on a long-lived container (Octane) instead of going stale.
+        $this->app->scoped(OverdueFollowUps::class);
     }
 
     /**
@@ -31,6 +37,16 @@ class AppServiceProvider extends ServiceProvider
             'leads' => Lead::class,
             'deals' => Deal::class,
         ]);
+
+        // The bell renders on every authenticated page, not just the dashboard.
+        View::composer(['layouts.header', 'layouts.navigation'], function ($view) {
+            $overdue = $this->app->make(OverdueFollowUps::class);
+
+            $view->with([
+                'overdueCount' => $overdue->count(),
+                'overdueActivities' => $overdue->recent(),
+            ]);
+        });
 
         // One password policy for every field that validates with
         // Password::defaults() — registration, reset and profile update.

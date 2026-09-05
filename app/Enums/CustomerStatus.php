@@ -18,8 +18,8 @@ enum CustomerStatus: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Active => 'bg-badge-green/10 text-badge-green',
-            self::Inactive => 'bg-badge-slate/10 text-badge-slate',
+            self::Active => 'bg-badge-green-tint text-badge-green-text dark:bg-badge-dark-green-tint dark:text-badge-dark-green-text',
+            self::Inactive => 'bg-badge-slate-tint text-badge-slate-text dark:bg-badge-dark-slate-tint dark:text-badge-dark-slate-text',
         };
     }
 }

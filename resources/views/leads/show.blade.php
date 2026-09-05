@@ -2,19 +2,19 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <div class="flex items-baseline gap-3 min-w-0">
-                <h2 class="text-2xl font-semibold tracking-tight text-ink truncate">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink dark:text-ink-dark truncate">
                     {{ $lead->name }}
                 </h2>
 
                 <x-lead-status-badge :status="$lead->status" />
 
                 @if ($lead->company)
-                    <span class="text-sm text-muted truncate">{{ $lead->company }}</span>
+                    <span class="text-sm text-muted dark:text-muted-dark truncate">{{ $lead->company }}</span>
                 @endif
             </div>
 
             <div class="flex items-center gap-4">
-                <a href="{{ route('leads.index') }}" class="text-sm text-muted hover:text-ink">
+                <a href="{{ route('leads.index') }}" class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark">
                     {{ __('Back to leads') }}
                 </a>
 
@@ -37,7 +37,7 @@
     <div class="pb-16 space-y-6">
 
         @if ($lead->status === \App\Enums\LeadStatus::Converted && $lead->customer)
-            <div class="bg-badge-green/10 border border-badge-green/20 text-badge-green text-sm rounded-md px-4 py-3">
+            <div class="bg-badge-green-tint dark:bg-badge-dark-green-tint border border-badge-green-text/20 dark:border-badge-dark-green-text/30 text-badge-green-text dark:text-badge-dark-green-text text-sm rounded-md px-4 py-3">
                 {{ __('This lead was converted to a customer.') }}
                 <a href="{{ route('customers.show', $lead->customer) }}" class="font-medium underline hover:no-underline">
                     {{ __('View :company', ['company' => $lead->customer->company_name]) }}
@@ -48,30 +48,30 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
 
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-surface border border-line overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="p-6">
-                        <h3 class="text-base font-semibold text-ink">{{ __('Details') }}</h3>
+                        <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Details') }}</h3>
 
                         <dl class="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
                             <div>
-                                <dt class="text-sm font-medium text-muted">{{ __('Company') }}</dt>
-                                <dd class="mt-1 text-sm text-ink">{{ $lead->company ?? '—' }}</dd>
+                                <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Company') }}</dt>
+                                <dd class="mt-1 text-sm text-ink dark:text-ink-dark">{{ $lead->company ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-sm font-medium text-muted">{{ __('Source') }}</dt>
-                                <dd class="mt-1 text-sm text-ink">{{ $lead->source ?? '—' }}</dd>
+                                <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Source') }}</dt>
+                                <dd class="mt-1 text-sm text-ink dark:text-ink-dark">{{ $lead->source ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-sm font-medium text-muted">{{ __('Email') }}</dt>
-                                <dd class="mt-1 text-sm text-ink">{{ $lead->email ?? '—' }}</dd>
+                                <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Email') }}</dt>
+                                <dd class="mt-1 text-sm text-ink dark:text-ink-dark">{{ $lead->email ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-sm font-medium text-muted">{{ __('Phone') }}</dt>
-                                <dd class="mt-1 text-sm text-ink">{{ $lead->phone ?? '—' }}</dd>
+                                <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Phone') }}</dt>
+                                <dd class="mt-1 text-sm text-ink dark:text-ink-dark">{{ $lead->phone ?? '—' }}</dd>
                             </div>
                             <div>
-                                <dt class="text-sm font-medium text-muted">{{ __('Created') }}</dt>
-                                <dd class="mt-1 text-sm text-ink">{{ $lead->created_at->format('M j, Y') }}</dd>
+                                <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Created') }}</dt>
+                                <dd class="mt-1 text-sm text-ink dark:text-ink-dark">{{ $lead->created_at->format('M j, Y') }}</dd>
                             </div>
                         </dl>
                     </div>
@@ -82,10 +82,10 @@
 
             @if ($lead->status !== \App\Enums\LeadStatus::Converted)
                 <div class="space-y-6">
-                    <div class="bg-surface border border-line overflow-hidden rounded-md">
+                    <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                         <div class="p-6">
-                            <h3 class="text-base font-semibold text-ink">{{ __('Convert to Customer') }}</h3>
-                            <p class="mt-1 text-sm text-muted">
+                            <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Convert to Customer') }}</h3>
+                            <p class="mt-1 text-sm text-muted dark:text-muted-dark">
                                 {{ __('Turns this lead into a customer with a primary contact. Optionally start an initial deal.') }}
                             </p>
 

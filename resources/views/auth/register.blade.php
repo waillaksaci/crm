@@ -1,9 +1,9 @@
 <x-guest-layout>
     <x-slot name="footer">
-        <span class="text-sm text-muted">{{ __('Already have an account?') }}</span>
+        <span class="text-sm text-muted dark:text-muted-dark">{{ __('Already have an account?') }}</span>
 
         <a href="{{ route('login') }}"
-            class="ms-1 text-sm font-medium text-ink underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-ink/30">
+            class="ms-1 text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
             {{ __('Log in') }}
         </a>
     </x-slot>
@@ -35,7 +35,7 @@
                             required autocomplete="new-password"
                             aria-describedby="password-hint" />
 
-            <p id="password-hint" class="mt-1 text-xs text-muted">
+            <p id="password-hint" class="mt-1 text-xs text-muted dark:text-muted-dark">
                 {{ __('At least 8 characters, with upper and lower case letters and a number. Passwords found in known data breaches are rejected.') }}
             </p>
 

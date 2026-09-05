@@ -1,10 +1,10 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-muted">
+    <div class="mb-4 text-sm text-muted dark:text-muted-dark">
         {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-badge-green">
+        <div class="mb-4 font-medium text-sm text-badge-green-text dark:text-badge-dark-green-text">
             {{ __('A new verification link has been sent to the email address you provided during registration.') }}
         </div>
     @endif
@@ -23,7 +23,7 @@
         <form method="POST" action="{{ route('logout') }}">
             @csrf
 
-            <button type="submit" class="underline text-sm text-muted hover:text-ink rounded focus:outline-none focus:ring-1 focus:ring-ink/30">
+            <button type="submit" class="underline text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                 {{ __('Log Out') }}
             </button>
         </form>

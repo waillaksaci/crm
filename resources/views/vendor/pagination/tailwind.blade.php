@@ -1,7 +1,7 @@
 @php
-    $base = 'inline-flex items-center px-3 py-1.5 text-sm leading-5 border border-line';
-    $idle = $base.' font-medium text-ink bg-surface hover:bg-divider focus:outline-none focus:ring-1 focus:ring-ink/30 transition ease-in-out duration-150';
-    $disabled = $base.' font-medium text-muted bg-surface cursor-not-allowed';
+    $base = 'inline-flex items-center px-3 py-1.5 text-sm border border-line dark:border-line-dark';
+    $idle = $base.' font-medium text-ink dark:text-ink-dark bg-surface dark:bg-surface-dark hover:bg-canvas dark:hover:bg-line-dark focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 transition ease-in-out duration-150';
+    $disabled = $base.' font-medium text-muted dark:text-muted-dark bg-surface dark:bg-surface-dark cursor-not-allowed';
 @endphp
 
 @if ($paginator->hasPages())
@@ -34,17 +34,17 @@
         <div class="hidden sm:flex-1 sm:flex sm:gap-2 sm:items-center sm:justify-between">
 
             <div>
-                <p class="text-sm text-muted leading-5">
+                <p class="text-sm text-muted dark:text-muted-dark">
                     {!! __('Showing') !!}
                     @if ($paginator->firstItem())
-                        <span class="font-medium text-ink">{{ $paginator->firstItem() }}</span>
+                        <span class="font-medium text-ink dark:text-ink-dark">{{ $paginator->firstItem() }}</span>
                         {!! __('to') !!}
-                        <span class="font-medium text-ink">{{ $paginator->lastItem() }}</span>
+                        <span class="font-medium text-ink dark:text-ink-dark">{{ $paginator->lastItem() }}</span>
                     @else
                         {{ $paginator->count() }}
                     @endif
                     {!! __('of') !!}
-                    <span class="font-medium text-ink">{{ $paginator->total() }}</span>
+                    <span class="font-medium text-ink dark:text-ink-dark">{{ $paginator->total() }}</span>
                     {!! __('results') !!}
                 </p>
             </div>
@@ -83,7 +83,7 @@
                             @foreach ($element as $page => $url)
                                 @if ($page == $paginator->currentPage())
                                     <span aria-current="page">
-                                        <span class="{{ $base }} -ml-px font-semibold text-ink bg-divider cursor-default">{{ $page }}</span>
+                                        <span class="{{ $base }} -ml-px font-semibold text-ink dark:text-ink-dark bg-line dark:bg-line-dark cursor-default">{{ $page }}</span>
                                     </span>
                                 @else
                                     <a href="{{ $url }}" class="{{ $idle }} -ml-px" aria-label="{{ __('Go to page :page', ['page' => $page]) }}">

@@ -1,192 +1,217 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-2xl font-semibold tracking-tight text-ink">
+        <h2 class="text-2xl font-semibold tracking-tight text-ink dark:text-ink-dark">
             {{ __('Dashboard') }}
         </h2>
     </x-slot>
 
+    @php
+        // Shared by the two metric tiles that can afford a real comparison.
+        $trend = function (?float $change) {
+            if ($change === null) {
+                return null;
+            }
+
+            return [
+                'up' => $change >= 0,
+                'label' => ($change >= 0 ? '+' : '').number_format($change, 1).'%',
+            ];
+        };
+    @endphp
+
     <div class="pb-16">
-        <div class="space-y-6">
+        <div class="grid grid-cols-12 gap-4">
 
-            {{-- Stat cards --}}
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
-                    <p class="text-sm font-medium text-muted">{{ __('Customers') }}</p>
-                    <p class="mt-1 text-xl font-semibold text-ink">{{ number_format($totalCustomers) }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ number_format($activeCustomers) }} {{ __('active') }}</p>
-                </div>
+            {{-- Metric tiles --}}
+            @php
+                $customersTrend = $trend($customersChange);
+                $wonTrend = $trend($wonChange);
+            @endphp
 
-                <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
-                    <p class="text-sm font-medium text-muted">{{ __('Open Pipeline') }}</p>
-                    <p class="mt-1 text-xl font-semibold text-ink">${{ number_format($openPipelineValue, 2) }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ __('deals not yet won or lost') }}</p>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Customers') }}</p>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <p class="text-2xl font-semibold text-ink dark:text-ink-dark">{{ number_format($totalCustomers) }}</p>
+                    @if ($customersTrend)
+                        <span @class([
+                            'text-xs font-medium',
+                            'text-badge-green-text dark:text-badge-dark-green-text' => $customersTrend['up'],
+                            'text-alert dark:text-alert-dark' => ! $customersTrend['up'],
+                        ])>
+                            <span aria-hidden="true">{{ $customersTrend['up'] ? '↑' : '↓' }}</span>
+                            {{ $customersTrend['label'] }}
+                        </span>
+                    @endif
                 </div>
+                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ number_format($activeCustomers) }} {{ __('active') }}</p>
+            </div>
 
-                <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
-                    <p class="text-sm font-medium text-muted">{{ __('Won This Month') }}</p>
-                    <p class="mt-1 text-xl font-semibold text-ink">${{ number_format($wonThisMonthValue, 2) }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ number_format($wonThisMonthCount) }} {{ __('deals') }}</p>
-                </div>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Open Pipeline') }}</p>
+                <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark">${{ number_format($openPipelineValue, 0) }}</p>
+                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ __('deals not yet won or lost') }}</p>
+            </div>
 
-                <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
-                    <p class="text-sm font-medium text-muted">{{ __('Active Leads') }}</p>
-                    <p class="mt-1 text-xl font-semibold text-ink">{{ number_format($activeLeadsCount) }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ __('not converted or unqualified') }}</p>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Won This Month') }}</p>
+                <div class="mt-1 flex items-baseline gap-2">
+                    <p class="text-2xl font-semibold text-ink dark:text-ink-dark">${{ number_format($wonThisMonthValue, 0) }}</p>
+                    @if ($wonTrend)
+                        <span @class([
+                            'text-xs font-medium',
+                            'text-badge-green-text dark:text-badge-dark-green-text' => $wonTrend['up'],
+                            'text-alert dark:text-alert-dark' => ! $wonTrend['up'],
+                        ])>
+                            <span aria-hidden="true">{{ $wonTrend['up'] ? '↑' : '↓' }}</span>
+                            {{ $wonTrend['label'] }}
+                        </span>
+                    @endif
                 </div>
+                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ number_format($wonThisMonthCount) }} {{ __('deals') }}</p>
+            </div>
 
-                <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
-                    <p class="text-sm font-medium text-muted">{{ __('Overdue Follow-ups') }}</p>
-                    <p @class([
-                        'mt-1 text-xl font-semibold',
-                        'text-badge-red' => $overdueFollowUpsCount > 0,
-                        'text-ink' => $overdueFollowUpsCount === 0,
-                    ])>{{ number_format($overdueFollowUpsCount) }}</p>
-                    <p class="mt-1 text-xs text-muted">{{ __('past their due date') }}</p>
-                </div>
-
-                <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
-                    <p class="text-sm font-medium text-muted">{{ __('Conversion Rate') }}</p>
-                    <p class="mt-1 text-xl font-semibold text-ink">{{ number_format($conversionRate, 1) }}%</p>
-                    <p class="mt-1 text-xs text-muted">{{ __('leads converted to customers') }}</p>
-                </div>
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Active Leads') }}</p>
+                <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark">{{ number_format($activeLeadsCount) }}</p>
+                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ __('not converted or unqualified') }}</p>
             </div>
 
             {{-- Pipeline breakdown --}}
-            <div class="bg-surface border border-line overflow-hidden rounded-md p-6">
-                <h3 class="text-base font-semibold text-ink">{{ __('Deals by Stage') }}</h3>
-
-                <div class="mt-4 flex flex-wrap gap-3">
-                    @forelse (\App\Enums\DealStage::cases() as $stage)
-                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-md border border-line">
-                            <x-deal-stage-badge :stage="$stage" />
-                            <span class="text-sm font-medium text-ink">{{ $dealsByStage->get($stage->value, 0) }}</span>
-                        </div>
-                    @empty
-                        <p class="text-sm text-muted">{{ __('No deals yet.') }}</p>
-                    @endforelse
+            <div class="col-span-12 lg:col-span-8 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <div class="flex items-baseline justify-between">
+                    <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Pipeline by Stage') }}</h3>
+                    <span class="text-xs text-muted dark:text-muted-dark">${{ number_format($pipelineTotal, 0) }} {{ __('total') }}</span>
                 </div>
+
+                @if ($dealsByStage->isEmpty())
+                    <p class="mt-4 text-sm text-muted dark:text-muted-dark">{{ __('No deals yet.') }}</p>
+                @else
+                    <div class="mt-4 space-y-2.5">
+                        @foreach (\App\Enums\DealStage::cases() as $stage)
+                            @php
+                                $row = $dealsByStage->get($stage->value);
+                                $count = $row ? (int) $row->count : 0;
+                                $total = $row ? (float) $row->total : 0.0;
+                                $share = $pipelineTotal > 0 ? $total / $pipelineTotal * 100 : 0;
+                            @endphp
+
+                            <div class="flex items-center gap-3">
+                                <span class="w-24 shrink-0 text-sm text-ink dark:text-ink-dark">{{ $stage->label() }}</span>
+
+                                <div class="flex-1 h-2 rounded bg-line dark:bg-line-dark overflow-hidden">
+                                    <div class="h-full rounded bg-primary dark:bg-primary-dark" style="width: {{ round($share, 2) }}%"></div>
+                                </div>
+
+                                <span class="w-8 shrink-0 text-end text-xs text-muted dark:text-muted-dark">{{ $count }}</span>
+                                <span class="w-24 shrink-0 text-end text-sm text-ink dark:text-ink-dark tabular-nums">${{ number_format($total, 0) }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
             </div>
 
-            {{-- Upcoming follow-ups --}}
-            <div class="bg-surface border border-line overflow-hidden rounded-md">
-                <div class="p-6 pb-0">
-                    <h3 class="text-base font-semibold text-ink">{{ __('Upcoming Activities') }}</h3>
+            {{-- Follow-ups --}}
+            <div class="col-span-12 lg:col-span-4 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Follow-ups') }}</h3>
+
+                <div class="mt-3 flex items-baseline gap-2">
+                    <p @class([
+                        'text-2xl font-semibold',
+                        'text-alert dark:text-alert-dark' => $overdueFollowUpsCount > 0,
+                        'text-ink dark:text-ink-dark' => $overdueFollowUpsCount === 0,
+                    ])>{{ number_format($overdueFollowUpsCount) }}</p>
+                    <p class="text-xs text-muted dark:text-muted-dark">{{ __('overdue') }}</p>
                 </div>
 
-                @if ($upcomingActivities->isEmpty())
-                    <p class="p-6 text-sm text-muted">{{ __('No follow-ups scheduled.') }}</p>
-                @else
-                    <ul class="mt-4 divide-y divide-divider">
-                        @foreach ($upcomingActivities as $activity)
-                            <li class="px-6 py-2.5 flex items-center gap-3">
-                                <span class="shrink-0 inline-flex items-center justify-center w-6 h-6 rounded {{ $activity->type->badgeClasses() }}">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $activity->type->icon() }}" />
-                                    </svg>
-                                </span>
+                <p class="mt-4 text-xs font-medium text-muted dark:text-muted-dark">{{ __('Upcoming') }}</p>
 
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-sm text-ink truncate">{{ $activity->body }}</p>
+                @if ($upcomingActivities->isEmpty())
+                    <p class="mt-2 text-sm text-muted dark:text-muted-dark">{{ __('Nothing scheduled.') }}</p>
+                @else
+                    <ul class="mt-2 divide-y divide-line dark:divide-line-dark">
+                        @foreach ($upcomingActivities as $activity)
+                            <li class="py-2 flex items-baseline justify-between gap-3">
+                                <div class="min-w-0">
+                                    <p class="text-sm text-ink dark:text-ink-dark truncate">{{ $activity->body }}</p>
                                     @if ($activity->subjectLabel())
-                                        <a href="{{ $activity->subjectUrl() }}" class="text-xs text-muted hover:text-ink hover:underline">
+                                        <a href="{{ $activity->subjectUrl() }}" class="text-xs text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark hover:underline">
                                             {{ $activity->subjectLabel() }}
                                         </a>
                                     @endif
                                 </div>
-
-                                <span class="shrink-0 text-xs text-muted">
-                                    {{ $activity->due_at->format('M j') }}
-                                </span>
+                                <span class="shrink-0 text-xs text-muted dark:text-muted-dark">{{ $activity->due_at->format('M j') }}</span>
                             </li>
                         @endforeach
                     </ul>
                 @endif
             </div>
 
-            {{-- Lists --}}
-            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {{-- Recent activity --}}
+            <div class="col-span-12 lg:col-span-6 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Recent Activity') }}</h3>
 
-                <div class="bg-surface border border-line overflow-hidden rounded-md">
-                    <div class="p-6 pb-0">
-                        <h3 class="text-base font-semibold text-ink">{{ __('Upcoming Deals') }}</h3>
+                @if ($recentActivities->isEmpty())
+                    <p class="mt-4 text-sm text-muted dark:text-muted-dark">{{ __('Nothing logged yet.') }}</p>
+                @else
+                    <ul class="mt-3 divide-y divide-line dark:divide-line-dark">
+                        @foreach ($recentActivities as $activity)
+                            <li class="py-2 flex gap-3">
+                                <span class="mt-0.5 shrink-0 inline-flex items-center justify-center w-6 h-6 rounded {{ $activity->type->badgeClasses() }}">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $activity->type->icon() }}" />
+                                    </svg>
+                                </span>
+
+                                <div class="min-w-0 flex-1">
+                                    <p class="text-sm text-ink dark:text-ink-dark truncate">{{ $activity->body }}</p>
+                                    <div class="flex flex-wrap items-center gap-x-2 text-xs text-muted dark:text-muted-dark">
+                                        @if ($activity->subjectLabel())
+                                            <a href="{{ $activity->subjectUrl() }}" class="hover:text-ink dark:hover:text-ink-dark hover:underline truncate">
+                                                {{ $activity->subjectLabel() }}
+                                            </a>
+                                            <span aria-hidden="true">·</span>
+                                        @endif
+                                        <time datetime="{{ $activity->created_at->toIso8601String() }}">
+                                            {{ $activity->created_at->diffForHumans() }}
+                                        </time>
+                                    </div>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+
+            {{-- Upcoming deals --}}
+            <div class="col-span-12 lg:col-span-6 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+                <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Upcoming Deals') }}</h3>
+
+                @if ($upcomingDeals->isEmpty())
+                    <div class="mt-4">
+                        <p class="text-sm text-muted dark:text-muted-dark">{{ __('No upcoming deals.') }}</p>
+                        <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline">
+                            {{ __('New deal') }}
+                        </a>
                     </div>
-
-                    @if ($upcomingDeals->isEmpty())
-                        <div class="p-6">
-                            <p class="text-sm text-muted">{{ __('No upcoming deals.') }}</p>
-                            <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">{{ __('New deal') }}</a>
-                        </div>
-                    @else
-                        <ul class="mt-4 divide-y divide-divider">
-                            @foreach ($upcomingDeals as $deal)
-                                <li class="px-6 py-3">
-                                    <a href="{{ route('deals.show', $deal) }}" class="block hover:bg-canvas -mx-6 -my-3 px-6 py-3">
-                                        <p class="text-sm font-medium text-ink">{{ $deal->title }}</p>
-                                        <p class="mt-1 text-xs text-muted">{{ $deal->customer->company_name }}</p>
-                                        <div class="mt-1 flex items-center justify-between">
-                                            <span class="text-xs text-muted">
-                                                {{ $deal->expected_close_date->format('M j, Y') }}
-                                            </span>
-                                            <span class="text-sm font-semibold text-ink">
-                                                ${{ number_format($deal->value, 2) }}
-                                            </span>
-                                        </div>
+                @else
+                    <ul class="mt-3 divide-y divide-line dark:divide-line-dark">
+                        @foreach ($upcomingDeals as $deal)
+                            <li class="py-2 flex items-baseline justify-between gap-3">
+                                <div class="min-w-0">
+                                    <a href="{{ route('deals.show', $deal) }}" class="text-sm font-medium text-primary dark:text-primary-dark hover:underline truncate block">
+                                        {{ $deal->title }}
                                     </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </div>
+                                    <p class="text-xs text-muted dark:text-muted-dark truncate">{{ $deal->customer->company_name }}</p>
+                                </div>
 
-                <div class="bg-surface border border-line overflow-hidden rounded-md">
-                    <div class="p-6 pb-0">
-                        <h3 class="text-base font-semibold text-ink">{{ __('New Leads') }}</h3>
-                    </div>
-
-                    @if ($newLeads->isEmpty())
-                        <div class="p-6">
-                            <p class="text-sm text-muted">{{ __('No new leads.') }}</p>
-                            <a href="{{ route('leads.create') }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">{{ __('New lead') }}</a>
-                        </div>
-                    @else
-                        <ul class="mt-4 divide-y divide-divider">
-                            @foreach ($newLeads as $lead)
-                                <li class="px-6 py-3">
-                                    <a href="{{ route('leads.show', $lead) }}" class="block hover:bg-canvas -mx-6 -my-3 px-6 py-3">
-                                        <p class="text-sm font-medium text-ink">{{ $lead->name }}</p>
-                                        <p class="mt-1 text-xs text-muted">{{ $lead->company ?? '—' }}</p>
-                                        <p class="mt-1 text-xs text-muted">{{ $lead->created_at->diffForHumans() }}</p>
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </div>
-
-                <div class="bg-surface border border-line overflow-hidden rounded-md">
-                    <div class="p-6 pb-0">
-                        <h3 class="text-base font-semibold text-ink">{{ __('Recent Customers') }}</h3>
-                    </div>
-
-                    @if ($recentCustomers->isEmpty())
-                        <div class="p-6">
-                            <p class="text-sm text-muted">{{ __('No customers yet.') }}</p>
-                            <a href="{{ route('customers.create') }}" class="mt-3 inline-block text-sm font-medium text-ink underline hover:no-underline">{{ __('New customer') }}</a>
-                        </div>
-                    @else
-                        <ul class="mt-4 divide-y divide-divider">
-                            @foreach ($recentCustomers as $customer)
-                                <li class="px-6 py-3">
-                                    <a href="{{ route('customers.show', $customer) }}" class="block hover:bg-canvas -mx-6 -my-3 px-6 py-3">
-                                        <p class="text-sm font-medium text-ink">{{ $customer->company_name }}</p>
-                                        <p class="mt-1 text-xs text-muted">{{ $customer->created_at->diffForHumans() }}</p>
-                                    </a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </div>
-
+                                <div class="shrink-0 text-end">
+                                    <p class="text-sm text-ink dark:text-ink-dark tabular-nums">${{ number_format($deal->value, 0) }}</p>
+                                    <p class="text-xs text-muted dark:text-muted-dark">{{ $deal->expected_close_date->format('M j') }}</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
 
         </div>

@@ -27,10 +27,10 @@ enum ActivityType: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Note => 'bg-badge-slate/10 text-badge-slate',
-            self::Call => 'bg-badge-green/10 text-badge-green',
-            self::Email => 'bg-badge-amber/10 text-badge-amber',
-            self::Meeting => 'bg-badge-red/10 text-badge-red',
+            self::Note => 'bg-badge-slate-tint text-badge-slate-text dark:bg-badge-dark-slate-tint dark:text-badge-dark-slate-text',
+            self::Call => 'bg-badge-green-tint text-badge-green-text dark:bg-badge-dark-green-tint dark:text-badge-dark-green-text',
+            self::Email => 'bg-badge-amber-tint text-badge-amber-text dark:bg-badge-dark-amber-tint dark:text-badge-dark-amber-text',
+            self::Meeting => 'bg-badge-red-tint text-badge-red-text dark:bg-badge-dark-red-tint dark:text-badge-dark-red-text',
         };
     }
 

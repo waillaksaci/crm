@@ -2,7 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+body {
+    line-height: 1.6;
+}
+
 /* Keeps Alpine-toggled elements hidden until Alpine initialises. */
 [x-cloak] {
     display: none !important;
+}
+
+/* Native scrollbars, date pickers and other UA widgets follow the theme. */
+html.dark {
+    color-scheme: dark;
 }
