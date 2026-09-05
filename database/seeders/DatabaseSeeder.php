@@ -47,7 +47,16 @@ class DatabaseSeeder extends Seeder
             if (($dealCount = rand(0, 3)) > 0) {
                 foreach (Deal::factory()->count($dealCount)->raw() as $deal) {
                     // user_id comes from the relation; customer_id is fillable.
-                    $user->deals()->create($deal + ['customer_id' => $customer->id]);
+                    $deal = $user->deals()->make($deal + ['customer_id' => $customer->id]);
+
+                    // closed_at is not fillable, and DealObserver only stamps
+                    // it when it is still null, so setting it here dates the
+                    // deal instead of everything closing today.
+                    if ($deal->stage->isClosed()) {
+                        $deal->closed_at = $this->recentCloseDate();
+                    }
+
+                    $deal->save();
                 }
             }
         }
@@ -66,5 +75,20 @@ class DatabaseSeeder extends Seeder
         });
 
         $this->call(ActivitySeeder::class);
+    }
+
+    /**
+     * A close date within the last couple of months, weighted so the current
+     * month always has some wins for the dashboard to compare against last
+     * month's. A flat spread would leave the current month near-empty early
+     * in the month.
+     */
+    protected function recentCloseDate(): \DateTimeInterface
+    {
+        $monthStart = now()->startOfMonth();
+
+        return fake()->boolean(40)
+            ? fake()->dateTimeBetween($monthStart, 'now')
+            : fake()->dateTimeBetween('-9 weeks', $monthStart);
     }
 }

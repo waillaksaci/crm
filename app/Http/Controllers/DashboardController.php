@@ -43,9 +43,9 @@ class DashboardController extends Controller
         $wonStats = $user->deals()
             ->where('stage', DealStage::Won)
             ->selectRaw(
-                'SUM(CASE WHEN updated_at >= ? THEN 1 ELSE 0 END) as this_count,
-                 COALESCE(SUM(CASE WHEN updated_at >= ? THEN value ELSE 0 END), 0) as this_total,
-                 COALESCE(SUM(CASE WHEN updated_at >= ? AND updated_at <= ? THEN value ELSE 0 END), 0) as last_total',
+                'SUM(CASE WHEN closed_at >= ? THEN 1 ELSE 0 END) as this_count,
+                 COALESCE(SUM(CASE WHEN closed_at >= ? THEN value ELSE 0 END), 0) as this_total,
+                 COALESCE(SUM(CASE WHEN closed_at >= ? AND closed_at <= ? THEN value ELSE 0 END), 0) as last_total',
                 [$monthStart, $monthStart, $lastMonthStart, $lastMonthEnd]
             )
             ->first();
@@ -90,17 +90,17 @@ class DashboardController extends Controller
         return view('dashboard', [
             'totalCustomers' => (int) $customerStats->total,
             'activeCustomers' => (int) $customerStats->active,
-            // Growth of the customer base this month. Null when there is no
-            // prior base to compare against, so the tile omits the indicator.
-            'customersChange' => $customersBefore > 0
-                ? round((int) $customerStats->added_this_month / $customersBefore * 100, 1)
-                : null,
+            'customersChange' => $this->percentageChange(
+                (int) $customerStats->total,
+                $customersBefore,
+            ),
             'openPipelineValue' => (float) $openPipelineValue,
             'wonThisMonthCount' => (int) $wonStats->this_count,
             'wonThisMonthValue' => (float) $wonStats->this_total,
-            'wonChange' => (float) $wonStats->last_total > 0
-                ? round(((float) $wonStats->this_total - (float) $wonStats->last_total) / (float) $wonStats->last_total * 100, 1)
-                : null,
+            'wonChange' => $this->percentageChange(
+                (float) $wonStats->this_total,
+                (float) $wonStats->last_total,
+            ),
             'activeLeadsCount' => $activeLeadsCount,
             'dealsByStage' => $dealsByStage,
             'pipelineTotal' => (float) $dealsByStage->sum('total'),
@@ -109,5 +109,21 @@ class DashboardController extends Controller
             'recentActivities' => $recentActivities,
             'upcomingDeals' => $upcomingDeals,
         ]);
+    }
+
+    /**
+     * Movement from $prior to $current as a percentage.
+     *
+     * Null whenever either side is zero: with no prior there is nothing to
+     * divide by, and with nothing in the current period the honest -100% is
+     * just noise beside a tile already reading zero.
+     */
+    protected function percentageChange(float $current, float $prior): ?float
+    {
+        if ($prior <= 0.0 || $current <= 0.0) {
+            return null;
+        }
+
+        return round(($current - $prior) / $prior * 100, 1);
     }
 }

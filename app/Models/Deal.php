@@ -30,6 +30,7 @@ class Deal extends Model
             'value' => 'decimal:2',
             'stage' => DealStage::class,
             'expected_close_date' => 'date',
+            'closed_at' => 'datetime',
         ];
     }
 
