@@ -37,7 +37,7 @@
     <div class="pb-16 space-y-6">
 
         @if ($lead->status === \App\Enums\LeadStatus::Converted && $lead->customer)
-            <div class="bg-badge-green-tint dark:bg-badge-dark-green-tint border border-badge-green-text/20 dark:border-badge-dark-green-text/30 text-badge-green-text dark:text-badge-dark-green-text text-sm rounded-md px-4 py-3">
+            <div class="bg-badge-success-tint dark:bg-badge-dark-success-tint border border-badge-success-text/20 dark:border-badge-dark-success-text/30 text-badge-success-text dark:text-badge-dark-success-text text-sm rounded-md px-4 py-3">
                 {{ __('This lead was converted to a customer.') }}
                 <a href="{{ route('customers.show', $lead->customer) }}" class="font-medium underline hover:no-underline">
                     {{ __('View :company', ['company' => $lead->customer->company_name]) }}
@@ -48,7 +48,7 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
 
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="p-6">
                         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Details') }}</h3>
 
@@ -82,7 +82,7 @@
 
             @if ($lead->status !== \App\Enums\LeadStatus::Converted)
                 <div class="space-y-6">
-                    <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                    <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                         <div class="p-6">
                             <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Convert to Customer') }}</h3>
                             <p class="mt-1 text-sm text-muted dark:text-muted-dark">

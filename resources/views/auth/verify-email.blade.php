@@ -4,7 +4,7 @@
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="mb-4 font-medium text-sm text-badge-green-text dark:text-badge-dark-green-text">
+        <div class="mb-4 font-medium text-sm text-badge-success-text dark:text-badge-dark-success-text">
             {{ __('A new verification link has been sent to the email address you provided during registration.') }}
         </div>
     @endif

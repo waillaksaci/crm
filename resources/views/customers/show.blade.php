@@ -37,7 +37,7 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
 
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="px-6 pt-6 flex items-center justify-between">
                         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">
                             {{ __('Contacts') }} <span class="text-sm font-normal text-muted dark:text-muted-dark">({{ $customer->contacts->count() }})</span>
@@ -73,7 +73,7 @@
                                             <td class="px-6 py-2 whitespace-nowrap text-sm text-ink dark:text-ink-dark">
                                                 {{ $contact->first_name }} {{ $contact->last_name }}
                                                 @if ($contact->is_primary)
-                                                    <span class="ms-2 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium bg-badge-slate/10 dark:bg-badge-dark-slate/15 text-badge-slate-text dark:text-badge-dark-slate-text">
+                                                    <span class="ms-2 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium bg-badge-neutral-tint dark:bg-badge-dark-neutral-tint text-badge-neutral-text dark:text-badge-dark-neutral-text">
                                                         {{ __('Primary') }}
                                                     </span>
                                                 @endif
@@ -90,7 +90,7 @@
                                                     onsubmit="return confirm('{{ __('Delete this contact? This cannot be undone.') }}');">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="ms-3 text-alert dark:text-alert-dark hover:underline">
+                                                    <button type="submit" class="ms-3 text-error dark:text-error-dark hover:underline">
                                                         {{ __('Delete') }}
                                                     </button>
                                                 </form>
@@ -103,7 +103,7 @@
                     @endif
                 </div>
 
-                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="px-6 pt-6">
                         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">
                             {{ __('Deals') }} <span class="text-sm font-normal text-muted dark:text-muted-dark">({{ $customer->deals->count() }})</span>
@@ -155,7 +155,7 @@
             </div>
 
             <div class="space-y-6">
-                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="p-6">
                         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Details') }}</h3>
 

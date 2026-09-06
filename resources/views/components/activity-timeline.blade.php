@@ -5,7 +5,7 @@
     $activities = $subject->activities->sortByDesc('created_at');
 @endphp
 
-<div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+<div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
     <div class="p-6">
         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Activity') }}</h3>
 
@@ -52,8 +52,8 @@
             <ul class="mt-6 divide-y divide-line dark:divide-line-dark">
                 @foreach ($activities as $activity)
                     <li class="py-3 flex gap-3">
-                        <span class="mt-0.5 shrink-0 inline-flex items-center justify-center w-6 h-6 rounded {{ $activity->type->badgeClasses() }}">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                        <span class="shrink-0 flex items-center h-[1.4rem]">
+                            <svg class="w-[18px] h-[18px] text-muted dark:text-muted-dark" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $activity->type->icon() }}" />
                             </svg>
                         </span>
@@ -72,10 +72,10 @@
 
                                 @if ($activity->completed_at)
                                     <span aria-hidden="true">·</span>
-                                    <span class="text-badge-green-text dark:text-badge-dark-green-text">{{ __('Done') }}</span>
+                                    <span class="text-badge-success-text dark:text-badge-dark-success-text">{{ __('Done') }}</span>
                                 @elseif ($activity->due_at)
                                     <span aria-hidden="true">·</span>
-                                    <span @class(['text-alert dark:text-alert-dark' => $activity->due_at->isPast(), 'text-badge-amber-text dark:text-badge-dark-amber-text' => ! $activity->due_at->isPast()])>
+                                    <span @class(['text-error dark:text-error-dark' => $activity->due_at->isPast(), 'text-badge-warning-text dark:text-badge-dark-warning-text' => ! $activity->due_at->isPast()])>
                                         {{ $activity->due_at->isPast() ? __('Overdue') : __('Due') }}
                                         {{ $activity->due_at->format('M j') }}
                                     </span>
@@ -98,7 +98,7 @@
                                 onsubmit="return confirm('{{ __('Delete this activity? This cannot be undone.') }}');">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="ms-2 text-xs text-alert dark:text-alert-dark hover:underline">
+                                <button type="submit" class="ms-2 text-xs text-error dark:text-error-dark hover:underline">
                                     {{ __('Delete') }}
                                 </button>
                             </form>

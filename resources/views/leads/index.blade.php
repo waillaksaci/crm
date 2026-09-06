@@ -17,7 +17,7 @@
 
     <div class="pb-16">
         <div>
-            <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+            <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
 
                 <div class="px-6 py-4 border-b border-line dark:border-line-dark flex flex-wrap items-center gap-2">
                     @php
@@ -64,7 +64,7 @@
                             </thead>
                             <tbody class="divide-y divide-line dark:divide-line-dark">
                                 @foreach ($leads as $lead)
-                                    <tr @class(['bg-badge-green-tint/60 dark:bg-badge-dark-green-tint/60' => $lead->status === \App\Enums\LeadStatus::Converted, 'hover:bg-canvas dark:hover:bg-canvas-dark' => $lead->status !== \App\Enums\LeadStatus::Converted])>
+                                    <tr @class(['bg-badge-success-tint/60 dark:bg-badge-dark-success-tint/60' => $lead->status === \App\Enums\LeadStatus::Converted, 'hover:bg-canvas dark:hover:bg-canvas-dark' => $lead->status !== \App\Enums\LeadStatus::Converted])>
                                         <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
                                             <a href="{{ route('leads.show', $lead) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
                                                 {{ $lead->name }}
@@ -93,7 +93,7 @@
                                                     onsubmit="return confirm('{{ __('Delete this lead? This cannot be undone.') }}');">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="ms-3 text-alert dark:text-alert-dark hover:underline">
+                                                    <button type="submit" class="ms-3 text-error dark:text-error-dark hover:underline">
                                                         {{ __('Delete') }}
                                                     </button>
                                                 </form>

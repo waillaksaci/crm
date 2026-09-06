@@ -24,10 +24,10 @@ enum LeadStatus: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::New => 'bg-badge-slate-tint text-badge-slate-text dark:bg-badge-dark-slate-tint dark:text-badge-dark-slate-text',
-            self::Contacted, self::Qualified => 'bg-badge-amber-tint text-badge-amber-text dark:bg-badge-dark-amber-tint dark:text-badge-dark-amber-text',
-            self::Unqualified => 'bg-badge-red-tint text-badge-red-text dark:bg-badge-dark-red-tint dark:text-badge-dark-red-text',
-            self::Converted => 'bg-badge-green-tint text-badge-green-text dark:bg-badge-dark-green-tint dark:text-badge-dark-green-text',
+            self::New => 'bg-badge-neutral-tint text-badge-neutral-text dark:bg-badge-dark-neutral-tint dark:text-badge-dark-neutral-text',
+            self::Contacted, self::Qualified => 'bg-badge-warning-tint text-badge-warning-text dark:bg-badge-dark-warning-tint dark:text-badge-dark-warning-text',
+            self::Unqualified => 'bg-badge-error-tint text-badge-error-text dark:bg-badge-dark-error-tint dark:text-badge-dark-error-text',
+            self::Converted => 'bg-badge-success-tint text-badge-success-text dark:bg-badge-dark-success-tint dark:text-badge-dark-success-text',
         };
     }
 

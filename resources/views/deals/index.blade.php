@@ -23,7 +23,7 @@
 
     <div class="pb-16">
         <div>
-            <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+            <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
 
                 <form method="GET" action="{{ route('deals.index') }}"
                     class="px-6 py-4 border-b border-line dark:border-line-dark flex flex-wrap items-end gap-4">

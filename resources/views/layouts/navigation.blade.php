@@ -35,7 +35,7 @@
 @endphp
 
 {{-- Sidebar: fixed from md upwards. --}}
-<aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:start-0 md:w-60 bg-canvas dark:bg-canvas-dark border-e border-line dark:border-line-dark">
+<aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:start-0 md:w-60 bg-line dark:bg-canvas-dark border-e border-line dark:border-line-dark">
     <div class="px-5 h-16 flex items-center">
         <a href="{{ route('dashboard') }}" class="text-base font-semibold text-ink dark:text-ink-dark">
             {{ __('CRM') }}
@@ -59,7 +59,7 @@
 </aside>
 
 {{-- Top bar: below md the sidebar collapses into this. --}}
-<div x-data="{ open: false }" class="md:hidden bg-canvas dark:bg-canvas-dark border-b border-line dark:border-line-dark">
+<div x-data="{ open: false }" class="md:hidden bg-line dark:bg-canvas-dark border-b border-line dark:border-line-dark">
     <div class="px-5 h-16 flex items-center justify-between">
         <a href="{{ route('dashboard') }}" class="text-base font-semibold text-ink dark:text-ink-dark">
             {{ __('CRM') }}
@@ -71,7 +71,7 @@
             <x-theme-toggle />
 
             <button @click="open = ! open" :aria-expanded="open.toString()" aria-label="{{ __('Toggle navigation') }}"
-                class="inline-flex items-center justify-center p-2 rounded text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark hover:bg-line/70 dark:hover:bg-line-dark/70 focus:outline-none focus:bg-line/70 dark:focus:bg-line-dark/70 transition duration-150 ease-in-out">
+                class="inline-flex items-center justify-center p-2 rounded text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark hover:bg-surface dark:hover:bg-line-dark focus:outline-none focus:bg-surface dark:focus:bg-line-dark transition duration-150 ease-in-out">
                 <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                     <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                     <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -107,7 +107,7 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit"
-                    class="block w-full text-start rounded px-3 py-2.5 text-base font-medium text-ink dark:text-ink-dark hover:bg-line/70 dark:hover:bg-line-dark/70 focus:outline-none focus:bg-line/70 dark:focus:bg-line-dark/70 transition duration-150 ease-in-out">
+                    class="block w-full text-start rounded px-3 py-2.5 text-base font-medium text-ink dark:text-ink-dark hover:bg-surface dark:hover:bg-line-dark focus:outline-none focus:bg-surface dark:focus:bg-line-dark transition duration-150 ease-in-out">
                     {{ __('Log Out') }}
                 </button>
             </form>

@@ -28,56 +28,69 @@ export default {
             },
 
             colors: {
-                canvas: '#F9F8F6',
+                canvas: '#F8FAFC',
                 surface: '#FFFFFF',
-                line: '#E6E4DF',
-                ink: '#2D332E',
-                muted: '#6B726C',
-                alert: '#A8473A',
+                line: '#E2E8F0',
+                ink: '#0F172A',
+                muted: '#64748B',
 
-                // The single accent. hover/active are lightness steps off the
-                // stated primary, which the palette does not specify.
+                // Blue carries navigation, actions, links and active states.
+                // active is a step past hover; the palette did not name one.
                 primary: {
-                    DEFAULT: '#3B593F',
-                    hover: '#476B4C',
-                    active: '#2F4732',
+                    DEFAULT: '#2563EB',
+                    hover: '#1D4ED8',
+                    active: '#1E40AF',
                 },
 
-                // Status badges: a pale tint with darker text of the same hue.
-                // Green sits on the primary's hue (128), red on alert's (8).
+                // Status only, never decoration.
+                success: '#16A34A',
+                warning: '#D97706',
+                error: '#DC2626',
+
+                // Status badges: the given tints, with the text a step
+                // darker (a step lighter, on dark error) so 12px badge text
+                // clears WCAG AA against them. neutral is line + muted, for
+                // states that carry no verdict, its text a step down from
+                // muted so it clears AA on the tint too.
                 badge: {
-                    green: { tint: '#E1F0E3', text: '#2C5131' },
-                    amber: { tint: '#F6EDDB', text: '#51452C' },
-                    red: { tint: '#F4E0DD', text: '#51312C' },
-                    slate: { tint: '#E8EBE6', text: '#3E4339' },
+                    success: { tint: '#DCFCE7', text: '#15803D' },
+                    warning: { tint: '#FEF3C7', text: '#B45309' },
+                    error: { tint: '#FEE2E2', text: '#B91C1C' },
+                    neutral: { tint: '#E2E8F0', text: '#475569' },
                 },
 
                 // Dark counterparts, paired as bg-canvas dark:bg-canvas-dark.
-                'canvas-dark': '#1A1C19',
-                'surface-dark': '#232622',
-                'line-dark': '#353A34',
-                'ink-dark': '#E1E5E1',
-                'muted-dark': '#9CA39E',
-                'alert-dark': '#C4705F',
+                // The three dark greys stack darkest to lightest: canvas is
+                // the sidebar, surface the content area, elevated the cards.
+                'canvas-dark': '#0B1220',
+                'surface-dark': '#111827',
+                'elevated-dark': '#1E293B',
+                'line-dark': '#334155',
+                'ink-dark': '#F8FAFC',
+                'muted-dark': '#CBD5E1',
 
                 'primary-dark': {
-                    DEFAULT: '#8EAD91',
-                    hover: '#A0BAA2',
+                    DEFAULT: '#60A5FA',
+                    hover: '#93C5FD',
                 },
 
+                'success-dark': '#4ADE80',
+                'warning-dark': '#FBBF24',
+                'error-dark': '#F87171',
+
                 'badge-dark': {
-                    green: { tint: '#2A372B', text: '#ACC6AF' },
-                    amber: { tint: '#3D3524', text: '#D1C1A1' },
-                    red: { tint: '#3B2926', text: '#CCABA6' },
-                    slate: { tint: '#30322E', text: '#B8BDB5' },
+                    success: { tint: '#14532D', text: '#4ADE80' },
+                    warning: { tint: '#78350F', text: '#FBBF24' },
+                    error: { tint: '#7F1D1D', text: '#FCA5A5' },
+                    neutral: { tint: '#1E293B', text: '#CBD5E1' },
                 },
             },
 
-            // Warm, diffuse, built on ink rather than pure black. Light mode
-            // only; dark mode separates cards with a 1px line instead.
+            // Diffuse, built on ink rather than pure black. Light mode only;
+            // dark mode separates cards with a 1px line instead.
             boxShadow: {
-                soft: '0 1px 2px 0 rgb(45 51 46 / 0.04), 0 4px 12px -2px rgb(45 51 46 / 0.08)',
-                'soft-lg': '0 2px 6px -1px rgb(45 51 46 / 0.06), 0 12px 32px -4px rgb(45 51 46 / 0.12)',
+                soft: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 4px 12px -2px rgb(15 23 42 / 0.08)',
+                'soft-lg': '0 2px 6px -1px rgb(15 23 42 / 0.06), 0 12px 32px -4px rgb(15 23 42 / 0.12)',
             },
         },
     },

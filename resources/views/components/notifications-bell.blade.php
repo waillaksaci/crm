@@ -17,7 +17,7 @@
 
             @if ($count > 0)
                 <span data-overdue-badge
-                    class="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full bg-alert dark:bg-alert-dark text-white dark:text-canvas-dark text-[10px] font-medium leading-none">
+                    class="absolute -top-0.5 -end-0.5 min-w-[16px] h-4 px-1 inline-flex items-center justify-center rounded-full bg-error dark:bg-error-dark text-white dark:text-canvas-dark text-[10px] font-medium leading-none">
                     {{ $count > 9 ? '9+' : $count }}
                 </span>
             @endif
@@ -46,10 +46,12 @@
                                 <a href="{{ $activity->subjectUrl() }}" class="text-primary dark:text-primary-dark hover:underline truncate">
                                     {{ $activity->subjectLabel() }}
                                 </a>
-                                <span aria-hidden="true">·</span>
+                            @else
+                                <span>—</span>
                             @endif
+                            <span aria-hidden="true">·</span>
 
-                            <span class="text-alert dark:text-alert-dark whitespace-nowrap">
+                            <span class="text-error dark:text-error-dark whitespace-nowrap">
                                 {{ __('due') }} {{ $activity->due_at->diffForHumans() }}
                             </span>
                         </div>

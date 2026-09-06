@@ -30,8 +30,8 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-canvas dark:bg-canvas-dark text-ink dark:text-ink-dark">
-        <div class="min-h-screen bg-canvas dark:bg-canvas-dark">
+    <body class="font-sans antialiased bg-canvas dark:bg-surface-dark text-ink dark:text-ink-dark">
+        <div class="min-h-screen bg-canvas dark:bg-surface-dark">
             @include('layouts.navigation')
 
             <div class="md:ps-60">
@@ -45,13 +45,13 @@
                     <!-- Page Content -->
                     <main>
                         @if (session('success'))
-                            <div class="mb-6 bg-badge-green-tint dark:bg-badge-dark-green-tint border border-badge-green-text/20 dark:border-badge-dark-green-text/30 text-badge-green-text dark:text-badge-dark-green-text text-sm rounded-md px-4 py-3">
+                            <div class="mb-6 bg-badge-success-tint dark:bg-badge-dark-success-tint border border-badge-success-text/20 dark:border-badge-dark-success-text/30 text-badge-success-text dark:text-badge-dark-success-text text-sm rounded-md px-4 py-3">
                                 {{ session('success') }}
                             </div>
                         @endif
 
                         @if (session('error'))
-                            <div class="mb-6 bg-alert/10 dark:bg-alert-dark/15 border border-alert/20 dark:border-alert-dark/30 text-alert dark:text-alert-dark text-sm rounded-md px-4 py-3">
+                            <div class="mb-6 bg-error/10 dark:bg-error-dark/15 border border-error/20 dark:border-error-dark/30 text-error dark:text-error-dark text-sm rounded-md px-4 py-3">
                                 {{ session('error') }}
                             </div>
                         @endif

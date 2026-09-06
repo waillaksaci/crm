@@ -17,7 +17,7 @@
 
     <div class="pb-16">
         <div>
-            <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+            <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                 @if ($customers->isEmpty())
                     <div class="px-6 py-16 text-center">
                         <p class="text-sm text-muted dark:text-muted-dark">{{ __('No customers yet.') }}</p>

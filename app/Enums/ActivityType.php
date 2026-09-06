@@ -24,19 +24,19 @@ enum ActivityType: string
      * telling the four kinds apart — they carry none of the won/lost
      * meaning the status badges do.
      */
+    /**
+     * Activity type is a category, not a status, so it never borrows the
+     * success/warning/error hues.
+     */
     public function badgeClasses(): string
     {
-        return match ($this) {
-            self::Note => 'bg-badge-slate-tint text-badge-slate-text dark:bg-badge-dark-slate-tint dark:text-badge-dark-slate-text',
-            self::Call => 'bg-badge-green-tint text-badge-green-text dark:bg-badge-dark-green-tint dark:text-badge-dark-green-text',
-            self::Email => 'bg-badge-amber-tint text-badge-amber-text dark:bg-badge-dark-amber-tint dark:text-badge-dark-amber-text',
-            self::Meeting => 'bg-badge-red-tint text-badge-red-text dark:bg-badge-dark-red-tint dark:text-badge-dark-red-text',
-        };
+        return 'bg-badge-neutral-tint text-badge-neutral-text dark:bg-badge-dark-neutral-tint dark:text-badge-dark-neutral-text';
     }
 
     /**
-     * The "d" attribute of a 24x24 Heroicons outline glyph, so the timeline
-     * can draw the icon inline without pulling in an icon package.
+     * The "d" attribute of a 24x24 Heroicons outline glyph, so the timeline,
+     * the dashboard feed and the notification bell can draw the icon inline
+     * without pulling in an icon package.
      */
     public function icon(): string
     {

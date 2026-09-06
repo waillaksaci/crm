@@ -84,12 +84,17 @@ class Activity extends Model
      */
     public function subjectLabel(): ?string
     {
-        return match (true) {
+        $label = match (true) {
             $this->subject instanceof Customer => $this->subject->company_name,
             $this->subject instanceof Lead => $this->subject->name,
             $this->subject instanceof Deal => $this->subject->title,
             default => null,
         };
+
+        // Blank is the same as absent as far as the views are concerned: a
+        // whitespace-only title would otherwise pass an @if and leave an
+        // empty link beside its separator.
+        return filled(trim((string) $label)) ? $label : null;
     }
 
     /**
