@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\DealStage;
+use Carbon\Carbon;
 use App\Observers\DealObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -50,5 +51,16 @@ class Deal extends Model
     public function activities(): MorphMany
     {
         return $this->morphMany(Activity::class, 'subject');
+    }
+
+    /**
+     * Whole days since the last activity on this deal, for the attention
+     * panel. Requires the last_activity_at aggregate to have been selected.
+     */
+    public function staleDays(): int
+    {
+        return (int) Carbon::parse($this->last_activity_at)
+            ->startOfDay()
+            ->diffInDays(now()->startOfDay());
     }
 }

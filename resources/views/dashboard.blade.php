@@ -20,7 +20,7 @@
     @endphp
 
     <div class="pb-16">
-        <div class="grid grid-cols-12 gap-4">
+        <div class="grid grid-cols-12 gap-4 items-start">
 
             {{-- Metric tiles --}}
             @php
@@ -76,8 +76,19 @@
                 <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ __('not converted or unqualified') }}</p>
             </div>
 
+            {{-- What needs action today --}}
+            <div class="col-span-12">
+                <x-attention-panel
+                    :count="$attentionCount"
+                    :overdue="$overdueActivities"
+                    :stale="$staleDeals"
+                    :closing="$closingWithoutNextStep"
+                    :leads="$neglectedLeads"
+                    :dueToday="$dueTodayActivities" />
+            </div>
+
             {{-- Pipeline breakdown --}}
-            <div class="col-span-12 lg:col-span-8 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <div class="flex items-baseline justify-between">
                     <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Pipeline by Stage') }}</h3>
                     <span class="text-xs text-muted dark:text-muted-dark">${{ number_format($pipelineTotal, 0) }} {{ __('total') }}</span>
@@ -107,44 +118,6 @@
                             </div>
                         @endforeach
                     </div>
-                @endif
-            </div>
-
-            {{-- Follow-ups --}}
-            <div class="col-span-12 lg:col-span-4 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
-                <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Follow-ups') }}</h3>
-
-                <div class="mt-3 flex items-baseline gap-2">
-                    <p @class([
-                        'text-2xl font-semibold',
-                        'text-error dark:text-error-dark' => $overdueFollowUpsCount > 0,
-                        'text-ink dark:text-ink-dark' => $overdueFollowUpsCount === 0,
-                    ])>{{ number_format($overdueFollowUpsCount) }}</p>
-                    <p class="text-xs text-muted dark:text-muted-dark">{{ __('overdue') }}</p>
-                </div>
-
-                <p class="mt-4 text-xs font-medium text-muted dark:text-muted-dark">{{ __('Upcoming') }}</p>
-
-                @if ($upcomingActivities->isEmpty())
-                    <p class="mt-2 text-sm text-muted dark:text-muted-dark">{{ __('Nothing scheduled.') }}</p>
-                @else
-                    <ul class="mt-2 divide-y divide-line dark:divide-line-dark">
-                        @foreach ($upcomingActivities as $activity)
-                            <li class="py-2 flex items-baseline justify-between gap-3">
-                                <div class="min-w-0">
-                                    <p class="text-sm text-ink dark:text-ink-dark truncate">{{ $activity->body }}</p>
-                                    @if ($activity->subjectLabel())
-                                        <a href="{{ $activity->subjectUrl() }}" class="text-xs text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark hover:underline">
-                                            {{ $activity->subjectLabel() }}
-                                        </a>
-                                    @else
-                                        <span class="text-xs text-muted dark:text-muted-dark">—</span>
-                                    @endif
-                                </div>
-                                <span class="shrink-0 text-xs text-muted dark:text-muted-dark">{{ $activity->due_at->format('M j') }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
                 @endif
             </div>
 

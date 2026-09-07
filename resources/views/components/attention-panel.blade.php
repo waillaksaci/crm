@@ -1,0 +1,103 @@
+@props([
+    'count' => 0,
+    'overdue' => null,
+    'stale' => null,
+    'closing' => null,
+    'leads' => null,
+    'dueToday' => null,
+])
+
+@php
+    $overdue ??= collect();
+    $stale ??= collect();
+    $closing ??= collect();
+    $leads ??= collect();
+    $dueToday ??= collect();
+
+    $dot = [
+        'red' => 'bg-error dark:bg-error-dark',
+        'amber' => 'bg-warning dark:bg-warning-dark',
+        'green' => 'bg-success dark:bg-success-dark',
+    ];
+@endphp
+
+<div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark rounded-md shadow-soft dark:shadow-none p-5">
+    <div class="flex items-baseline justify-between gap-3">
+        <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Needs attention') }}</h3>
+
+        @if ($count > 0)
+            <span class="text-xs text-muted dark:text-muted-dark">
+                {{ trans_choice('{1}:count thing needs attention|[2,*]:count things need attention', $count, ['count' => number_format($count)]) }}
+            </span>
+        @endif
+    </div>
+
+    @if ($count === 0)
+        <p class="mt-4 text-sm text-muted dark:text-muted-dark">
+            {{ __('Nothing needs attention right now.') }}
+        </p>
+    @else
+        <ul class="mt-3 divide-y divide-line dark:divide-line-dark">
+
+            {{-- Red: commitments already missed, then the biggest deals going cold. --}}
+            @foreach ($overdue as $activity)
+                <li class="py-2 flex items-baseline gap-2.5">
+                    <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['red'] }} translate-y-[-1px]"></span>
+                    <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
+                        <a href="{{ $activity->subjectUrl() ?? '#' }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                            {{ $activity->subjectLabel() ?? __('Unknown record') }}</a><span class="text-muted dark:text-muted-dark">, {{ __('follow-up overdue by :days', ['days' => $activity->due_at->diffForHumans(now(), true)]) }} &mdash; {{ Str::limit($activity->body, 60) }}</span>
+                    </p>
+                </li>
+            @endforeach
+
+            @foreach ($stale as $deal)
+                <li class="py-2 flex items-baseline gap-2.5">
+                    <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['red'] }} translate-y-[-1px]"></span>
+                    <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
+                        <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                            {{ $deal->title }}</a><span class="text-muted dark:text-muted-dark">, ${{ number_format($deal->value, 0) }},
+                            @if ($deal->last_activity_at)
+                                {{ trans_choice('{1}no activity for 1 day|[2,*]no activity for :count days', $deal->staleDays()) }}
+                            @else
+                                {{ __('no activity ever logged') }}
+                            @endif
+                        </span>
+                    </p>
+                </li>
+            @endforeach
+
+            {{-- Amber: deadlines approaching without a plan. --}}
+            @foreach ($closing as $deal)
+                <li class="py-2 flex items-baseline gap-2.5">
+                    <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['amber'] }} translate-y-[-1px]"></span>
+                    <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
+                        <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                            {{ $deal->title }}</a><span class="text-muted dark:text-muted-dark">, ${{ number_format($deal->value, 0) }}, {{ __('closes :when with no next step', ['when' => $deal->expected_close_date->diffForHumans(now()->startOfDay())]) }}</span>
+                    </p>
+                </li>
+            @endforeach
+
+            @foreach ($leads as $lead)
+                <li class="py-2 flex items-baseline gap-2.5">
+                    <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['amber'] }} translate-y-[-1px]"></span>
+                    <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
+                        <a href="{{ route('leads.show', $lead) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                            {{ $lead->name }}</a><span class="text-muted dark:text-muted-dark">, {{ trans_choice('{1}still new after 1 day|[2,*]still new after :count days', (int) $lead->created_at->copy()->startOfDay()->diffInDays(now()->startOfDay())) }}</span>
+                    </p>
+                </li>
+            @endforeach
+
+            {{-- Green: today's commitments, still in hand. --}}
+            @foreach ($dueToday as $activity)
+                <li class="py-2 flex items-baseline gap-2.5">
+                    <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['green'] }} translate-y-[-1px]"></span>
+                    <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
+                        <a href="{{ $activity->subjectUrl() ?? '#' }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                            {{ $activity->subjectLabel() ?? __('Unknown record') }}</a><span class="text-muted dark:text-muted-dark">, {{ __('due today') }} &mdash; {{ Str::limit($activity->body, 60) }}</span>
+                    </p>
+                </li>
+            @endforeach
+
+        </ul>
+    @endif
+</div>

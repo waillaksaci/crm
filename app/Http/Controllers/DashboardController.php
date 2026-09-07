@@ -11,6 +11,18 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /** An open deal is stale once nothing has been logged against it for this long. */
+    protected const STALE_AFTER_DAYS = 14;
+
+    /** A deal closing inside this window wants a next step booked. */
+    protected const CLOSING_WITHIN_DAYS = 7;
+
+    /** A lead left in New this long has been neglected. */
+    protected const NEGLECTED_AFTER_DAYS = 3;
+
+    /** Rows fetched per detection. The panel is a prompt, not a report. */
+    protected const ATTENTION_LIMIT = 10;
+
     /**
      * Display the dashboard.
      */
@@ -61,15 +73,76 @@ class DashboardController extends Controller
             ->get()
             ->keyBy(fn ($row) => $row->stage->value);
 
-        // Shared with the header's bell: resolved once per request.
+        // --- Attention panel -------------------------------------------
+        // Each detection is one scoped query. Overdue commitments come from
+        // the request-scoped aggregate the header bell already resolved, so
+        // they add nothing here.
         $overdueFollowUpsCount = $overdue->count();
+        $overdueActivities = $overdue->recent();
 
-        $upcomingActivities = $user->activities()
-            ->pending()
+        // Follow-ups still ahead of us but landing before midnight.
+        $dueTodayActivities = $user->activities()
+            ->whereNotNull('due_at')
+            ->whereNull('completed_at')
+            ->whereBetween('due_at', [now(), now()->endOfDay()])
             ->with('subject')
             ->orderBy('due_at')
-            ->limit(5)
+            ->limit(self::ATTENTION_LIMIT)
             ->get();
+
+        // Open deals with nothing logged in a fortnight. "No activity at all"
+        // needs no separate branch: a deal with none has no activity newer
+        // than the cutoff either. withMax adds a subquery, not a round trip.
+        $staleDeals = $user->deals()
+            ->whereNotIn('stage', $closedStages)
+            ->withMax('activities as last_activity_at', 'created_at')
+            ->whereDoesntHave(
+                'activities',
+                fn ($activity) => $activity->where('created_at', '>', now()->subDays(self::STALE_AFTER_DAYS))
+            )
+            // A deal with a follow-up already booked is not neglected, whatever
+            // its last log says. Same query, and it keeps the panel from
+            // calling one deal both cold and due today.
+            ->whereDoesntHave('activities', fn ($activity) => $activity
+                ->whereNotNull('due_at')
+                ->whereNull('completed_at')
+                ->where('due_at', '>', now()))
+            ->orderByDesc('value')
+            ->limit(self::ATTENTION_LIMIT)
+            ->get();
+
+        // Closing within the week with no follow-up booked.
+        $closingWithoutNextStep = $user->deals()
+            ->whereNotIn('stage', $closedStages)
+            ->whereNotNull('expected_close_date')
+            ->whereBetween('expected_close_date', [now()->startOfDay(), now()->addDays(self::CLOSING_WITHIN_DAYS)->endOfDay()])
+            ->whereDoesntHave('activities', fn ($activity) => $activity
+                ->whereNotNull('due_at')
+                ->whereNull('completed_at')
+                ->where('due_at', '>', now()))
+            ->orderBy('expected_close_date')
+            ->limit(self::ATTENTION_LIMIT)
+            ->get();
+
+        // Leads nobody has moved off New.
+        $neglectedLeads = $user->leads()
+            ->where('status', LeadStatus::New)
+            ->where('created_at', '<=', now()->subDays(self::NEGLECTED_AFTER_DAYS))
+            ->oldest()
+            ->limit(self::ATTENTION_LIMIT)
+            ->get();
+
+        // Each deal earns one row, at its highest urgency: a deal that is both
+        // cold and closing this week is listed as cold, not twice.
+        $closingWithoutNextStep = $closingWithoutNextStep
+            ->reject(fn ($deal) => $staleDeals->contains('id', $deal->id))
+            ->values();
+
+        $attentionCount = $overdueFollowUpsCount
+            + $staleDeals->count()
+            + $closingWithoutNextStep->count()
+            + $neglectedLeads->count()
+            + $dueTodayActivities->count();
 
         $recentActivities = $user->activities()
             ->with('subject')
@@ -105,7 +178,12 @@ class DashboardController extends Controller
             'dealsByStage' => $dealsByStage,
             'pipelineTotal' => (float) $dealsByStage->sum('total'),
             'overdueFollowUpsCount' => $overdueFollowUpsCount,
-            'upcomingActivities' => $upcomingActivities,
+            'overdueActivities' => $overdueActivities,
+            'dueTodayActivities' => $dueTodayActivities,
+            'staleDeals' => $staleDeals,
+            'closingWithoutNextStep' => $closingWithoutNextStep,
+            'neglectedLeads' => $neglectedLeads,
+            'attentionCount' => $attentionCount,
             'recentActivities' => $recentActivities,
             'upcomingDeals' => $upcomingDeals,
         ]);
