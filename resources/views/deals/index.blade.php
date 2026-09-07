@@ -83,9 +83,12 @@
                                 @foreach ($deals as $deal)
                                     <tr class="hover:bg-canvas dark:hover:bg-canvas-dark">
                                         <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
-                                            <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
-                                                {{ $deal->title }}
-                                            </a>
+                                            <span class="inline-flex items-center gap-2">
+                                                <x-deal-health-dot :deal="$deal" />
+                                                <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                                    {{ $deal->title }}
+                                                </a>
+                                            </span>
                                         </td>
                                         <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">
                                             <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">

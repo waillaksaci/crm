@@ -18,7 +18,7 @@ class DealObserver
     }
 
     /**
-     * Record when a deal closed.
+     * Record when a deal closed, and when it last changed stage.
      *
      * Runs on create and update, so a deal that starts life won is stamped
      * too. Won -> lost keeps the original close time (it never reopened);
@@ -30,6 +30,15 @@ class DealObserver
     {
         if (! $deal->isDirty('stage')) {
             return;
+        }
+
+        // When the stage moved, note when. An explicitly set value is left
+        // alone so the seeder can date historical deals; on a new deal the
+        // clock starts at its creation rather than at import time.
+        if (! $deal->isDirty('stage_changed_at')) {
+            $deal->stage_changed_at = $deal->exists
+                ? now()
+                : ($deal->created_at ?? now());
         }
 
         if (! $deal->stage->isClosed()) {

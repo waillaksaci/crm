@@ -25,6 +25,7 @@ class DealController extends Controller
         $deals = $request->user()
             ->deals()
             ->with('customer')
+            ->withHealth()
             ->when(
                 $stage,
                 fn ($query) => $query->where('stage', $stage)
@@ -50,7 +51,7 @@ class DealController extends Controller
     {
         $this->authorize('viewAny', Deal::class);
 
-        $deals = $request->user()->deals()->with('customer')->get();
+        $deals = $request->user()->deals()->with('customer')->withHealth()->get();
 
         $board = collect(DealStage::cases())->mapWithKeys(function (DealStage $stage) use ($deals) {
             $stageDeals = $deals->where('stage', $stage);
@@ -91,6 +92,7 @@ class DealController extends Controller
         $this->authorize('view', $deal);
 
         $deal->load(['customer', 'activities.user']);
+        $deal->loadAggregatesForHealth();
 
         return view('deals.show', compact('deal'));
     }

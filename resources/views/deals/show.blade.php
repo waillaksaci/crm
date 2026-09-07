@@ -64,6 +64,8 @@
 
             @unless ($deal->stage->isClosed())
                 <div class="space-y-6">
+                    <x-deal-health-panel :deal="$deal" />
+
                     <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                         <div class="p-6">
                             <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Change Stage') }}</h3>

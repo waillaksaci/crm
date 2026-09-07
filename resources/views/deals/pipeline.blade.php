@@ -37,7 +37,10 @@
                                 @forelse ($data['deals'] as $deal)
                                     <a href="{{ route('deals.show', $deal) }}"
                                         class="block bg-surface dark:bg-surface-dark rounded-md border border-line dark:border-line-dark p-3 hover:bg-canvas dark:hover:bg-canvas-dark transition">
-                                        <p class="text-sm font-medium text-ink dark:text-ink-dark">{{ $deal->title }}</p>
+                                        <div class="flex items-start gap-2">
+                                            <x-deal-health-dot :deal="$deal" class="mt-1.5 shrink-0" />
+                                            <p class="text-sm font-medium text-ink dark:text-ink-dark">{{ $deal->title }}</p>
+                                        </div>
                                         <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ $deal->customer->company_name }}</p>
                                         <p class="mt-1 text-sm font-semibold text-ink dark:text-ink-dark">${{ number_format($deal->value, 2) }}</p>
                                     </a>

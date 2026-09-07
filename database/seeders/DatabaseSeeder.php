@@ -9,6 +9,7 @@ use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class DatabaseSeeder extends Seeder
 {
@@ -49,11 +50,22 @@ class DatabaseSeeder extends Seeder
                     // user_id comes from the relation; customer_id is fillable.
                     $deal = $user->deals()->make($deal + ['customer_id' => $customer->id]);
 
-                    // closed_at is not fillable, and DealObserver only stamps
-                    // it when it is still null, so setting it here dates the
-                    // deal instead of everything closing today.
+                    // Spread the history: a deal opened months ago, which then
+                    // reached its current stage somewhere between then and now.
+                    // Without this every deal would look brand new, and the
+                    // stuck-in-stage signal would never fire in demo data.
+                    $deal->created_at = fake()->dateTimeBetween('-5 months', '-2 days');
+                    $deal->updated_at = $deal->created_at;
+
+                    // closed_at and stage_changed_at are not fillable, and
+                    // DealObserver leaves an explicitly set value alone, so
+                    // assigning them here dates the deal rather than stamping
+                    // everything with today.
                     if ($deal->stage->isClosed()) {
-                        $deal->closed_at = $this->recentCloseDate();
+                        $deal->closed_at = $this->recentCloseDate($deal->created_at);
+                        $deal->stage_changed_at = $deal->closed_at;
+                    } else {
+                        $deal->stage_changed_at = fake()->dateTimeBetween($deal->created_at, 'now');
                     }
 
                     $deal->save();
@@ -83,12 +95,18 @@ class DatabaseSeeder extends Seeder
      * month's. A flat spread would leave the current month near-empty early
      * in the month.
      */
-    protected function recentCloseDate(): \DateTimeInterface
+    protected function recentCloseDate(\DateTimeInterface $notBefore): \DateTimeInterface
     {
+        $earliest = Carbon::parse($notBefore);
         $monthStart = now()->startOfMonth();
 
-        return fake()->boolean(40)
-            ? fake()->dateTimeBetween($monthStart, 'now')
-            : fake()->dateTimeBetween('-9 weeks', $monthStart);
+        // Weighted so the current month always has wins for the dashboard to
+        // compare against last month's, and never dated before the deal
+        // existed now that creation dates are spread.
+        $start = fake()->boolean(40) && $earliest->lessThan($monthStart)
+            ? $monthStart
+            : ($earliest->greaterThan(now()->subWeeks(9)) ? $earliest : now()->subWeeks(9));
+
+        return fake()->dateTimeBetween($start, 'now');
     }
 }
