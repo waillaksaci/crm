@@ -15,6 +15,8 @@
     </div>
 
     <div class="hidden md:flex items-center gap-1 -me-2">
+        <x-global-search id="global-search" />
+
         <x-notifications-bell :count="$overdueCount" :activities="$overdueActivities" />
 
         <x-theme-toggle />

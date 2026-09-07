@@ -81,6 +81,10 @@
     </div>
 
     <div x-show="open" x-cloak class="px-3 pb-3 space-y-0.5">
+        <div class="pb-2">
+            <x-global-search id="mobile-search" input-class="w-full" panel-class="inset-x-0" />
+        </div>
+
         @foreach ($links as $link)
             <x-responsive-nav-link :href="route($link['route'])" :active="$link['active']">
                 <svg @class([
