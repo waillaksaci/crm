@@ -21,6 +21,7 @@ class DealController extends Controller
 
         $stage = DealStage::tryFrom((string) $request->query('stage'));
         $customerId = $request->query('customer');
+        $filter = $request->query('filter');
 
         $deals = $request->user()
             ->deals()
@@ -34,6 +35,10 @@ class DealController extends Controller
                 $customerId,
                 fn ($query) => $query->where('customer_id', $customerId)
             )
+            // Filters the health page links to, sharing its scopes.
+            ->when($filter === 'without_next_step', fn ($query) => $query->open()->withoutNextStep())
+            ->when($filter === 'stale', fn ($query) => $query->open()->stale(30))
+            ->when($filter === 'without_close_date', fn ($query) => $query->open()->withoutCloseDate())
             ->orderByRaw('expected_close_date is null')
             ->orderBy('expected_close_date')
             ->paginate(20)

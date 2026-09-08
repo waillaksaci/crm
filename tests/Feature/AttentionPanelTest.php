@@ -49,9 +49,16 @@ class AttentionPanelTest extends TestCase
         return substr($html, $start, $end - $start);
     }
 
+    /**
+     * The factory randomises expected_close_date across six months, so a deal
+     * would occasionally land inside the closing-soon window and show up in
+     * tests about staleness. Pinned far out unless a test says otherwise.
+     */
     private function deal(array $attributes = []): Deal
     {
-        return Deal::factory()->for($this->user)->for($this->customer)->create($attributes);
+        return Deal::factory()->for($this->user)->for($this->customer)->create(array_merge([
+            'expected_close_date' => now()->addMonths(6)->toDateString(),
+        ], $attributes));
     }
 
     private function logActivity(Deal $deal, array $attributes = []): Activity
@@ -244,6 +251,7 @@ class AttentionPanelTest extends TestCase
 
         Deal::factory()->for($other)->for($otherCustomer)->create([
             'stage' => 'proposal', 'title' => 'Someone elses stale deal',
+            'expected_close_date' => now()->addMonths(6)->toDateString(),
         ]);
         Deal::factory()->for($other)->for($otherCustomer)->create([
             'stage' => 'negotiation', 'title' => 'Someone elses closing deal',

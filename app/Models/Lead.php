@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\LeadStatus;
 use App\Observers\LeadObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -49,5 +50,16 @@ class Lead extends Model
     public function activities(): MorphMany
     {
         return $this->morphMany(Activity::class, 'subject');
+    }
+
+    /**
+     * Still sitting in New after $days.
+     *
+     * @param  Builder<Lead>  $query
+     */
+    public function scopeNeglected(Builder $query, int $days): void
+    {
+        $query->where('status', LeadStatus::New)
+            ->where('created_at', '<=', now()->subDays($days));
     }
 }

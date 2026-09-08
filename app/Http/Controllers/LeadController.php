@@ -21,6 +21,7 @@ class LeadController extends Controller
         $this->authorize('viewAny', Lead::class);
 
         $status = LeadStatus::tryFrom((string) $request->query('status'));
+        $filter = $request->query('filter');
 
         $leads = $request->user()
             ->leads()
@@ -28,11 +29,13 @@ class LeadController extends Controller
                 $status,
                 fn ($query) => $query->where('status', $status)
             )
+            // Filter the health page links to, sharing its scope.
+            ->when($filter === 'neglected', fn ($query) => $query->neglected(14))
             ->orderByDesc('created_at')
             ->paginate(15)
             ->withQueryString();
 
-        return view('leads.index', compact('leads', 'status'));
+        return view('leads.index', compact('leads', 'status', 'filter'));
     }
 
     public function create(): View

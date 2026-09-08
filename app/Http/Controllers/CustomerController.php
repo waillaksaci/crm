@@ -21,14 +21,27 @@ class CustomerController extends Controller
 
         // Scoped through the relationship, so the query can only ever return
         // rows belonging to the signed-in user.
+        // The health page links here with a filter naming the problem it
+        // found. Both sides go through the same scopes, so the count on that
+        // page and the rows listed here cannot drift apart.
+        $filter = $request->query('filter');
+        $userId = $request->user()->id;
+
         $customers = $request->user()
             ->customers()
             ->withCount('deals')
             ->withCount('contacts')
+            ->when($filter === 'unreachable', fn ($query) => $query->unreachable())
+            ->when($filter === 'without_contacts', fn ($query) => $query->withoutContacts())
+            ->when($filter === 'unreachable_contacts', fn ($query) => $query
+                ->whereHas('contacts', fn ($contact) => $contact->unreachable()))
+            ->when($filter === 'duplicate_contacts', fn ($query) => $query
+                ->whereHas('contacts', fn ($contact) => $contact->duplicated($userId)))
             ->orderBy('company_name')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        return view('customers.index', compact('customers'));
+        return view('customers.index', compact('customers', 'filter'));
     }
 
     public function create(): View

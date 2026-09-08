@@ -245,4 +245,49 @@ class Deal extends Model
             ->where('due_at', '>', now())
             ->exists();
     }
+
+    /**
+     * Still in play: neither won nor lost.
+     *
+     * @param  Builder<Deal>  $query
+     */
+    public function scopeOpen(Builder $query): void
+    {
+        $closed = array_filter(DealStage::cases(), fn (DealStage $stage) => $stage->isClosed());
+
+        $query->whereNotIn('stage', $closed);
+    }
+
+    /**
+     * No follow-up booked: nothing due in the future and still outstanding.
+     *
+     * @param  Builder<Deal>  $query
+     */
+    public function scopeWithoutNextStep(Builder $query): void
+    {
+        $query->whereDoesntHave('activities', fn ($activity) => $activity
+            ->whereNotNull('due_at')
+            ->whereNull('completed_at')
+            ->where('due_at', '>', now()));
+    }
+
+    /**
+     * Nothing logged for $days. Covers deals with no activity at all, which
+     * have nothing newer than the cutoff either.
+     *
+     * @param  Builder<Deal>  $query
+     */
+    public function scopeStale(Builder $query, int $days): void
+    {
+        $query->whereDoesntHave('activities', fn ($activity) => $activity
+            ->where('created_at', '>', now()->subDays($days)));
+    }
+
+    /**
+     * @param  Builder<Deal>  $query
+     */
+    public function scopeWithoutCloseDate(Builder $query): void
+    {
+        $query->whereNull('expected_close_date');
+    }
 }
