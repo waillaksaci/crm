@@ -17,11 +17,7 @@ class CustomerObserver
         // Deals are removed by the database cascade on deals.customer_id.
         // That happens below Eloquent, so DealObserver never runs for them and
         // their activities have to be cleared from here.
-        Activity::query()
-            ->where('subject_type', (new Deal)->getMorphClass())
-            ->whereIn('subject_id', $customer->deals()->select('id'))
-            ->delete();
-
-        $customer->activities()->delete();
+        Activity::purgeForSubjects((new Deal)->getMorphClass(), $customer->deals()->select('id'));
+        Activity::purgeForSubjects($customer->getMorphClass(), [$customer->id]);
     }
 }

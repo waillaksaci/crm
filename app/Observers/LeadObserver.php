@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\Activity;
 use App\Models\Lead;
 
 class LeadObserver
@@ -11,6 +12,6 @@ class LeadObserver
      */
     public function deleting(Lead $lead): void
     {
-        $lead->activities()->delete();
+        Activity::purgeForSubjects($lead->getMorphClass(), [$lead->id]);
     }
 }

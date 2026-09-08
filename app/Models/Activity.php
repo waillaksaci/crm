@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ActivityType;
+use Database\Factories\ActivityFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Activity extends Model
 {
-    /** @use HasFactory<\Database\Factories\ActivityFactory> */
+    /** @use HasFactory<ActivityFactory> */
     use HasFactory;
 
     /**
@@ -108,5 +109,26 @@ class Activity extends Model
             $this->subject instanceof Deal => route('deals.show', $this->subject),
             default => null,
         };
+    }
+
+    /**
+     * Delete the activities hanging off the given subjects.
+     *
+     * A morph carries no foreign key, so nothing cleans these up on its own.
+     * Observers call this for one record; bulk deletes call it for many, and
+     * because both go through here they cannot drift apart.
+     *
+     * @param  array<int, int>|\Illuminate\Database\Eloquent\Builder<*>|\Illuminate\Database\Query\Builder  $subjectIds
+     */
+    public static function purgeForSubjects(string $subjectType, $subjectIds): int
+    {
+        if (is_array($subjectIds) && $subjectIds === []) {
+            return 0;
+        }
+
+        return static::query()
+            ->where('subject_type', $subjectType)
+            ->whereIn('subject_id', $subjectIds)
+            ->delete();
     }
 }

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Enums\DealStage;
 use App\Http\Requests\StoreDealRequest;
+use App\Models\Activity;
 use App\Models\Deal;
+use App\Support\BulkOutcome;
 use App\Support\CsvExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -174,5 +176,66 @@ class DealController extends Controller
                 $deal->created_at?->format('Y-m-d'),
             ],
         );
+    }
+
+    /**
+     * Bulk stage change or delete. changeStage refuses a won or lost deal, so
+     * those are skipped and counted rather than quietly left alone.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['array'],
+            'ids.*' => ['integer'],
+            'action' => ['required', 'string'],
+            'stage' => ['nullable', Rule::enum(DealStage::class)],
+        ]);
+
+        if (! in_array($data['action'], ['stage', 'delete'], true)) {
+            return back()->with('error', __('Unknown action.'));
+        }
+
+        $ids = $data['ids'] ?? [];
+
+        if ($ids === []) {
+            return back()->with('error', __('Nothing was selected.'));
+        }
+
+        if ($data['action'] === 'stage' && ($data['stage'] ?? null) === null) {
+            return back()->with('error', __('Choose a stage to move the deals to.'));
+        }
+
+        $user = $request->user();
+        $ability = $data['action'] === 'delete' ? 'delete' : 'changeStage';
+
+        $matched = $user->deals()->whereKey($ids)->get(['id', 'user_id', 'stage']);
+        $allowed = $matched->filter(fn (Deal $deal) => $user->can($ability, $deal));
+        $keys = $allowed->modelKeys();
+
+        if ($data['action'] === 'delete') {
+            if ($keys !== []) {
+                Activity::purgeForSubjects((new Deal)->getMorphClass(), $keys);
+
+                $user->deals()->whereKey($keys)->delete();
+            }
+
+            $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'deal', 'deals', 'you cannot delete them', 'Deleted');
+        } else {
+            $stage = DealStage::from($data['stage']);
+
+            if ($keys !== []) {
+                // stage_changed_at is stamped by the observer on a save, which
+                // a mass update never fires, so it is set here alongside.
+                $user->deals()->whereKey($keys)->update([
+                    'stage' => $stage,
+                    'stage_changed_at' => now(),
+                    'closed_at' => $stage->isClosed() ? now() : null,
+                ]);
+            }
+
+            $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'deal', 'deals', 'they are already closed');
+        }
+
+        return back()->with($outcome->level(), $outcome->message());
     }
 }

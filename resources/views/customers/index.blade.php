@@ -33,40 +33,52 @@
                         </a>
                     </div>
                 @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-line dark:divide-line-dark">
-                            <thead>
-                                <tr>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Company') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Email') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Phone') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Industry') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Status') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Deals') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Contacts') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-line dark:divide-line-dark">
-                                @foreach ($customers as $customer)
-                                    <tr class="hover:bg-canvas dark:hover:bg-canvas-dark">
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
-                                            <a href="{{ route('customers.show', $customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
-                                                {{ $customer->company_name }}
-                                            </a>
-                                        </td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $customer->email ?? '—' }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $customer->phone ?? '—' }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $customer->industry ?? '—' }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap">
-                                            <x-customer-status-badge :status="$customer->status" />
-                                        </td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end">{{ $customer->deals_count }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end">{{ $customer->contacts_count }}</td>
+                    <x-bulk-actions :action="route('customers.bulk')" noun="customers" id="bulk-customers">
+                        <x-slot name="actions">
+                            <x-bulk-action-button form="bulk-customers" action="activate">{{ __('Set active') }}</x-bulk-action-button>
+                            <x-bulk-action-button form="bulk-customers" action="deactivate">{{ __('Set inactive') }}</x-bulk-action-button>
+                            <x-bulk-action-button form="bulk-customers" action="delete" noun="customers"
+                                confirm="{{ __('Delete :count :noun? This cannot be undone.') }}"
+                                class="text-error dark:text-error-dark">{{ __('Delete') }}</x-bulk-action-button>
+                        </x-slot>
+
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-line dark:divide-line-dark">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="px-6 py-2 w-8"><x-bulk-checkbox all form="bulk-customers" /></th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Company') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Email') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Phone') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Industry') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Status') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Deals') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Contacts') }}</th>
                                     </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                                </thead>
+                                <tbody class="divide-y divide-line dark:divide-line-dark">
+                                    @foreach ($customers as $customer)
+                                        <tr class="hover:bg-canvas dark:hover:bg-canvas-dark">
+                                            <td class="px-6 py-2 w-8"><x-bulk-checkbox :id="$customer->id" form="bulk-customers" /></td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
+                                                <a href="{{ route('customers.show', $customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                                    {{ $customer->company_name }}
+                                                </a>
+                                            </td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $customer->email ?? '—' }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $customer->phone ?? '—' }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $customer->industry ?? '—' }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap">
+                                                <x-customer-status-badge :status="$customer->status" />
+                                            </td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end">{{ $customer->deals_count }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end">{{ $customer->contacts_count }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </x-bulk-actions>
 
                     <div class="px-6 py-4 border-t border-line dark:border-line-dark">
                         {{ $customers->links() }}

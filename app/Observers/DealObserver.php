@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\Activity;
 use App\Models\Deal;
 
 class DealObserver
@@ -14,7 +15,7 @@ class DealObserver
      */
     public function deleting(Deal $deal): void
     {
-        $deal->activities()->delete();
+        Activity::purgeForSubjects($deal->getMorphClass(), [$deal->id]);
     }
 
     /**

@@ -35,6 +35,10 @@ Route::middleware('auth')->group(function () {
     Route::get('leads/export', [LeadController::class, 'export'])->name('leads.export');
     Route::get('deals/export', [DealController::class, 'export'])->name('deals.export');
 
+    Route::post('customers/bulk', [CustomerController::class, 'bulk'])->name('customers.bulk');
+    Route::post('leads/bulk', [LeadController::class, 'bulk'])->name('leads.bulk');
+    Route::post('deals/bulk', [DealController::class, 'bulk'])->name('deals.bulk');
+
     Route::resource('customers', CustomerController::class);
 
     Route::get('customers/{customer}/contacts/create', [ContactController::class, 'create'])->name('contacts.create');

@@ -4,14 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Enums\LeadStatus;
 use App\Http\Requests\StoreLeadRequest;
+use App\Models\Activity;
 use App\Models\Lead;
 use App\Services\LeadConversionService;
+use App\Support\BulkOutcome;
 use App\Support\CsvExport;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -154,5 +157,50 @@ class LeadController extends Controller
                 $lead->converted_at?->format('Y-m-d'),
             ],
         );
+    }
+
+    /**
+     * Bulk status change or delete. Converted leads are excluded by the
+     * policy, which forbids editing or deleting them, and are reported as
+     * skipped rather than dropped without a word.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['array'],
+            'ids.*' => ['integer'],
+            'action' => ['required', Rule::in(['contacted', 'qualified', 'unqualified', 'delete'])],
+        ]);
+
+        $ids = $data['ids'] ?? [];
+
+        if ($ids === []) {
+            return back()->with('error', __('Nothing was selected.'));
+        }
+
+        $user = $request->user();
+        $ability = $data['action'] === 'delete' ? 'delete' : 'update';
+
+        $matched = $user->leads()->whereKey($ids)->get(['id', 'user_id', 'status']);
+        $allowed = $matched->filter(fn (Lead $lead) => $user->can($ability, $lead));
+        $keys = $allowed->modelKeys();
+
+        if ($data['action'] === 'delete') {
+            if ($keys !== []) {
+                Activity::purgeForSubjects((new Lead)->getMorphClass(), $keys);
+
+                $user->leads()->whereKey($keys)->delete();
+            }
+
+            $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'lead', 'leads', 'they have already been converted', 'Deleted');
+        } else {
+            if ($keys !== []) {
+                $user->leads()->whereKey($keys)->update(['status' => LeadStatus::from($data['action'])]);
+            }
+
+            $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'lead', 'leads', 'they have already been converted');
+        }
+
+        return back()->with($outcome->level(), $outcome->message());
     }
 }

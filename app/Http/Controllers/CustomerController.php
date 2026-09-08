@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CustomerStatus;
 use App\Http\Requests\StoreCustomerRequest;
+use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\Deal;
+use App\Support\BulkOutcome;
 use App\Support\CsvExport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -131,5 +136,59 @@ class CustomerController extends Controller
                 $customer->created_at?->format('Y-m-d'),
             ],
         );
+    }
+
+    /**
+     * Bulk status change or delete.
+     *
+     * Ids are never trusted on their own: the query starts from the signed-in
+     * user's own customers, so an id belonging to somebody else simply does
+     * not match and is silently ignored. Rules a query cannot express are then
+     * checked per record through the policy.
+     */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['array'],
+            'ids.*' => ['integer'],
+            'action' => ['required', Rule::in(['activate', 'deactivate', 'delete'])],
+        ]);
+
+        $ids = $data['ids'] ?? [];
+
+        if ($ids === []) {
+            return back()->with('error', __('Nothing was selected.'));
+        }
+
+        $user = $request->user();
+        $ability = $data['action'] === 'delete' ? 'delete' : 'update';
+
+        // Scoped through the relationship, then filtered by policy in memory.
+        $matched = $user->customers()->whereKey($ids)->get(['id', 'user_id']);
+        $allowed = $matched->filter(fn (Customer $customer) => $user->can($ability, $customer));
+        $keys = $allowed->modelKeys();
+
+        if ($data['action'] === 'delete') {
+            if ($keys !== []) {
+                // A mass delete fires no model events, so the cleanup the
+                // observer would have done is done here, in bulk.
+                Activity::purgeForSubjects((new Deal)->getMorphClass(), Deal::query()->whereIn('customer_id', $keys)->select('id'));
+                Activity::purgeForSubjects((new Customer)->getMorphClass(), $keys);
+
+                $user->customers()->whereKey($keys)->delete();
+            }
+
+            $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'customer', 'customers', 'you cannot delete them', 'Deleted');
+        } else {
+            $status = $data['action'] === 'activate' ? CustomerStatus::Active : CustomerStatus::Inactive;
+
+            if ($keys !== []) {
+                $user->customers()->whereKey($keys)->update(['status' => $status]);
+            }
+
+            $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'customer', 'customers', 'you cannot edit them');
+        }
+
+        return back()->with($outcome->level(), $outcome->message());
     }
 }

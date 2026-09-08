@@ -73,45 +73,64 @@
                         </a>
                     </div>
                 @else
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-line dark:divide-line-dark">
-                            <thead>
-                                <tr>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Title') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Customer') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Value') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Stage') }}</th>
-                                    <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Expected close') }}</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-line dark:divide-line-dark">
-                                @foreach ($deals as $deal)
-                                    <tr class="hover:bg-canvas dark:hover:bg-canvas-dark">
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
-                                            <span class="inline-flex items-center gap-2">
-                                                <x-deal-health-dot :deal="$deal" />
-                                                <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
-                                                    {{ $deal->title }}
-                                                </a>
-                                            </span>
-                                        </td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">
-                                            <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
-                                                {{ $deal->customer->company_name }}
-                                            </a>
-                                        </td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-ink dark:text-ink-dark text-end">${{ number_format($deal->value, 2) }}</td>
-                                        <td class="px-6 py-2 whitespace-nowrap">
-                                            <x-deal-stage-badge :stage="$deal->stage" />
-                                        </td>
-                                        <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">
-                                            {{ $deal->expected_close_date?->format('M j, Y') ?? '—' }}
-                                        </td>
-                                    </tr>
+                    <x-bulk-actions :action="route('deals.bulk')" noun="deals" id="bulk-deals">
+                        <x-slot name="actions">
+                            <select name="stage" form="bulk-deals" aria-label="{{ __('Stage') }}"
+                                class="border border-line dark:border-line-dark bg-surface dark:bg-elevated-dark text-ink dark:text-ink-dark rounded text-sm py-1 focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
+                                @foreach (\App\Enums\DealStage::cases() as $case)
+                                    <option value="{{ $case->value }}">{{ $case->label() }}</option>
                                 @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                            </select>
+
+                            <x-bulk-action-button form="bulk-deals" action="stage">{{ __('Move to stage') }}</x-bulk-action-button>
+
+                            <x-bulk-action-button form="bulk-deals" action="delete" noun="deals"
+                                confirm="{{ __('Delete :count :noun? This cannot be undone.') }}"
+                                class="text-error dark:text-error-dark">{{ __('Delete') }}</x-bulk-action-button>
+                        </x-slot>
+
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-line dark:divide-line-dark">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="px-6 py-2 w-8"><x-bulk-checkbox all form="bulk-deals" /></th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Title') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Customer') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Value') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Stage') }}</th>
+                                        <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Expected close') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-line dark:divide-line-dark">
+                                    @foreach ($deals as $deal)
+                                        <tr class="hover:bg-canvas dark:hover:bg-canvas-dark">
+                                            <td class="px-6 py-2 w-8"><x-bulk-checkbox :id="$deal->id" form="bulk-deals" /></td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
+                                                <span class="inline-flex items-center gap-2">
+                                                    <x-deal-health-dot :deal="$deal" />
+                                                    <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                                        {{ $deal->title }}
+                                                    </a>
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">
+                                                <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                                    {{ $deal->customer->company_name }}
+                                                </a>
+                                            </td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-ink dark:text-ink-dark text-end">${{ number_format($deal->value, 2) }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap">
+                                                <x-deal-stage-badge :stage="$deal->stage" />
+                                            </td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">
+                                                {{ $deal->expected_close_date?->format('M j, Y') ?? '—' }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </x-bulk-actions>
 
                     <div class="px-6 py-4 border-t border-line dark:border-line-dark">
                         {{ $deals->links() }}
