@@ -14,6 +14,11 @@
                     {{ __('View Pipeline') }}
                 </a>
 
+                <a href="{{ route('deals.export', request()->query()) }}"
+                    class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark">
+                    {{ __('Export CSV') }}
+                </a>
+
                 <a href="{{ route('deals.create') }}">
                     <x-primary-button>{{ __('New Deal') }}</x-primary-button>
                 </a>

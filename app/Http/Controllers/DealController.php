@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Enums\DealStage;
 use App\Http\Requests\StoreDealRequest;
 use App\Models\Deal;
+use App\Support\CsvExport;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DealController extends Controller
 {
@@ -21,28 +24,8 @@ class DealController extends Controller
 
         $stage = DealStage::tryFrom((string) $request->query('stage'));
         $customerId = $request->query('customer');
-        $filter = $request->query('filter');
 
-        $deals = $request->user()
-            ->deals()
-            ->with('customer')
-            ->withHealth()
-            ->when(
-                $stage,
-                fn ($query) => $query->where('stage', $stage)
-            )
-            ->when(
-                $customerId,
-                fn ($query) => $query->where('customer_id', $customerId)
-            )
-            // Filters the health page links to, sharing its scopes.
-            ->when($filter === 'without_next_step', fn ($query) => $query->open()->withoutNextStep())
-            ->when($filter === 'stale', fn ($query) => $query->open()->stale(30))
-            ->when($filter === 'without_close_date', fn ($query) => $query->open()->withoutCloseDate())
-            ->orderByRaw('expected_close_date is null')
-            ->orderBy('expected_close_date')
-            ->paginate(20)
-            ->withQueryString();
+        $deals = $this->filtered($request)->paginate(20)->withQueryString();
 
         $customers = $request->user()->customers()->orderBy('company_name')->get();
 
@@ -147,5 +130,49 @@ class DealController extends Controller
         $deal->update($data);
 
         return back()->with('success', 'Deal stage updated.');
+    }
+
+    /**
+     * The list query, filters and all. Shared by index() and export().
+     *
+     * @return Builder<Deal>
+     */
+    protected function filtered(Request $request)
+    {
+        $stage = DealStage::tryFrom((string) $request->query('stage'));
+        $customerId = $request->query('customer');
+        $filter = $request->query('filter');
+
+        return $request->user()
+            ->deals()
+            ->with('customer')
+            ->withHealth()
+            ->when($stage, fn ($query) => $query->where('stage', $stage))
+            ->when($customerId, fn ($query) => $query->where('customer_id', $customerId))
+            // Filters the health page links to, sharing its scopes.
+            ->when($filter === 'without_next_step', fn ($query) => $query->open()->withoutNextStep())
+            ->when($filter === 'stale', fn ($query) => $query->open()->stale(30))
+            ->when($filter === 'without_close_date', fn ($query) => $query->open()->withoutCloseDate())
+            ->orderByRaw('expected_close_date is null')
+            ->orderBy('expected_close_date');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Deal::class);
+
+        return CsvExport::stream(
+            CsvExport::filename('deals'),
+            ['Title', 'Customer', 'Value', 'Stage', 'Expected close date', 'Created'],
+            $this->filtered($request),
+            fn (Deal $deal) => [
+                $deal->title,
+                $deal->customer?->company_name,
+                number_format((float) $deal->value, 2, '.', ''),
+                $deal->stage->label(),
+                $deal->expected_close_date?->format('Y-m-d'),
+                $deal->created_at?->format('Y-m-d'),
+            ],
+        );
     }
 }

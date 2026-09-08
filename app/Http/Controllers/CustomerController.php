@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCustomerRequest;
 use App\Models\Customer;
+use App\Support\CsvExport;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CustomerController extends Controller
 {
@@ -21,27 +24,9 @@ class CustomerController extends Controller
 
         // Scoped through the relationship, so the query can only ever return
         // rows belonging to the signed-in user.
-        // The health page links here with a filter naming the problem it
-        // found. Both sides go through the same scopes, so the count on that
-        // page and the rows listed here cannot drift apart.
-        $filter = $request->query('filter');
-        $userId = $request->user()->id;
+        $customers = $this->filtered($request)->paginate(15)->withQueryString();
 
-        $customers = $request->user()
-            ->customers()
-            ->withCount('deals')
-            ->withCount('contacts')
-            ->when($filter === 'unreachable', fn ($query) => $query->unreachable())
-            ->when($filter === 'without_contacts', fn ($query) => $query->withoutContacts())
-            ->when($filter === 'unreachable_contacts', fn ($query) => $query
-                ->whereHas('contacts', fn ($contact) => $contact->unreachable()))
-            ->when($filter === 'duplicate_contacts', fn ($query) => $query
-                ->whereHas('contacts', fn ($contact) => $contact->duplicated($userId)))
-            ->orderBy('company_name')
-            ->paginate(15)
-            ->withQueryString();
-
-        return view('customers.index', compact('customers', 'filter'));
+        return view('customers.index', compact('customers'));
     }
 
     public function create(): View
@@ -98,5 +83,53 @@ class CustomerController extends Controller
         return redirect()
             ->route('customers.index')
             ->with('success', 'Customer deleted.');
+    }
+
+    /**
+     * The list query, filters and all. Shared by index() and export() so the
+     * rows on screen and the rows in the file are the same definition.
+     *
+     * @return Builder<Customer>
+     */
+    protected function filtered(Request $request)
+    {
+        // The health page links here with a filter naming the problem it
+        // found. Both sides go through the same scopes, so its counts and
+        // these rows cannot drift apart.
+        $filter = $request->query('filter');
+        $userId = $request->user()->id;
+
+        return $request->user()
+            ->customers()
+            ->withCount('deals')
+            ->withCount('contacts')
+            ->when($filter === 'unreachable', fn ($query) => $query->unreachable())
+            ->when($filter === 'without_contacts', fn ($query) => $query->withoutContacts())
+            ->when($filter === 'unreachable_contacts', fn ($query) => $query
+                ->whereHas('contacts', fn ($contact) => $contact->unreachable()))
+            ->when($filter === 'duplicate_contacts', fn ($query) => $query
+                ->whereHas('contacts', fn ($contact) => $contact->duplicated($userId)))
+            ->orderBy('company_name');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Customer::class);
+
+        return CsvExport::stream(
+            CsvExport::filename('customers'),
+            ['Company name', 'Email', 'Phone', 'Industry', 'Status', 'Contacts', 'Deals', 'Created'],
+            $this->filtered($request),
+            fn (Customer $customer) => [
+                $customer->company_name,
+                $customer->email,
+                $customer->phone,
+                $customer->industry,
+                $customer->status->label(),
+                $customer->contacts_count,
+                $customer->deals_count,
+                $customer->created_at?->format('Y-m-d'),
+            ],
+        );
     }
 }

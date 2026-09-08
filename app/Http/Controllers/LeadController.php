@@ -6,11 +6,14 @@ use App\Enums\LeadStatus;
 use App\Http\Requests\StoreLeadRequest;
 use App\Models\Lead;
 use App\Services\LeadConversionService;
+use App\Support\CsvExport;
 use DomainException;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LeadController extends Controller
 {
@@ -21,21 +24,10 @@ class LeadController extends Controller
         $this->authorize('viewAny', Lead::class);
 
         $status = LeadStatus::tryFrom((string) $request->query('status'));
-        $filter = $request->query('filter');
 
-        $leads = $request->user()
-            ->leads()
-            ->when(
-                $status,
-                fn ($query) => $query->where('status', $status)
-            )
-            // Filter the health page links to, sharing its scope.
-            ->when($filter === 'neglected', fn ($query) => $query->neglected(14))
-            ->orderByDesc('created_at')
-            ->paginate(15)
-            ->withQueryString();
+        $leads = $this->filtered($request)->paginate(15)->withQueryString();
 
-        return view('leads.index', compact('leads', 'status', 'filter'));
+        return view('leads.index', compact('leads', 'status'));
     }
 
     public function create(): View
@@ -120,5 +112,47 @@ class LeadController extends Controller
         return redirect()
             ->route('customers.show', $customer)
             ->with('success', 'Lead converted to customer.');
+    }
+
+    /**
+     * The list query, filters and all. Shared by index() and export().
+     *
+     * @return Builder<Lead>
+     */
+    protected function filtered(Request $request)
+    {
+        $status = LeadStatus::tryFrom((string) $request->query('status'));
+        $filter = $request->query('filter');
+
+        return $request->user()
+            ->leads()
+            ->when(
+                $status,
+                fn ($query) => $query->where('status', $status)
+            )
+            // Filter the health page links to, sharing its scope.
+            ->when($filter === 'neglected', fn ($query) => $query->neglected(14))
+            ->orderByDesc('created_at');
+    }
+
+    public function export(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Lead::class);
+
+        return CsvExport::stream(
+            CsvExport::filename('leads'),
+            ['Name', 'Company', 'Email', 'Phone', 'Source', 'Status', 'Created', 'Converted'],
+            $this->filtered($request),
+            fn (Lead $lead) => [
+                $lead->name,
+                $lead->company,
+                $lead->email,
+                $lead->phone,
+                $lead->source,
+                $lead->status->label(),
+                $lead->created_at?->format('Y-m-d'),
+                $lead->converted_at?->format('Y-m-d'),
+            ],
+        );
     }
 }

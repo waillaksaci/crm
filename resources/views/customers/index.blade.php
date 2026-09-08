@@ -9,9 +9,16 @@
                 <span class="text-sm text-muted dark:text-muted-dark">{{ number_format($customers->total()) }}</span>
             </div>
 
-            <a href="{{ route('customers.create') }}">
-                <x-primary-button>{{ __('New Customer') }}</x-primary-button>
-            </a>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('customers.export', request()->query()) }}"
+                    class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark">
+                    {{ __('Export CSV') }}
+                </a>
+
+                <a href="{{ route('customers.create') }}">
+                    <x-primary-button>{{ __('New Customer') }}</x-primary-button>
+                </a>
+            </div>
         </div>
     </x-slot>
 

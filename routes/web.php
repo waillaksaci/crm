@@ -29,6 +29,12 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Registered before the resources: customers/{customer} would otherwise
+    // match "customers/export" and try to resolve it as a model.
+    Route::get('customers/export', [CustomerController::class, 'export'])->name('customers.export');
+    Route::get('leads/export', [LeadController::class, 'export'])->name('leads.export');
+    Route::get('deals/export', [DealController::class, 'export'])->name('deals.export');
+
     Route::resource('customers', CustomerController::class);
 
     Route::get('customers/{customer}/contacts/create', [ContactController::class, 'create'])->name('contacts.create');
