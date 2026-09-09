@@ -41,7 +41,7 @@
 @endphp
 
 {{-- Sidebar: fixed from md upwards. --}}
-<aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:start-0 md:w-60 bg-line dark:bg-canvas-dark border-e border-line dark:border-line-dark">
+<aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:start-0 md:w-60 bg-shell dark:bg-shell-dark border-e border-line dark:border-line-dark">
     <div class="px-5 h-16 flex items-center">
         <a href="{{ route('dashboard') }}" class="text-base font-semibold text-ink dark:text-ink-dark">
             {{ __('CRM') }}
@@ -53,7 +53,7 @@
             <x-nav-link :href="route($link['route'])" :active="$link['active']">
                 <svg @class([
                     'w-[18px] h-[18px] shrink-0',
-                    'text-primary dark:text-primary-dark' => $link['active'],
+                    'text-primary-strong dark:text-primary-dark-strong' => $link['active'],
                     'text-muted dark:text-muted-dark' => ! $link['active'],
                 ]) fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $link['icon'] }}" />
@@ -65,7 +65,7 @@
 </aside>
 
 {{-- Top bar: below md the sidebar collapses into this. --}}
-<div x-data="{ open: false }" class="md:hidden bg-line dark:bg-canvas-dark border-b border-line dark:border-line-dark">
+<div x-data="{ open: false }" class="md:hidden bg-shell dark:bg-shell-dark border-b border-line dark:border-line-dark">
     <div class="px-5 h-16 flex items-center justify-between">
         <a href="{{ route('dashboard') }}" class="text-base font-semibold text-ink dark:text-ink-dark">
             {{ __('CRM') }}
@@ -95,7 +95,7 @@
             <x-responsive-nav-link :href="route($link['route'])" :active="$link['active']">
                 <svg @class([
                     'w-[18px] h-[18px] shrink-0',
-                    'text-primary dark:text-primary-dark' => $link['active'],
+                    'text-primary-strong dark:text-primary-dark-strong' => $link['active'],
                     'text-muted dark:text-muted-dark' => ! $link['active'],
                 ]) fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $link['icon'] }}" />

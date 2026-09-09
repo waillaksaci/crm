@@ -43,7 +43,7 @@
 
                         <div class="flex flex-wrap items-center gap-x-1.5 text-xs text-muted dark:text-muted-dark">
                             @if ($activity->subjectLabel())
-                                <a href="{{ $activity->subjectUrl() }}" class="text-primary dark:text-primary-dark hover:underline truncate">
+                                <a href="{{ $activity->subjectUrl() }}" class="text-primary-strong dark:text-primary-dark-strong hover:underline truncate">
                                     {{ $activity->subjectLabel() }}
                                 </a>
                             @else
@@ -59,7 +59,7 @@
 
                     <button type="button" @click.stop
                         data-complete-activity="{{ route('activities.complete', $activity) }}"
-                        class="shrink-0 self-start text-xs font-medium text-primary dark:text-primary-dark hover:underline focus:outline-none focus:underline disabled:opacity-50">
+                        class="shrink-0 self-start text-xs font-medium text-primary-strong dark:text-primary-dark-strong hover:underline focus:outline-none focus:underline disabled:opacity-50">
                         {{ __('Done') }}
                     </button>
                 </div>

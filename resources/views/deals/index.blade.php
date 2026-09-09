@@ -28,14 +28,14 @@
 
     <div class="pb-16">
         <div>
-            <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+            <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
 
                 <form method="GET" action="{{ route('deals.index') }}"
                     class="px-6 py-4 border-b border-line dark:border-line-dark flex flex-wrap items-end gap-4">
                     <div>
                         <x-input-label for="stage" value="Stage" />
                         <select id="stage" name="stage"
-                            class="mt-1 block border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 text-sm">
+                            class="mt-1 block border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 text-sm">
                             <option value="">{{ __('All stages') }}</option>
                             @foreach (\App\Enums\DealStage::cases() as $case)
                                 <option value="{{ $case->value }}" @selected($stage === $case)>{{ $case->label() }}</option>
@@ -46,7 +46,7 @@
                     <div>
                         <x-input-label for="customer" value="Customer" />
                         <select id="customer" name="customer"
-                            class="mt-1 block border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 text-sm">
+                            class="mt-1 block border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 text-sm">
                             <option value="">{{ __('All customers') }}</option>
                             @foreach ($customers as $customer)
                                 <option value="{{ $customer->id }}" @selected((string) $customerId === (string) $customer->id)>
@@ -68,7 +68,7 @@
                 @if ($deals->isEmpty())
                     <div class="px-6 py-16 text-center">
                         <p class="text-sm text-muted dark:text-muted-dark">{{ __('No deals found.') }}</p>
-                        <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline">
+                        <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-primary-strong dark:text-primary-dark-strong underline hover:no-underline">
                             {{ __('New deal') }}
                         </a>
                     </div>
@@ -76,7 +76,7 @@
                     <x-bulk-actions :action="route('deals.bulk')" noun="deals" id="bulk-deals">
                         <x-slot name="actions">
                             <select name="stage" form="bulk-deals" aria-label="{{ __('Stage') }}"
-                                class="border border-line dark:border-line-dark bg-surface dark:bg-elevated-dark text-ink dark:text-ink-dark rounded text-sm py-1 focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
+                                class="border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded text-sm py-1 focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                                 @foreach (\App\Enums\DealStage::cases() as $case)
                                     <option value="{{ $case->value }}">{{ $case->label() }}</option>
                                 @endforeach
@@ -108,13 +108,13 @@
                                             <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
                                                 <span class="inline-flex items-center gap-2">
                                                     <x-deal-health-dot :deal="$deal" />
-                                                    <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                                    <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                                                         {{ $deal->title }}
                                                     </a>
                                                 </span>
                                             </td>
                                             <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">
-                                                <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                                <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                                                     {{ $deal->customer->company_name }}
                                                 </a>
                                             </td>

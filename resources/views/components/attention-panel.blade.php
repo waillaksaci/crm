@@ -21,7 +21,7 @@
     ];
 @endphp
 
-<div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark rounded-md shadow-soft dark:shadow-none p-5">
+<div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark rounded-md shadow-soft dark:shadow-none p-5">
     <div class="flex items-baseline justify-between gap-3">
         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Needs attention') }}</h3>
 
@@ -44,7 +44,7 @@
                 <li class="py-2 flex items-baseline gap-2.5">
                     <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['red'] }} translate-y-[-1px]"></span>
                     <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
-                        <a href="{{ $activity->subjectUrl() ?? '#' }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                        <a href="{{ $activity->subjectUrl() ?? '#' }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                             {{ $activity->subjectLabel() ?? __('Unknown record') }}</a><span class="text-muted dark:text-muted-dark">, {{ __('follow-up overdue by :days', ['days' => $activity->due_at->diffForHumans(now(), true)]) }} &mdash; {{ Str::limit($activity->body, 60) }}</span>
                     </p>
                 </li>
@@ -54,7 +54,7 @@
                 <li class="py-2 flex items-baseline gap-2.5">
                     <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['red'] }} translate-y-[-1px]"></span>
                     <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
-                        <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                        <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                             {{ $deal->title }}</a><span class="text-muted dark:text-muted-dark">, ${{ number_format($deal->value, 0) }},
                             @if ($deal->last_activity_at)
                                 {{ trans_choice('{1}no activity for 1 day|[2,*]no activity for :count days', $deal->staleDays()) }}
@@ -71,7 +71,7 @@
                 <li class="py-2 flex items-baseline gap-2.5">
                     <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['amber'] }} translate-y-[-1px]"></span>
                     <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
-                        <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                        <a href="{{ route('deals.show', $deal) }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                             {{ $deal->title }}</a><span class="text-muted dark:text-muted-dark">, ${{ number_format($deal->value, 0) }}, {{ __('closes :when with no next step', ['when' => $deal->expected_close_date->diffForHumans(now()->startOfDay())]) }}</span>
                     </p>
                 </li>
@@ -81,7 +81,7 @@
                 <li class="py-2 flex items-baseline gap-2.5">
                     <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['amber'] }} translate-y-[-1px]"></span>
                     <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
-                        <a href="{{ route('leads.show', $lead) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                        <a href="{{ route('leads.show', $lead) }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                             {{ $lead->name }}</a><span class="text-muted dark:text-muted-dark">, {{ trans_choice('{1}still new after 1 day|[2,*]still new after :count days', (int) $lead->created_at->copy()->startOfDay()->diffInDays(now()->startOfDay())) }}</span>
                     </p>
                 </li>
@@ -92,7 +92,7 @@
                 <li class="py-2 flex items-baseline gap-2.5">
                     <span class="shrink-0 w-2 h-2 rounded-full {{ $dot['green'] }} translate-y-[-1px]"></span>
                     <p class="min-w-0 flex-1 text-sm text-ink dark:text-ink-dark">
-                        <a href="{{ $activity->subjectUrl() ?? '#' }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                        <a href="{{ $activity->subjectUrl() ?? '#' }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                             {{ $activity->subjectLabel() ?? __('Unknown record') }}</a><span class="text-muted dark:text-muted-dark">, {{ __('due today') }} &mdash; {{ Str::limit($activity->body, 60) }}</span>
                     </p>
                 </li>

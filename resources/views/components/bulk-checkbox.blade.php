@@ -8,4 +8,4 @@
         data-bulk-row name="ids[]" value="{{ $id }}"
         aria-label="{{ __('Select record') }}"
     @endif
-    {{ $attributes->merge(['class' => 'rounded border-line dark:border-line-dark text-primary dark:text-primary-dark shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30']) }}>
+    {{ $attributes->merge(['class' => 'rounded border-field dark:border-field-dark text-primary-strong shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30']) }}>

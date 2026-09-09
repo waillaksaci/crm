@@ -24,11 +24,11 @@
 
     <div class="pb-16">
         <div>
-            <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+            <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                 @if ($customers->isEmpty())
                     <div class="px-6 py-16 text-center">
                         <p class="text-sm text-muted dark:text-muted-dark">{{ __('No customers yet.') }}</p>
-                        <a href="{{ route('customers.create') }}" class="mt-3 inline-block text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline">
+                        <a href="{{ route('customers.create') }}" class="mt-3 inline-block text-sm font-medium text-primary-strong dark:text-primary-dark-strong underline hover:no-underline">
                             {{ __('New customer') }}
                         </a>
                     </div>
@@ -61,7 +61,7 @@
                                         <tr class="hover:bg-canvas dark:hover:bg-canvas-dark">
                                             <td class="px-6 py-2 w-8"><x-bulk-checkbox :id="$customer->id" form="bulk-customers" /></td>
                                             <td class="px-6 py-2 whitespace-nowrap text-sm font-medium">
-                                                <a href="{{ route('customers.show', $customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                                <a href="{{ route('customers.show', $customer) }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                                                     {{ $customer->company_name }}
                                                 </a>
                                             </td>

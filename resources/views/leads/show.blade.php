@@ -48,7 +48,7 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
 
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="p-6">
                         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Details') }}</h3>
 
@@ -82,7 +82,7 @@
 
             @if ($lead->status !== \App\Enums\LeadStatus::Converted)
                 <div class="space-y-6">
-                    <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                    <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                         <div class="p-6">
                             <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Convert to Customer') }}</h3>
                             <p class="mt-1 text-sm text-muted dark:text-muted-dark">

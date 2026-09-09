@@ -7,7 +7,7 @@
 
     <div class="pb-16">
         <div class="max-w-3xl">
-            <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+            <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                 <div class="p-6">
                     <form method="POST" action="{{ route('leads.update', $lead) }}">
                         @csrf

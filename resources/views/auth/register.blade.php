@@ -3,7 +3,7 @@
         <span class="text-sm text-muted dark:text-muted-dark">{{ __('Already have an account?') }}</span>
 
         <a href="{{ route('login') }}"
-            class="ms-1 text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
+            class="ms-1 text-sm font-medium text-primary-strong dark:text-primary-dark-strong underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
             {{ __('Log in') }}
         </a>
     </x-slot>

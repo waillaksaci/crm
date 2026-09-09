@@ -30,15 +30,15 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans bg-canvas dark:bg-surface-dark text-ink dark:text-ink-dark antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-canvas dark:bg-surface-dark">
+    <body class="font-sans bg-canvas dark:bg-canvas-dark text-ink dark:text-ink-dark antialiased">
+        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-canvas dark:bg-canvas-dark">
             <div>
                 <a href="/" class="text-base font-semibold text-ink dark:text-ink-dark">
                     {{ __('CRM') }}
                 </a>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden sm:rounded-md">
+            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden sm:rounded-md">
                 {{ $slot }}
             </div>
 

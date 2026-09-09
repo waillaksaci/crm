@@ -28,69 +28,82 @@ export default {
             },
 
             colors: {
-                canvas: '#F8FAFC',
+                // Three surfaces, darkest to lightest by role in both modes:
+                // shell is the sidebar, canvas the content area, surface the
+                // cards sitting on it.
+                shell: '#EDF3F3',
+                canvas: '#F6F9F9',
                 surface: '#FFFFFF',
-                line: '#E2E8F0',
-                ink: '#0F172A',
-                muted: '#64748B',
+                line: '#DCE7E7',
+                // Form controls need a boundary you can actually see: WCAG
+                // 1.4.11 wants 3:1 for anything whose shape identifies it.
+                // `line` is 1.26:1 against a white card, which is right for a
+                // divider and wrong for an unfocused input.
+                field: '#708F8F',
+                ink: '#06141D',
+                muted: '#5A7275',
 
-                // Blue carries navigation, actions, links and active states.
-                // active is a step past hover; the palette did not name one.
+                // Emerald carries navigation, actions, links and healthy
+                // states. DEFAULT and hover are fills: at 2.5:1 on white they
+                // cannot legally carry text, so buttons on them take ink and
+                // anything emerald that IS text uses `strong` instead.
                 primary: {
-                    DEFAULT: '#2563EB',
-                    hover: '#1D4ED8',
-                    active: '#1E40AF',
+                    DEFAULT: '#10B981',
+                    hover: '#059669',
+                    active: '#047857',
+                    strong: '#047857',
                 },
 
-                // Status only, never decoration.
-                success: '#16A34A',
-                warning: '#D97706',
-                error: '#DC2626',
+                // Status only, never decoration. These are the weights that
+                // can sit as text on a light surface.
+                success: '#047857',
+                warning: '#92400E',
+                error: '#BE123C',
 
-                // Status badges: the given tints, with the text a step
-                // darker (a step lighter, on dark error) so 12px badge text
-                // clears WCAG AA against them. neutral is line + muted, for
-                // states that carry no verdict, its text a step down from
-                // muted so it clears AA on the tint too.
+                // Dark text on a pale tint of the same hue.
                 badge: {
-                    success: { tint: '#DCFCE7', text: '#15803D' },
-                    warning: { tint: '#FEF3C7', text: '#B45309' },
-                    error: { tint: '#FEE2E2', text: '#B91C1C' },
-                    neutral: { tint: '#E2E8F0', text: '#475569' },
+                    success: { tint: '#D1FAE5', text: '#047857' },
+                    warning: { tint: '#FEF3C7', text: '#92400E' },
+                    error: { tint: '#FFE4E6', text: '#BE123C' },
+                    neutral: { tint: '#E3EEEE', text: '#3F5D60' },
                 },
 
                 // Dark counterparts, paired as bg-canvas dark:bg-canvas-dark.
-                // The three dark greys stack darkest to lightest: canvas is
-                // the sidebar, surface the content area, elevated the cards.
-                'canvas-dark': '#0B1220',
-                'surface-dark': '#111827',
-                'elevated-dark': '#1E293B',
-                'line-dark': '#334155',
-                'ink-dark': '#F8FAFC',
-                'muted-dark': '#CBD5E1',
+                'shell-dark': '#06141D',
+                'canvas-dark': '#0A202B',
+                'surface-dark': '#103443',
+                'line-dark': '#1D4A55',
+                'field-dark': '#508795',
+                'ink-dark': '#E8FFFA',
+                'muted-dark': '#9ABCBF',
 
                 'primary-dark': {
-                    DEFAULT: '#60A5FA',
-                    hover: '#93C5FD',
+                    DEFAULT: '#34D399',
+                    hover: '#6EE7B7',
+                    active: '#047857',
+                    strong: '#34D399',
                 },
 
-                'success-dark': '#4ADE80',
+                'success-dark': '#34D399',
                 'warning-dark': '#FBBF24',
-                'error-dark': '#F87171',
+                'error-dark': '#FB7185',
 
                 'badge-dark': {
-                    success: { tint: '#14532D', text: '#4ADE80' },
+                    success: { tint: '#064E3B', text: '#34D399' },
                     warning: { tint: '#78350F', text: '#FBBF24' },
-                    error: { tint: '#7F1D1D', text: '#FCA5A5' },
-                    neutral: { tint: '#1E293B', text: '#CBD5E1' },
+                    // Tint darkened from the specified #881337, which gave
+                    // #FB7185 only 3.55:1. This keeps one rose for every
+                    // error, badge or not.
+                    error: { tint: '#4C0519', text: '#FB7185' },
+                    neutral: { tint: '#163B48', text: '#B5D5D4' },
                 },
             },
 
             // Diffuse, built on ink rather than pure black. Light mode only;
             // dark mode separates cards with a 1px line instead.
             boxShadow: {
-                soft: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 4px 12px -2px rgb(15 23 42 / 0.08)',
-                'soft-lg': '0 2px 6px -1px rgb(15 23 42 / 0.06), 0 12px 32px -4px rgb(15 23 42 / 0.12)',
+                soft: '0 1px 2px 0 rgb(6 20 29 / 0.04), 0 4px 12px -2px rgb(6 20 29 / 0.08)',
+                'soft-lg': '0 2px 6px -1px rgb(6 20 29 / 0.06), 0 12px 32px -4px rgb(6 20 29 / 0.12)',
             },
         },
     },

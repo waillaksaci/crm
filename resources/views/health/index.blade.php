@@ -17,7 +17,7 @@
         <div class="grid grid-cols-12 gap-4 items-start">
 
             {{-- Score --}}
-            <div class="col-span-12 lg:col-span-4 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-6">
+            <div class="col-span-12 lg:col-span-4 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-6">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Overall score') }}</p>
 
                 <p class="mt-2 text-5xl font-semibold tracking-tight {{ $tone }}">{{ $score }}<span class="text-2xl">%</span></p>
@@ -42,7 +42,7 @@
             </div>
 
             {{-- Issues --}}
-            <div class="col-span-12 lg:col-span-8 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-6">
+            <div class="col-span-12 lg:col-span-8 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-6">
                 <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('What to fix') }}</h3>
 
                 @if ($issues === [])
@@ -68,7 +68,7 @@
                                 <div class="shrink-0 text-end">
                                     <p class="text-sm font-semibold text-ink dark:text-ink-dark tabular-nums">{{ number_format($issue['count']) }}</p>
 
-                                    <a href="{{ $issue['route'] }}" class="text-xs font-medium text-primary dark:text-primary-dark hover:underline">
+                                    <a href="{{ $issue['route'] }}" class="text-xs font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                                         {{ __('Review') }}
                                     </a>
                                 </div>

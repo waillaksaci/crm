@@ -6,7 +6,7 @@
 @endphp
 
 @if ($health)
-    <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md">
+    <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md">
         <div class="p-6">
             <div class="flex items-baseline justify-between gap-3">
                 <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Health') }}</h3>

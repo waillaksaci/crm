@@ -30,8 +30,8 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-canvas dark:bg-surface-dark text-ink dark:text-ink-dark">
-        <div class="min-h-screen bg-canvas dark:bg-surface-dark">
+    <body class="font-sans antialiased bg-canvas dark:bg-canvas-dark text-ink dark:text-ink-dark">
+        <div class="min-h-screen bg-canvas dark:bg-canvas-dark">
             @include('layouts.navigation')
 
             <div class="md:ps-60">

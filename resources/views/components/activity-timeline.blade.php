@@ -5,7 +5,7 @@
     $activities = $subject->activities->sortByDesc('created_at');
 @endphp
 
-<div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+<div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
     <div class="p-6">
         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Activity') }}</h3>
 
@@ -17,7 +17,7 @@
                 <label for="activity-body" class="sr-only">{{ __('Activity') }}</label>
                 <textarea id="activity-body" name="body" rows="2" required
                     placeholder="{{ __('Log a note, call, email or meeting…') }}"
-                    class="block w-full border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark placeholder-muted dark:placeholder-muted-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">{{ old('body') }}</textarea>
+                    class="block w-full border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark placeholder-muted dark:placeholder-muted-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">{{ old('body') }}</textarea>
                 <x-input-error :messages="$errors->get('body')" class="mt-2" />
             </div>
 
@@ -25,7 +25,7 @@
                 <div>
                     <label for="activity-type" class="block text-xs font-medium text-muted dark:text-muted-dark">{{ __('Type') }}</label>
                     <select id="activity-type" name="type"
-                        class="mt-1 block border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
+                        class="mt-1 block border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                         @foreach (\App\Enums\ActivityType::cases() as $case)
                             <option value="{{ $case->value }}" @selected(old('type') === $case->value)>{{ $case->label() }}</option>
                         @endforeach
@@ -35,7 +35,7 @@
                 <div>
                     <label for="activity-due-at" class="block text-xs font-medium text-muted dark:text-muted-dark">{{ __('Follow up (optional)') }}</label>
                     <input id="activity-due-at" name="due_at" type="date" value="{{ old('due_at') }}"
-                        class="mt-1 block border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
+                        class="mt-1 block border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                 </div>
 
                 <x-primary-button>{{ __('Add') }}</x-primary-button>
@@ -88,7 +88,7 @@
                                 <form method="POST" action="{{ route('activities.complete', $activity) }}">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="text-xs font-medium text-primary dark:text-primary-dark underline hover:no-underline">
+                                    <button type="submit" class="text-xs font-medium text-primary-strong dark:text-primary-dark-strong underline hover:no-underline">
                                         {{ __('Complete') }}
                                     </button>
                                 </form>

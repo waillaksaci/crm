@@ -28,7 +28,7 @@
                 $wonTrend = $trend($wonChange);
             @endphp
 
-            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Customers') }}</p>
                 <div class="mt-1 flex items-baseline gap-2">
                     <p class="text-2xl font-semibold text-ink dark:text-ink-dark">{{ number_format($totalCustomers) }}</p>
@@ -46,13 +46,13 @@
                 <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ number_format($activeCustomers) }} {{ __('active') }}</p>
             </div>
 
-            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Open Pipeline') }}</p>
                 <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark">${{ number_format($openPipelineValue, 0) }}</p>
                 <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ __('deals not yet won or lost') }}</p>
             </div>
 
-            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Won This Month') }}</p>
                 <div class="mt-1 flex items-baseline gap-2">
                     <p class="text-2xl font-semibold text-ink dark:text-ink-dark">${{ number_format($wonThisMonthValue, 0) }}</p>
@@ -70,7 +70,7 @@
                 <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ number_format($wonThisMonthCount) }} {{ __('deals') }}</p>
             </div>
 
-            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Active Leads') }}</p>
                 <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark">{{ number_format($activeLeadsCount) }}</p>
                 <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ __('not converted or unqualified') }}</p>
@@ -88,7 +88,7 @@
             </div>
 
             {{-- Pipeline breakdown --}}
-            <div class="col-span-12 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <div class="flex items-baseline justify-between">
                     <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Pipeline by Stage') }}</h3>
                     <span class="text-xs text-muted dark:text-muted-dark">${{ number_format($pipelineTotal, 0) }} {{ __('total') }}</span>
@@ -122,7 +122,7 @@
             </div>
 
             {{-- Recent activity --}}
-            <div class="col-span-12 lg:col-span-6 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 lg:col-span-6 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Recent Activity') }}</h3>
 
                 @if ($recentActivities->isEmpty())
@@ -160,13 +160,13 @@
             </div>
 
             {{-- Upcoming deals --}}
-            <div class="col-span-12 lg:col-span-6 bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
+            <div class="col-span-12 lg:col-span-6 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Upcoming Deals') }}</h3>
 
                 @if ($upcomingDeals->isEmpty())
                     <div class="mt-4">
                         <p class="text-sm text-muted dark:text-muted-dark">{{ __('No upcoming deals.') }}</p>
-                        <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline">
+                        <a href="{{ route('deals.create') }}" class="mt-3 inline-block text-sm font-medium text-primary-strong dark:text-primary-dark-strong underline hover:no-underline">
                             {{ __('New deal') }}
                         </a>
                     </div>
@@ -175,7 +175,7 @@
                         @foreach ($upcomingDeals as $deal)
                             <li class="py-2 flex items-baseline justify-between gap-3">
                                 <div class="min-w-0">
-                                    <a href="{{ route('deals.show', $deal) }}" class="text-sm font-medium text-primary dark:text-primary-dark hover:underline truncate block">
+                                    <a href="{{ route('deals.show', $deal) }}" class="text-sm font-medium text-primary-strong dark:text-primary-dark-strong hover:underline truncate block">
                                         {{ $deal->title }}
                                     </a>
                                     <p class="text-xs text-muted dark:text-muted-dark truncate">{{ $deal->customer->company_name }}</p>

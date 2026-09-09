@@ -28,7 +28,7 @@
     @change="sync()">
 
     <div x-show="count > 0" x-cloak
-        class="flex flex-wrap items-center gap-3 px-6 py-3 border-b border-line dark:border-line-dark bg-canvas dark:bg-surface-dark">
+        class="flex flex-wrap items-center gap-3 px-6 py-3 border-b border-line dark:border-line-dark bg-canvas dark:bg-canvas-dark">
 
         <span class="text-sm font-medium text-ink dark:text-ink-dark">
             <span x-text="count"></span>

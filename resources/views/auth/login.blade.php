@@ -4,7 +4,7 @@
             <span class="text-sm text-muted dark:text-muted-dark">{{ __("Don't have an account?") }}</span>
 
             <a href="{{ route('register') }}"
-                class="ms-1 text-sm font-medium text-primary dark:text-primary-dark underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
+                class="ms-1 text-sm font-medium text-primary-strong dark:text-primary-dark-strong underline hover:no-underline rounded focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                 {{ __('Sign up') }}
             </a>
         </x-slot>
@@ -38,7 +38,7 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-line dark:border-line-dark text-primary dark:text-primary-dark shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30" name="remember">
+                <input id="remember_me" type="checkbox" class="rounded border-field dark:border-field-dark text-primary-strong shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30" name="remember">
                 <span class="ms-2 text-sm text-muted dark:text-muted-dark">{{ __('Remember me') }}</span>
             </label>
         </div>

@@ -36,7 +36,7 @@
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
 
             <div class="lg:col-span-2 space-y-6">
-                <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="p-6">
                         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Details') }}</h3>
 
@@ -44,7 +44,7 @@
                             <div>
                                 <dt class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Customer') }}</dt>
                                 <dd class="mt-1 text-sm text-ink dark:text-ink-dark">
-                                    <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary dark:text-primary-dark hover:underline">
+                                    <a href="{{ route('customers.show', $deal->customer) }}" class="font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                                         {{ $deal->customer->company_name }}
                                     </a>
                                 </dd>
@@ -66,7 +66,7 @@
                 <div class="space-y-6">
                     <x-deal-health-panel :deal="$deal" />
 
-                    <div class="bg-surface dark:bg-elevated-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                    <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                         <div class="p-6">
                             <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Change Stage') }}</h3>
 
@@ -77,7 +77,7 @@
                                 <div>
                                     <x-input-label for="stage" value="Stage" />
                                     <select id="stage" name="stage"
-                                        class="mt-1 block w-full border border-line dark:border-line-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
+                                        class="mt-1 block w-full border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark rounded focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">
                                         @foreach (\App\Enums\DealStage::cases() as $case)
                                             <option value="{{ $case->value }}" @selected($deal->stage === $case)>{{ $case->label() }}</option>
                                         @endforeach
