@@ -5,8 +5,9 @@ report over the lot.
 
 ## Requirements
 
-- **PHP 8.4 or newer.** The locked Symfony 8.1 components require `>=8.4.1`,
-  so `composer install` will refuse to run on 8.3.
+- **PHP 8.4.1 or newer.** The locked Symfony 8.1 components require
+  `>=8.4.1`, so `composer install` will refuse to run on anything below it,
+  8.4.0 included.
 - Composer 2
 - Node 20 or newer, and npm
 - MySQL for local development; the test suite uses SQLite in memory

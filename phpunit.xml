@@ -18,14 +18,36 @@
         </include>
     </source>
     <php>
+        <!--
+            The variables that decide which environment and which database the
+            suite runs against are pinned twice over.
+
+            force makes PHPUnit overwrite a value already present rather than
+            defer to it. It has to be declared as both env and server: env
+            writes $_ENV and putenv, server writes $_SERVER, and Laravel's env
+            repository reads $_SERVER first. Without the server half an
+            exported variable still wins, and RefreshDatabase would happily
+            migrate and truncate whatever it was pointed at.
+
+            DB_URL is included because every connection in config/database.php
+            reads it, and a URL overrides the individual connection settings.
+        -->
         <env name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_ENV" value="testing" force="true"/>
+
+        <env name="DB_CONNECTION" value="sqlite" force="true"/>
+        <server name="DB_CONNECTION" value="sqlite" force="true"/>
+
+        <env name="DB_DATABASE" value=":memory:" force="true"/>
+        <server name="DB_DATABASE" value=":memory:" force="true"/>
+
+        <env name="DB_URL" value="" force="true"/>
+        <server name="DB_URL" value="" force="true"/>
+
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
