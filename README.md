@@ -1,3 +1,45 @@
+# CRM
+
+A Laravel CRM: customers, contacts, leads, deals, activities, and a health
+report over the lot.
+
+## Requirements
+
+- **PHP 8.4 or newer.** The locked Symfony 8.1 components require `>=8.4.1`,
+  so `composer install` will refuse to run on 8.3.
+- Composer 2
+- Node 20 or newer, and npm
+- MySQL for local development; the test suite uses SQLite in memory
+
+## Getting started
+
+```bash
+composer setup
+```
+
+That installs dependencies, copies `.env.example` to `.env`, generates an app
+key, migrates, and builds the frontend assets.
+
+## Running the tests
+
+```bash
+composer test
+```
+
+**Frontend assets must be built before the suite runs.** The layouts call
+`@vite`, which throws when `public/build/manifest.json` is missing, and that
+directory is not committed. On a clean checkout without a build, 34 of the
+feature tests fail with a 500. `composer test` runs `npm run build` for this
+reason, so it needs `node_modules` present; run `npm ci` first if you have not.
+
+Running `php artisan test` directly skips that build step, so build first if
+the assets are stale or absent.
+
+The suite pins `APP_ENV=testing` in `phpunit.xml`, so a local `.env` pointing
+at a development database cannot be picked up by the tests.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
