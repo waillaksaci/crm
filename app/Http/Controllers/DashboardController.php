@@ -23,6 +23,9 @@ class DashboardController extends Controller
     /** Rows fetched per detection. The panel is a prompt, not a report. */
     protected const ATTENTION_LIMIT = 10;
 
+    /** Won deals each month needs before the month-over-month move means anything. */
+    protected const MIN_DEALS_FOR_TREND = 3;
+
     /**
      * Display the dashboard.
      */
@@ -57,8 +60,9 @@ class DashboardController extends Controller
             ->selectRaw(
                 'SUM(CASE WHEN closed_at >= ? THEN 1 ELSE 0 END) as this_count,
                  COALESCE(SUM(CASE WHEN closed_at >= ? THEN value ELSE 0 END), 0) as this_total,
+                 SUM(CASE WHEN closed_at >= ? AND closed_at <= ? THEN 1 ELSE 0 END) as last_count,
                  COALESCE(SUM(CASE WHEN closed_at >= ? AND closed_at <= ? THEN value ELSE 0 END), 0) as last_total',
-                [$monthStart, $monthStart, $lastMonthStart, $lastMonthEnd]
+                [$monthStart, $monthStart, $lastMonthStart, $lastMonthEnd, $lastMonthStart, $lastMonthEnd]
             )
             ->first();
 
@@ -170,10 +174,11 @@ class DashboardController extends Controller
             'openPipelineValue' => (float) $openPipelineValue,
             'wonThisMonthCount' => (int) $wonStats->this_count,
             'wonThisMonthValue' => (float) $wonStats->this_total,
-            'wonChange' => $this->percentageChange(
-                (float) $wonStats->this_total,
-                (float) $wonStats->last_total,
-            ),
+            // A percentage built on one or two deals swings wildly on a single
+            // close, so the move is only shown once both months have enough.
+            'wonChange' => min((int) $wonStats->this_count, (int) $wonStats->last_count) >= self::MIN_DEALS_FOR_TREND
+                ? $this->percentageChange((float) $wonStats->this_total, (float) $wonStats->last_total)
+                : null,
             'activeLeadsCount' => $activeLeadsCount,
             'dealsByStage' => $dealsByStage,
             'pipelineTotal' => (float) $dealsByStage->sum('total'),

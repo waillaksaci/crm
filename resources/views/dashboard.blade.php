@@ -67,7 +67,7 @@
                         </span>
                     @endif
                 </div>
-                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ number_format($wonThisMonthCount) }} {{ __('deals') }}</p>
+                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ trans_choice('{1}:count deal|[0,*]:count deals', $wonThisMonthCount, ['count' => number_format($wonThisMonthCount)]) }}</p>
             </div>
 
             <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
