@@ -9,11 +9,42 @@ use App\Models\Deal;
 use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LogicException;
 use Tests\TestCase;
 
 class ActivityTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_the_model_refuses_an_activity_on_another_users_subject(): void
+    {
+        $user = User::factory()->create();
+        $otherCustomer = Customer::factory()->for(User::factory())->create();
+
+        // Straight through the model, with no policy check in front of it.
+        try {
+            Activity::factory()->for($user)->for($otherCustomer, 'subject')->create();
+            $this->fail('an activity was saved against another user\'s customer');
+        } catch (LogicException) {
+            $this->assertDatabaseCount('activities', 0);
+        }
+    }
+
+    public function test_the_model_refuses_repointing_an_activity_at_another_users_subject(): void
+    {
+        $user = User::factory()->create();
+        $lead = Lead::factory()->for($user)->create();
+        $activity = Activity::factory()->for($user)->for($lead, 'subject')->create();
+        $otherLead = Lead::factory()->for(User::factory())->create();
+
+        try {
+            $activity->subject()->associate($otherLead);
+            $activity->save();
+            $this->fail('an activity was moved to another user\'s lead');
+        } catch (LogicException) {
+            $this->assertDatabaseHas('activities', ['id' => $activity->id, 'subject_id' => $lead->id]);
+        }
+    }
 
     public function test_an_activity_can_be_added_to_a_customer(): void
     {

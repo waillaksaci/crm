@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use LogicException;
 
 class Activity extends Model
 {
@@ -32,6 +33,27 @@ class Activity extends Model
             'due_at' => 'datetime',
             'completed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The policy checks the subject on the way in; this holds the rule for
+     * every other way an activity is saved.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Activity $activity) {
+            if (! $activity->isDirty(['user_id', 'subject_type', 'subject_id'])) {
+                return;
+            }
+
+            // Queried fresh rather than read from a loaded relation, which
+            // could describe the subject before it was changed.
+            $subject = $activity->subject()->first();
+
+            if ($subject === null || (int) $subject->user_id !== (int) $activity->user_id) {
+                throw new LogicException("An activity's subject must belong to the activity's user.");
+            }
+        });
     }
 
     public function subject(): MorphTo
