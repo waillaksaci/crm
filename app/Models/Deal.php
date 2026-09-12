@@ -57,6 +57,24 @@ class Deal extends Model
     }
 
     /**
+     * The lifecycle columns written when a deal moves into $stage, given the
+     * close date it already has. Won -> lost keeps the original close time
+     * (it never reopened); an open stage clears it; closing stamps anew.
+     *
+     * DealObserver applies this to a single save and the bulk stage change
+     * to many rows at once, so the two cannot drift apart.
+     *
+     * @return array{stage_changed_at: Carbon, closed_at: ?Carbon}
+     */
+    public static function stageChangeStamps(DealStage $stage, ?Carbon $closedAt): array
+    {
+        return [
+            'stage_changed_at' => now(),
+            'closed_at' => $stage->isClosed() ? ($closedAt ?? now()) : null,
+        ];
+    }
+
+    /**
      * Whole days since the last activity on this deal, for the attention
      * panel. Requires the last_activity_at aggregate to have been selected.
      */

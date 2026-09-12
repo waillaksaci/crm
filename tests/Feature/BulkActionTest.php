@@ -12,6 +12,7 @@ use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class BulkActionTest extends TestCase
@@ -141,6 +142,45 @@ class BulkActionTest extends TestCase
         ]);
 
         $this->assertTrue($deal->fresh()->closed_at->isToday());
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function stageMoves(): array
+    {
+        return [
+            'open to open' => ['proposal', 'negotiation'],
+            'open to closed' => ['proposal', 'won'],
+            'onto the stage it is already in' => ['proposal', 'proposal'],
+        ];
+    }
+
+    #[DataProvider('stageMoves')]
+    public function test_bulk_and_single_stage_changes_leave_identical_state(string $from, string $to): void
+    {
+        $customer = Customer::factory()->for($this->user)->create();
+        $history = [
+            'stage' => $from,
+            'created_at' => now()->subDays(40),
+            'updated_at' => now()->subDays(40),
+            'stage_changed_at' => now()->subDays(20),
+        ];
+
+        $single = Deal::factory()->for($this->user)->for($customer)->create($history);
+        $bulk = Deal::factory()->for($this->user)->for($customer)->create($history);
+
+        $this->freezeTime();
+
+        $this->actingAs($this->user)->patch(route('deals.stage', $single), ['stage' => $to]);
+        $this->actingAs($this->user)->post(route('deals.bulk'), [
+            'action' => 'stage', 'stage' => $to, 'ids' => [$bulk->id],
+        ]);
+
+        $this->assertSame($to, $single->fresh()->stage->value);
+
+        $columns = ['stage', 'stage_changed_at', 'closed_at', 'updated_at'];
+        $this->assertEquals($single->fresh()->only($columns), $bulk->fresh()->only($columns));
     }
 
     public function test_bulk_delete_takes_the_activities_with_it(): void

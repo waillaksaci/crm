@@ -45,19 +45,17 @@ class DealObserver
             return;
         }
 
+        $stamps = Deal::stageChangeStamps($deal->stage, $deal->closed_at);
+
         // When the stage moved, note when. An explicitly set value is left
         // alone so the seeder can date historical deals; on a new deal the
         // clock starts at its creation rather than at import time.
         if (! $deal->isDirty('stage_changed_at')) {
             $deal->stage_changed_at = $deal->exists
-                ? now()
-                : ($deal->created_at ?? now());
+                ? $stamps['stage_changed_at']
+                : ($deal->created_at ?? $stamps['stage_changed_at']);
         }
 
-        if (! $deal->stage->isClosed()) {
-            $deal->closed_at = null;
-        } elseif ($deal->closed_at === null) {
-            $deal->closed_at = now();
-        }
+        $deal->closed_at = $stamps['closed_at'];
     }
 }

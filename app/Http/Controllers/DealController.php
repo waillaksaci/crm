@@ -224,12 +224,14 @@ class DealController extends Controller
             $stage = DealStage::from($data['stage']);
 
             if ($keys !== []) {
-                // stage_changed_at is stamped by the observer on a save, which
-                // a mass update never fires, so it is set here alongside.
-                $user->deals()->whereKey($keys)->update([
+                // A mass update fires no observer, so the stamps it would have
+                // applied come from the same definition. Deals already in the
+                // stage are left out, as the observer ignores a save that does
+                // not move the stage. No row has a closed_at to keep, because
+                // changeStage only lets open deals through.
+                $user->deals()->whereKey($keys)->where('stage', '!=', $stage)->update([
                     'stage' => $stage,
-                    'stage_changed_at' => now(),
-                    'closed_at' => $stage->isClosed() ? now() : null,
+                    ...Deal::stageChangeStamps($stage, null),
                 ]);
             }
 
