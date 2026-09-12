@@ -1,101 +1,155 @@
 # CRM
 
-A Laravel CRM: customers, contacts, leads, deals, activities, and a health
-report over the lot.
+![CI](https://github.com/waillaksaci/crm/actions/workflows/ci.yml/badge.svg)
 
-## Requirements
+A customer relationship management application for small sales teams, built with Laravel. It tracks companies, the people who work there, incoming leads, and the deals in progress with them — and it tries to tell you what needs attention rather than waiting to be asked.
 
-- **PHP 8.4.1 or newer.** The locked Symfony 8.1 components require
-  `>=8.4.1`, so `composer install` will refuse to run on anything below it,
-  8.4.0 included.
-- Composer 2
-- Node 20 or newer, and npm
-- MySQL for local development; the test suite uses SQLite in memory
+![Dashboard](docs/screenshots/dashboard-dark.png)
 
-## Getting started
+## The problem
 
-```bash
-composer setup
+Most CRMs are systems of record. You enter data, and later you read it back. The common failure is that nobody keeps it current: deals go quiet, follow-ups get forgotten, and by the time anyone notices, the opportunity is cold.
+
+This one leans toward being a system of action. Alongside the usual records, it continuously surfaces:
+
+- deals with no activity for weeks
+- deals closing soon with no next step booked
+- leads that were never contacted
+- follow-ups that are overdue
+
+That logic isn't a separate module. It reads the same tables everything else does.
+
+## Features
+
+**Sales records** — customers, contacts (with one primary enforced per company), leads, and deals moving through a six-stage pipeline.
+
+**Lead conversion** — one action turns a lead into a customer, a primary contact, and optionally a deal, inside a single locked transaction. The lead survives as history with a link to what it became.
+
+**Pipeline board** — deals grouped by stage with per-stage counts and totals.
+
+**Activity timeline** — notes, calls, emails and meetings attach to customers, leads or deals through a polymorphic relationship. Any activity can carry a due date, which turns it into a follow-up.
+
+**Attention panel** — stale deals, deals closing without a next step, neglected leads, and overdue follow-ups, ranked by urgency with the value at stake.
+
+**Deal health scoring** — each open deal gets a risk rating derived from how long since it was worked, whether a next step exists, how close its expected close date is, and how long it has sat in its current stage.
+
+**CRM health report** — eight data-quality checks (duplicate contacts, unreachable customers, deals with no next action, and so on) producing a weighted score, each with a link to the affected records.
+
+**Bulk actions** — multi-select on list pages with per-record authorization and honest partial reporting: *"Updated 7 deals. 3 were skipped because they are already closed."*
+
+**CSV export** — streamed in batches, so memory stays flat regardless of dataset size.
+
+**Global search** across customers, contacts, leads and deals, with `/` as a shortcut.
+
+**Light and dark themes**, all text pairs meeting WCAG AA contrast.
+
+![Pipeline](docs/screenshots/pipeline-dark.png)
+
+## Tech stack
+
+| | |
+|---|---|
+| Backend | Laravel 13, PHP 8.4 |
+| Frontend | Blade, Tailwind CSS, Alpine.js |
+| Database | SQLite (development), MySQL-compatible |
+| Auth | Laravel Breeze |
+| Testing | PHPUnit, 155 tests |
+| CI | GitHub Actions |
+
+Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
+
+## Data model
+
+```
+User
+ ├── Customer ──┬── Contact   (exactly one primary)
+ │              └── Deal      (six pipeline stages)
+ └── Lead ──────── converts to → Customer + Contact + Deal
+
+Activity  →  polymorphic: Customer | Lead | Deal
 ```
 
-That installs dependencies, copies `.env.example` to `.env`, generates an app
-key, migrates, and builds the frontend assets.
+**Why leads are their own table rather than a status on Customer.** A lead and a customer look similar but live different lives. Leads carry a source and a qualification state; customers carry billing details and an account owner. Most leads never convert, and you want to archive them without touching the customer table. Conversion is also an event worth recording — one lead becomes three records, and a status flag can't express that. The cost is some duplicated fields, which is a trade I'd make again.
 
-## Running the tests
+**Why activities are polymorphic.** A salesperson logs calls against people who aren't customers yet. Three nullable foreign keys would mean a migration every time a new entity became loggable, plus columns that are empty on most rows. The cost is real: a database can't enforce referential integrity across a polymorphic key, so cascade deletion is handled by model observers instead.
+
+**Ownership through relationships.** Every query reaches records through `$user->customers()` rather than `Customer::where(...)`, so the ownership filter is structural rather than remembered. Foreign keys aren't mass-assignable — a record's owner comes from the session, never from a form.
+
+## Setup
+
+Requires PHP 8.4, Composer, and Node 18+.
 
 ```bash
-composer test
+git clone https://github.com/waillaksaci/crm.git
+cd crm
+
+composer install
+npm install && npm run build
+
+cp .env.example .env
+php artisan key:generate
+
+touch database/database.sqlite
+php artisan migrate --seed
+
+php artisan serve
 ```
 
-**Frontend assets must be built before the suite runs.** The layouts call
-`@vite`, which throws when `public/build/manifest.json` is missing, and that
-directory is not committed. On a clean checkout without a build, 34 of the
-feature tests fail with a 500. `composer test` runs `npm run build` for this
-reason, so it needs `node_modules` present; run `npm ci` first if you have not.
+Then sign in at `http://localhost:8000`:
 
-Running `php artisan test` directly skips that build step, so build first if
-the assets are stale or absent.
+```
+demo@crm.test
+password
+```
 
-The suite pins `APP_ENV=testing` in `phpunit.xml`, so a local `.env` pointing
-at a development database cannot be picked up by the tests.
+The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread across every pipeline stage, and around 200 activities dated across the past two months — including stale deals and overdue follow-ups, so the attention panel and health report have something real to show.
+
+## Tests
+
+```bash
+php artisan test
+```
+
+155 tests. The suite is weighted toward the things that would be worst if they broke:
+
+- **Authorization boundaries** — can one user reach another's records by id, through a form field, in a bulk action, or via search?
+- **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
+- **Transaction behaviour** — a failed conversion leaves nothing behind.
+- **Performance properties** — the pipeline's query count doesn't scale with deal count; the CSV export's memory doesn't scale with row count.
+
+That last category is unusual and deliberate. A test asserting *"10,000 rows allocate less than twice what 500 rows allocate"* fails by roughly 20× if anyone replaces the streaming export with `->get()`.
+
+![Customer detail](docs/screenshots/customer-detail-dark.png)
+
+## Notable decisions
+
+**A `closed_at` column rather than reading `updated_at`.** "Won this month" originally derived from `updated_at`, which meant fixing a typo in a deal's title moved it into the current month. Deals now stamp a dedicated timestamp when their stage changes.
+
+**PHP backed enums for statuses and stages.** Stage values were string literals in seven files. As enums they're a single source of truth with behaviour attached — `$deal->stage->isClosed()` replaced `in_array($deal->stage, ['won','lost'])` in three places.
+
+**Mass operations bypass model events.** `whereIn(...)->update()` never instantiates a model, so observers don't fire. That meant a bulk stage change wouldn't stamp `stage_changed_at`, and a bulk delete would orphan activities. Both paths now share one definition with the single-record path, with a test asserting they produce identical state.
+
+**Database cascades are invisible to observers.** Deleting a customer removes its deals via a database-level cascade — below Eloquent — so the deal observer never runs and those deals' activities were orphaned. The customer observer now clears them first.
+
+## Known limitations
+
+- Single-user ownership. No teams, roles, or shared records.
+- No soft deletes. Deletion is permanent.
+- Concurrency is protected with row locks, but the test suite runs on SQLite, which ignores them — the tests verify a lock is requested, not how MySQL behaves under load.
+- No email or calendar integration.
+
+## Future direction
+
+The nearer-term ideas, roughly in order: a dedicated follow-ups view with today/overdue/upcoming tabs, saved filters, CSV import with duplicate detection, and an audit log of who changed what.
+
+Further out, the interesting version of this product is one that maintains itself — extracting commitments from meeting notes ("I'll send the proposal Tuesday") into dated follow-ups automatically, and flagging accounts waiting on a reply. That needs a language model in the loop, with suggestions reviewed before anything writes to the database.
+
+## What I learned
+
+I came into this having used a little PHP but no Laravel, and most of what I learned came from getting things wrong first. The lead conversion workflow took the longest to understand — it creates four records, and I didn't really grasp why that needed a transaction until I worked through what the database would look like if the process died halfway through. That one idea, that some operations have to happen completely or not at all, turned out to explain a lot of the rest of the project.
+
+The other thing I didn't expect was how much the tests taught me. Several of the bugs in this repo were found by a test rather than by clicking around — a bulk update quietly resetting a timestamp, a search that leaked results on MySQL but not SQLite, an export that looked like it streamed but didn't. Manual testing only ever walks the path you already had in mind.
 
 ---
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
-
-## About Laravel
-
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
-
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
-
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Built by [Wail Laksaci](https://github.com/waillaksaci) as a final-year Software Engineering project.
