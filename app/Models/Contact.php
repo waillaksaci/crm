@@ -29,6 +29,25 @@ class Contact extends Model
         ];
     }
 
+    /**
+     * A customer with contacts always has exactly one primary. Removing or
+     * demoting the primary hands the role on rather than leaving none.
+     */
+    protected static function booted(): void
+    {
+        static::deleted(function (Contact $contact) {
+            if ($contact->is_primary) {
+                $contact->handOnPrimary();
+            }
+        });
+
+        static::updated(function (Contact $contact) {
+            if ($contact->wasChanged('is_primary') && ! $contact->is_primary) {
+                $contact->handOnPrimary();
+            }
+        });
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
@@ -40,12 +59,61 @@ class Contact extends Model
     public function makePrimary(): void
     {
         DB::transaction(function () {
-            $this->customer->contacts()
-                ->where('id', '!=', $this->id)
+            // Locking the whole set first means two promotions for the same
+            // customer queue up behind each other instead of interleaving.
+            static::lockContactsOf($this->customer_id);
+
+            static::query()
+                ->where('customer_id', $this->customer_id)
+                ->whereKeyNot($this->id)
                 ->update(['is_primary' => false]);
 
             $this->update(['is_primary' => true]);
         });
+    }
+
+    /**
+     * After this contact stopped being primary, promote the oldest other
+     * contact. With no other contact to take it, this one keeps the role.
+     */
+    protected function handOnPrimary(): void
+    {
+        DB::transaction(function () {
+            $contacts = static::lockContactsOf($this->customer_id);
+
+            if ($contacts->contains('is_primary', true)) {
+                return;
+            }
+
+            $successor = $contacts->firstWhere('id', '!=', $this->id);
+
+            if ($successor === null) {
+                if (! $this->exists) {
+                    return;
+                }
+
+                $successor = $this;
+
+                // Keep the in-memory model in step with the row, without
+                // saving it again and re-entering the updated hook.
+                $this->forceFill(['is_primary' => true])->syncOriginalAttribute('is_primary');
+            }
+
+            // A query update fires no model events, so this cannot recurse.
+            static::query()->whereKey($successor->id)->update(['is_primary' => true]);
+        });
+    }
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, Contact>
+     */
+    protected static function lockContactsOf(int $customerId)
+    {
+        return static::query()
+            ->where('customer_id', $customerId)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get(['id', 'is_primary']);
     }
 
     /**

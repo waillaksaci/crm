@@ -5,7 +5,10 @@ namespace Tests\Feature;
 use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\User;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\Grammars\SQLiteGrammar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ContactTest extends TestCase
@@ -72,5 +75,101 @@ class ContactTest extends TestCase
             'customer_id' => $otherCustomer->id,
             'first_name' => 'Intruder',
         ]);
+    }
+
+    public function test_deleting_the_primary_contact_promotes_the_oldest_remaining_contact(): void
+    {
+        $user = User::factory()->create();
+        $customer = Customer::factory()->for($user)->create();
+        $primary = Contact::factory()->for($customer)->create(['is_primary' => true]);
+        $oldest = Contact::factory()->for($customer)->create();
+        Contact::factory()->for($customer)->create();
+
+        $this->actingAs($user)->delete(route('contacts.destroy', $primary))
+            ->assertRedirect(route('customers.show', $customer));
+
+        $this->assertSame([$oldest->id], $this->primaryIds($customer));
+    }
+
+    public function test_deleting_a_non_primary_contact_leaves_the_primary_alone(): void
+    {
+        $customer = Customer::factory()->for(User::factory())->create();
+        $primary = Contact::factory()->for($customer)->create(['is_primary' => true]);
+        $other = Contact::factory()->for($customer)->create();
+
+        $other->delete();
+
+        $this->assertSame([$primary->id], $this->primaryIds($customer));
+    }
+
+    public function test_demoting_the_primary_contact_promotes_another(): void
+    {
+        $customer = Customer::factory()->for(User::factory())->create();
+        $primary = Contact::factory()->for($customer)->create(['is_primary' => true]);
+        $other = Contact::factory()->for($customer)->create();
+
+        $primary->update(['is_primary' => false]);
+
+        $this->assertSame([$other->id], $this->primaryIds($customer));
+    }
+
+    public function test_demoting_a_customers_only_contact_keeps_it_primary(): void
+    {
+        $customer = Customer::factory()->for(User::factory())->create();
+        $only = Contact::factory()->for($customer)->create(['is_primary' => true]);
+
+        $only->update(['is_primary' => false]);
+
+        $this->assertSame([$only->id], $this->primaryIds($customer));
+        $this->assertTrue($only->is_primary, 'the in-memory model disagrees with the database');
+    }
+
+    public function test_making_a_contact_primary_locks_the_customers_contacts_inside_the_transaction(): void
+    {
+        $customer = Customer::factory()->for(User::factory())->create();
+        Contact::factory()->for($customer)->create(['is_primary' => true]);
+        $contact = Contact::factory()->for($customer)->create();
+
+        // SQLite has no row locks and compiles lockForUpdate() to nothing, so
+        // the race itself cannot be reproduced here. What can be checked is
+        // that the lock is requested, and from inside a transaction, which is
+        // what makes MySQL serialise two concurrent promotions.
+        $connection = DB::connection();
+        $original = $connection->getQueryGrammar();
+        $spy = new class($connection) extends SQLiteGrammar
+        {
+            /** @var array<int, array{table: string, level: int}> */
+            public array $locks = [];
+
+            protected function compileLock(Builder $query, $value)
+            {
+                $this->locks[] = ['table' => $query->from, 'level' => $this->connection->transactionLevel()];
+
+                return parent::compileLock($query, $value);
+            }
+        };
+
+        $baseLevel = $connection->transactionLevel();
+        $connection->setQueryGrammar($spy);
+
+        try {
+            $contact->makePrimary();
+        } finally {
+            $connection->setQueryGrammar($original);
+        }
+
+        $contactLocks = array_filter($spy->locks, fn (array $lock) => $lock['table'] === 'contacts');
+
+        $this->assertNotEmpty($contactLocks, 'the contacts were not locked');
+        $this->assertGreaterThan($baseLevel, min(array_column($contactLocks, 'level')), 'the lock was taken outside the transaction');
+        $this->assertSame([$contact->id], $this->primaryIds($customer));
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function primaryIds(Customer $customer): array
+    {
+        return $customer->contacts()->where('is_primary', true)->orderBy('id')->pluck('id')->all();
     }
 }
