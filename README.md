@@ -194,4 +194,3 @@ The other thing I didn't expect was how much the tests taught me. Several of the
 
 ---
 
-Built by [Wail Laksaci](https://github.com/waillaksaci) as a final-year Software Engineering project.
