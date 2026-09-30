@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ApplyMeetingNotesRequest;
 use App\Models\Deal;
+use App\Services\MeetingNotes\ApplyMeetingNotes;
 use App\Services\MeetingNotes\MeetingNotesExtractor;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -45,13 +48,17 @@ class MeetingNotesController extends Controller
     }
 
     /**
-     * Apply the accepted suggestions. Not implemented yet — the route exists
-     * so the review form has somewhere to post to.
+     * Write the suggestions the user accepted.
+     *
+     * Ownership is authorized by the form request; the won/lost freeze is
+     * checked inside the action, against the locked row.
      */
-    public function apply(Request $request, Deal $deal): never
+    public function apply(ApplyMeetingNotesRequest $request, Deal $deal, ApplyMeetingNotes $action): RedirectResponse
     {
-        $this->authorize('update', $deal);
+        $outcome = $action->apply($deal, $request->validated(), $request->user());
 
-        abort(501, 'Applying meeting-note suggestions is not implemented yet.');
+        return redirect()
+            ->route('deals.show', $deal)
+            ->with($outcome->level(), $outcome->message());
     }
 }
