@@ -60,6 +60,34 @@
                 </div>
 
                 <x-activity-timeline :subject="$deal" type="deals" />
+
+                {{-- Left column on purpose: the right column is hidden for
+                     closed deals, and writing up the call that lost a deal is
+                     still worth doing. --}}
+                <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                    <div class="p-6">
+                        <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Meeting notes') }}</h3>
+                        <p class="mt-1 text-sm text-muted dark:text-muted-dark">
+                            {{ __('Paste notes from a call to see suggested updates. Nothing is saved until you review and apply them.') }}
+                        </p>
+
+                        <form method="POST" action="{{ route('deals.meeting-notes.review', $deal) }}" class="mt-4">
+                            @csrf
+
+                            <div>
+                                <label for="meeting-notes" class="sr-only">{{ __('Meeting notes') }}</label>
+                                <textarea id="meeting-notes" name="notes" rows="6" required
+                                    placeholder="{{ __('Spoke to their CTO. Budget: $12,000. Sending the proposal Friday…') }}"
+                                    class="block w-full border border-field dark:border-field-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark placeholder-muted dark:placeholder-muted-dark rounded text-sm focus:border-primary dark:focus:border-primary-dark focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30">{{ old('notes') }}</textarea>
+                                <x-input-error :messages="$errors->get('notes')" class="mt-2" />
+                            </div>
+
+                            <div class="mt-3 flex justify-end">
+                                <x-primary-button>{{ __('Review suggestions') }}</x-primary-button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
 
             @unless ($deal->stage->isClosed())
