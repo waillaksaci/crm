@@ -137,13 +137,13 @@ That last category is unusual and deliberate. A test asserting *"10,000 rows all
 
 Notes are not always written by the person pasting them — a forwarded email arrives carrying someone else's text, and a hostile note could try to steer the model — but the output still passes through the same validation, the same human review form, and the same re-validating FormRequest, so injection can change what gets proposed and never what gets written.
 
-**The extractor is an interface with one stub behind it.** `MeetingNotesExtractor` has a single method, and today a single implementation: a handful of regexes selected by config. A real model plugs in behind the same contract without the review step, the form, or the apply path knowing the difference.
+**The extractor is an interface, and which one answers is a config change.** `MeetingNotesExtractor` has a single method and two implementations: a keyword-matching stub, and one that calls a language model over HTTP. Neither the review step, the form, nor the apply path knows which of them produced a suggestion, and the stub is still the default.
 
 **Applying a next step creates a follow-up activity**, which is why this feature moves anything at all. A dated, incomplete activity is precisely what the health score looks for and what the attention panel complains about the absence of — so accepting one next step lifts a deal's rating and clears its warning, through the same tables everything else reads. No parallel state, no second source of truth.
 
 The apply step is a locked transaction that reports honestly, like the bulk actions: a deal whose stage moved while the suggestions were on screen has that change skipped and says so, rather than overwriting the newer value. Accepted or not, the notes are logged as a meeting activity — they are the record of the call, and the evidence for whatever was changed.
 
-To be clear about what exists: the extractor is a stub, not a language model. The half that is actually built is the review-and-apply path — validation, authorization, the staleness check, the audit trail — which is the half that would be tempting to skip.
+To be clear about what exists: there are two extractors, and the real one has only ever been run against faked responses, never against a live API. What is genuinely exercised is the review-and-apply path — validation, authorization, the staleness check, the audit trail — which is the half that would be tempting to skip.
 
 ## Known limitations
 
@@ -156,7 +156,7 @@ To be clear about what exists: the extractor is a stub, not a language model. Th
 
 The nearer-term ideas, roughly in order: a dedicated follow-ups view with today/overdue/upcoming tabs, saved filters, CSV import with duplicate detection, and an audit log of who changed what.
 
-Further out, the interesting version of this product is one that maintains itself — extracting commitments from meeting notes ("I'll send the proposal Tuesday") into dated follow-ups automatically, and flagging accounts waiting on a reply. That needs a language model in the loop, with suggestions reviewed before anything writes to the database — the review-and-apply path for that now exists, and what is missing is the model itself.
+Further out, the interesting version of this product is one that maintains itself — extracting commitments from meeting notes ("I'll send the proposal Tuesday") into dated follow-ups automatically, and flagging accounts waiting on a reply. That needs a language model in the loop, with suggestions reviewed before anything writes to the database — the review-and-apply path for that now exists, and so does the model call; what is still missing is the part that happens without being asked.
 
 ## What I learned
 
