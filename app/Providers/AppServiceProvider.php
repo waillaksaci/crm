@@ -5,11 +5,14 @@ namespace App\Providers;
 use App\Models\Customer;
 use App\Models\Deal;
 use App\Models\Lead;
+use App\Services\MeetingNotes\MeetingNotesExtractor;
+use App\Services\MeetingNotes\StubExtractor;
 use App\Support\OverdueFollowUps;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use RuntimeException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +26,17 @@ class AppServiceProvider extends ServiceProvider
         // than singleton() so the memoised value is flushed between requests
         // on a long-lived container (Octane) instead of going stale.
         $this->app->scoped(OverdueFollowUps::class);
+
+        // Which extractor backs the meeting-notes feature is configuration,
+        // not a code change. An unrecognised value fails loudly at resolve
+        // time rather than silently doing nothing.
+        $this->app->bind(
+            MeetingNotesExtractor::class,
+            fn () => match (config('meeting-notes.extractor')) {
+                'stub' => new StubExtractor,
+                default => throw new RuntimeException('Unknown meeting notes extractor: '.config('meeting-notes.extractor')),
+            }
+        );
     }
 
     /**
