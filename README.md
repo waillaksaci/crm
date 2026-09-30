@@ -135,6 +135,8 @@ That last category is unusual and deliberate. A test asserting *"10,000 rows all
 
 **A model proposes; it has no write path.** Pasted call notes are extracted into structured suggestions — a stage change, a revised value, a next step — and each one renders as a form field rather than an update. What reaches the database is only what the user ticked, and it arrives through a FormRequest that validates it as ordinary user input, because by then that is what it is: the suggestion was a default in an editable field, and the value submitted may be nothing like the one proposed. Extraction itself touches no row.
 
+Notes are not always written by the person pasting them — a forwarded email arrives carrying someone else's text, and a hostile note could try to steer the model — but the output still passes through the same validation, the same human review form, and the same re-validating FormRequest, so injection can change what gets proposed and never what gets written.
+
 **The extractor is an interface with one stub behind it.** `MeetingNotesExtractor` has a single method, and today a single implementation: a handful of regexes selected by config. A real model plugs in behind the same contract without the review step, the form, or the apply path knowing the difference.
 
 **Applying a next step creates a follow-up activity**, which is why this feature moves anything at all. A dated, incomplete activity is precisely what the health score looks for and what the attention panel complains about the absence of — so accepting one next step lifts a deal's rating and clears its warning, through the same tables everything else reads. No parallel state, no second source of truth.
