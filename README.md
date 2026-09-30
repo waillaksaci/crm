@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 155 tests |
+| Testing | PHPUnit, 195 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -110,7 +110,7 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-155 tests. The suite is weighted toward the things that would be worst if they broke:
+195 tests. The suite is weighted toward the things that would be worst if they broke:
 
 - **Authorization boundaries** — can one user reach another's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
@@ -131,6 +131,18 @@ That last category is unusual and deliberate. A test asserting *"10,000 rows all
 
 **Database cascades are invisible to observers.** Deleting a customer removes its deals via a database-level cascade — below Eloquent — so the deal observer never runs and those deals' activities were orphaned. The customer observer now clears them first.
 
+## Meeting notes
+
+**A model proposes; it has no write path.** Pasted call notes are extracted into structured suggestions — a stage change, a revised value, a next step — and each one renders as a form field rather than an update. What reaches the database is only what the user ticked, and it arrives through a FormRequest that validates it as ordinary user input, because by then that is what it is: the suggestion was a default in an editable field, and the value submitted may be nothing like the one proposed. Extraction itself touches no row.
+
+**The extractor is an interface with one stub behind it.** `MeetingNotesExtractor` has a single method, and today a single implementation: a handful of regexes selected by config. A real model plugs in behind the same contract without the review step, the form, or the apply path knowing the difference.
+
+**Applying a next step creates a follow-up activity**, which is why this feature moves anything at all. A dated, incomplete activity is precisely what the health score looks for and what the attention panel complains about the absence of — so accepting one next step lifts a deal's rating and clears its warning, through the same tables everything else reads. No parallel state, no second source of truth.
+
+The apply step is a locked transaction that reports honestly, like the bulk actions: a deal whose stage moved while the suggestions were on screen has that change skipped and says so, rather than overwriting the newer value. Accepted or not, the notes are logged as a meeting activity — they are the record of the call, and the evidence for whatever was changed.
+
+To be clear about what exists: the extractor is a stub, not a language model. The half that is actually built is the review-and-apply path — validation, authorization, the staleness check, the audit trail — which is the half that would be tempting to skip.
+
 ## Known limitations
 
 - Single-user ownership. No teams, roles, or shared records.
@@ -142,7 +154,7 @@ That last category is unusual and deliberate. A test asserting *"10,000 rows all
 
 The nearer-term ideas, roughly in order: a dedicated follow-ups view with today/overdue/upcoming tabs, saved filters, CSV import with duplicate detection, and an audit log of who changed what.
 
-Further out, the interesting version of this product is one that maintains itself — extracting commitments from meeting notes ("I'll send the proposal Tuesday") into dated follow-ups automatically, and flagging accounts waiting on a reply. That needs a language model in the loop, with suggestions reviewed before anything writes to the database.
+Further out, the interesting version of this product is one that maintains itself — extracting commitments from meeting notes ("I'll send the proposal Tuesday") into dated follow-ups automatically, and flagging accounts waiting on a reply. That needs a language model in the loop, with suggestions reviewed before anything writes to the database — the review-and-apply path for that now exists, and what is missing is the model itself.
 
 ## What I learned
 
