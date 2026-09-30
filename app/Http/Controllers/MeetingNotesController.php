@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ApplyMeetingNotesRequest;
 use App\Models\Deal;
 use App\Services\MeetingNotes\ApplyMeetingNotes;
+use App\Services\MeetingNotes\ExtractionFailed;
+use App\Services\MeetingNotes\ExtractionResult;
 use App\Services\MeetingNotes\MeetingNotesExtractor;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -32,12 +34,22 @@ class MeetingNotesController extends Controller
             'notes' => ['required', 'string', 'max:'.config('meeting-notes.max_notes_length')],
         ]);
 
-        $result = $this->extractor->extract($data['notes'], $deal);
+        // A model that never answered is not a model that found nothing. The
+        // notes are handed back either way, so the user can retry or log them
+        // as an activity without retyping.
+        try {
+            $result = $this->extractor->extract($data['notes'], $deal);
+            $failed = false;
+        } catch (ExtractionFailed) {
+            $result = new ExtractionResult;
+            $failed = true;
+        }
 
         return view('deals.meeting-notes.review', [
             'deal' => $deal,
             'notes' => $data['notes'],
             'result' => $result,
+            'failed' => $failed,
             // Captured as the user saw them, so apply() can tell whether the
             // deal moved on in another tab between review and submit and
             // refuse a suggestion that is now stale. Null is possible: the

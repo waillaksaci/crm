@@ -32,7 +32,34 @@
                 </div>
             </div>
 
-            @if ($result->isEmpty())
+            @if ($failed ?? false)
+                {{-- The model never answered. The notes are intact above and in
+                     the retry below, so nothing has to be retyped. --}}
+                <div class="bg-surface dark:bg-surface-dark border border-error dark:border-error-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
+                    <div class="p-6">
+                        <h3 class="text-base font-semibold text-error dark:text-error-dark">{{ __('Suggestions unavailable') }}</h3>
+                        <p class="mt-2 text-sm text-muted dark:text-muted-dark">
+                            {{ __('The suggestion service did not respond, so there is nothing to review. Your notes are kept above — nothing has been saved, and nothing on the deal has changed.') }}
+                        </p>
+
+                        <div class="mt-4 flex items-center gap-4">
+                            <form method="POST" action="{{ route('deals.meeting-notes.review', $deal) }}">
+                                @csrf
+                                <input type="hidden" name="notes" value="{{ $notes }}">
+                                <x-primary-button>{{ __('Try again') }}</x-primary-button>
+                            </form>
+
+                            <a href="{{ route('deals.show', $deal) }}" class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark">
+                                {{ __('Back to deal') }}
+                            </a>
+                        </div>
+
+                        <p class="mt-4 text-sm text-muted dark:text-muted-dark">
+                            {{ __('You can also log these notes on the deal as an ordinary activity instead.') }}
+                        </p>
+                    </div>
+                </div>
+            @elseif ($result->isEmpty())
                 <div class="bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none overflow-hidden rounded-md">
                     <div class="p-6">
                         <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('No suggestions') }}</h3>
