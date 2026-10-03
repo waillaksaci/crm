@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Contact;
+use App\Models\Customer;
+use App\Models\Deal;
+use App\Models\Lead;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -19,8 +22,8 @@ class SearchController extends Controller
     protected const LIKE_ESCAPE = '!';
 
     /**
-     * Search the authenticated user's records and return the grouped results
-     * partial the header dropdown injects.
+     * Search the records of the authenticated user's team and return the
+     * grouped results partial the header dropdown injects.
      */
     public function index(Request $request): View
     {
@@ -40,29 +43,29 @@ class SearchController extends Controller
 
         $like = '%'.$this->escapeLike($term).'%';
 
-        $customers = $user->customers()
+        $customers = Customer::visibleTo($user)
             ->where(fn ($query) => $this->matchAny($query, ['company_name', 'email', 'industry'], $like))
             ->orderBy('company_name')
             ->limit(self::LIMIT)
             ->get(['id', 'company_name', 'industry', 'email']);
 
-        // Contacts have no owner of their own; they belong to the user through
-        // their customer. The whereIn takes a subquery, so this stays one trip.
-        $contacts = Contact::query()
-            ->whereIn('customer_id', $user->customers()->select('id'))
+        // Contacts have no team of their own; they belong to it through their
+        // customer. visibleTo() takes the customers as a subquery, so this
+        // stays one trip.
+        $contacts = Contact::visibleTo($user)
             ->where(fn ($query) => $this->matchAny($query, ['first_name', 'last_name', 'email'], $like))
             ->with('customer:id,company_name')
             ->orderBy('last_name')
             ->limit(self::LIMIT)
             ->get(['id', 'customer_id', 'first_name', 'last_name', 'email']);
 
-        $leads = $user->leads()
+        $leads = Lead::visibleTo($user)
             ->where(fn ($query) => $this->matchAny($query, ['name', 'company', 'email'], $like))
             ->orderBy('name')
             ->limit(self::LIMIT)
             ->get(['id', 'name', 'company', 'email', 'status']);
 
-        $deals = $user->deals()
+        $deals = Deal::visibleTo($user)
             ->where(fn ($query) => $this->matchAny($query, ['title'], $like))
             ->orderByDesc('value')
             ->limit(self::LIMIT)
