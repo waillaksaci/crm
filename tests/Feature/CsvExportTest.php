@@ -227,6 +227,7 @@ class CsvExportTest extends TestCase
             foreach (array_chunk(range(1, $rows), 2000) as $batch) {
                 DB::table('customers')->insert(array_map(fn ($i) => [
                     'user_id' => $this->user->id,
+                    'team_id' => $this->user->team_id,
                     'company_name' => "Hirthe, Ryan and Lesch {$i}",
                     'status' => 'active',
                     'created_at' => now(),

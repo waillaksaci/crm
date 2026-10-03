@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\DealHealth;
 use App\Enums\DealStage;
+use App\Models\Concerns\InheritsTeamFromUser;
 use App\Observers\DealObserver;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -17,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Deal extends Model
 {
     /** @use HasFactory<\Database\Factories\DealFactory> */
-    use HasFactory;
+    use HasFactory, InheritsTeamFromUser;
 
     protected $fillable = [
         'title',

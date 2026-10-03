@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\LeadStatus;
+use App\Models\Concerns\InheritsTeamFromUser;
 use App\Observers\LeadObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 class Lead extends Model
 {
     /** @use HasFactory<\Database\Factories\LeadFactory> */
-    use HasFactory;
+    use HasFactory, InheritsTeamFromUser;
 
     protected $fillable = [
         'name',

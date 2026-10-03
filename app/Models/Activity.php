@@ -54,6 +54,15 @@ class Activity extends Model
                 throw new LogicException("An activity's subject must belong to the activity's user.");
             }
         });
+
+        // An activity belongs to the team of the record it is logged against.
+        // Queried fresh for the same reason as above. With no subject the
+        // column stays null and the insert fails on NOT NULL.
+        static::creating(function (Activity $activity) {
+            if ($activity->team_id === null) {
+                $activity->team_id = $activity->subject()->first()?->team_id;
+            }
+        });
     }
 
     public function subject(): MorphTo
@@ -64,6 +73,14 @@ class Activity extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Team, $this>
+     */
+    public function team(): BelongsTo
+    {
+        return $this->belongsTo(Team::class);
     }
 
     /**

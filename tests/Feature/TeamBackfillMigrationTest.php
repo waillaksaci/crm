@@ -24,11 +24,28 @@ class TeamBackfillMigrationTest extends TestCase
         return require database_path('migrations/2026_10_03_130000_create_teams_table_and_add_team_id_to_users.php');
     }
 
+    /**
+     * The team_id columns on customers, leads, deals and activities reference
+     * teams, so they have to be rolled back before teams can be.
+     */
+    protected function rollBackTeamIdOnRecords(): void
+    {
+        foreach ([
+            '2026_10_03_140300_add_team_id_to_customers_table',
+            '2026_10_03_140200_add_team_id_to_leads_table',
+            '2026_10_03_140100_add_team_id_to_deals_table',
+            '2026_10_03_140000_add_team_id_to_activities_table',
+        ] as $file) {
+            (require database_path("migrations/{$file}.php"))->down();
+        }
+    }
+
     public function test_it_gives_users_who_predate_teams_a_team_each_and_keeps_their_records(): void
     {
         $migration = $this->migration();
 
         // Back to how the database looked before teams existed.
+        $this->rollBackTeamIdOnRecords();
         $migration->down();
         $this->assertFalse(Schema::hasTable('teams'));
         $this->assertFalse(Schema::hasColumn('users', 'team_id'));
@@ -67,6 +84,7 @@ class TeamBackfillMigrationTest extends TestCase
     public function test_it_reaches_every_user_when_there_are_more_than_one_page(): void
     {
         $migration = $this->migration();
+        $this->rollBackTeamIdOnRecords();
         $migration->down();
 
         $now = now();

@@ -9,6 +9,9 @@ use App\Models\Lead;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -42,10 +45,14 @@ class DatabaseSeeder extends Seeder
         $user->email_verified_at = now();
         $user->save();
 
-        // createMany() on the relation stamps user_id itself, so ownership
-        // never travels through a factory or a $fillable array.
-        $customers = $user->customers()->createMany(
-            Customer::factory()->count(25)->raw()
+        // The relation stamps user_id itself, so ownership never travels
+        // through a factory or a $fillable array. Model events are off here,
+        // so the creating hook that normally fills team_id does not run and
+        // each record is given its team explicitly.
+        $customers = $this->createForTeam(
+            $user->customers(),
+            Customer::factory()->count(25)->raw(),
+            $user->team_id,
         );
 
         foreach ($customers as $customer) {
@@ -60,6 +67,7 @@ class DatabaseSeeder extends Seeder
                 foreach (Deal::factory()->count($dealCount)->raw() as $deal) {
                     // user_id comes from the relation; customer_id is fillable.
                     $deal = $user->deals()->make($deal + ['customer_id' => $customer->id]);
+                    $deal->team_id = $user->team_id;
 
                     // Spread the history: a deal opened months ago, which then
                     // reached its current stage somewhere between then and now.
@@ -84,8 +92,10 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $leads = $user->leads()->createMany(
-            Lead::factory()->count(20)->raw()
+        $leads = $this->createForTeam(
+            $user->leads(),
+            Lead::factory()->count(20)->raw(),
+            $user->team_id,
         );
 
         // converted_at and customer_id are deliberately not fillable on Lead,
@@ -98,6 +108,24 @@ class DatabaseSeeder extends Seeder
         });
 
         $this->call(ActivitySeeder::class);
+    }
+
+    /**
+     * What createMany() does, plus the team. team_id is not fillable, so it is
+     * set on each instance before it is saved.
+     *
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return EloquentCollection<int, Model>
+     */
+    protected function createForTeam(HasMany $relation, array $rows, int $teamId): EloquentCollection
+    {
+        return $relation->getRelated()->newCollection(array_map(function (array $row) use ($relation, $teamId) {
+            $model = $relation->make($row);
+            $model->team_id = $teamId;
+            $model->save();
+
+            return $model;
+        }, $rows));
     }
 
     /**

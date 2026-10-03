@@ -62,6 +62,7 @@ class ActivitySeeder extends Seeder
             Activity::factory()
                 ->for($subject->user)
                 ->for($subject, 'subject')
+                ->state(['team_id' => $subject->team_id])
                 ->overdue()
                 ->create();
         }
@@ -79,7 +80,12 @@ class ActivitySeeder extends Seeder
             return;
         }
 
-        $factory = Activity::factory()->for($user)->for($subject, 'subject');
+        // Model events are off when this runs from DatabaseSeeder, so the hook
+        // that takes the team from the subject does not; set it here.
+        $factory = Activity::factory()
+            ->for($user)
+            ->for($subject, 'subject')
+            ->state(['team_id' => $subject->team_id]);
 
         $followUps = rand(1, 4) === 1 ? 1 : 0;
 
