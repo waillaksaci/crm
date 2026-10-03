@@ -117,6 +117,18 @@ class Contact extends Model
     }
 
     /**
+     * Contacts of the customers visible to the user's team. A contact has no
+     * team_id of its own; it follows its customer. One query: the customers
+     * are a subquery.
+     *
+     * @param  Builder<Contact>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->whereIn('contacts.customer_id', Customer::visibleTo($user)->select('customers.id'));
+    }
+
+    /**
      * Contacts belonging to one user, reached through their customers.
      *
      * @param  Builder<Contact>  $query

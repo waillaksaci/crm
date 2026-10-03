@@ -84,6 +84,17 @@ class Activity extends Model
     }
 
     /**
+     * Activities belonging to the user's team: their own and their teammates'.
+     * The column is qualified so the scope still works beside a join.
+     *
+     * @param  Builder<Activity>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where($this->qualifyColumn('team_id'), $user->team_id);
+    }
+
+    /**
      * Follow-ups that are still ahead of us.
      *
      * @param  Builder<Activity>  $query
