@@ -80,7 +80,7 @@
             <div class="col-span-12">
                 <x-attention-panel
                     :count="$attentionCount"
-                    :overdue="$overdueActivities"
+                    :overdue="$teamOverdueActivities"
                     :stale="$staleDeals"
                     :closing="$closingWithoutNextStep"
                     :leads="$neglectedLeads"

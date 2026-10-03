@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Enums\CustomerStatus;
 use App\Enums\DealStage;
 use App\Enums\LeadStatus;
-use App\Support\OverdueFollowUps;
+use App\Models\Activity;
+use App\Models\Customer;
+use App\Models\Deal;
+use App\Models\Lead;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -26,10 +30,13 @@ class DashboardController extends Controller
     /** Won deals each month needs before the month-over-month move means anything. */
     protected const MIN_DEALS_FOR_TREND = 3;
 
+    /** Overdue follow-ups listed on the card, as many as the header bell lists. */
+    protected const OVERDUE_LIMIT = 8;
+
     /**
      * Display the dashboard.
      */
-    public function index(Request $request, OverdueFollowUps $overdue): View
+    public function index(Request $request): View
     {
         $user = $request->user();
 
@@ -40,7 +47,7 @@ class DashboardController extends Controller
         $lastMonthEnd = now()->subMonthNoOverflow()->endOfMonth();
 
         // Total, active, and how many arrived this month — one pass.
-        $customerStats = $user->customers()
+        $customerStats = Customer::visibleTo($user)
             ->selectRaw(
                 'COUNT(*) as total,
                  SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as active,
@@ -49,13 +56,13 @@ class DashboardController extends Controller
             )
             ->first();
 
-        $openPipelineValue = $user->deals()
+        $openPipelineValue = Deal::visibleTo($user)
             ->whereNotIn('stage', $closedStages)
             ->sum('value');
 
         // This month and last month side by side, so the won tile can show a
         // real month-over-month move without a second round trip.
-        $wonStats = $user->deals()
+        $wonStats = Deal::visibleTo($user)
             ->where('stage', DealStage::Won)
             ->selectRaw(
                 'SUM(CASE WHEN closed_at >= ? THEN 1 ELSE 0 END) as this_count,
@@ -66,26 +73,35 @@ class DashboardController extends Controller
             )
             ->first();
 
-        $activeLeadsCount = $user->leads()
+        $activeLeadsCount = Lead::visibleTo($user)
             ->whereNotIn('status', [LeadStatus::Converted, LeadStatus::Unqualified])
             ->count();
 
         // Count and value per stage, for the breakdown bars.
-        $dealsByStage = $user->deals()
+        $dealsByStage = Deal::visibleTo($user)
             ->selectRaw('stage, COUNT(*) as count, COALESCE(SUM(value), 0) as total')
             ->groupBy('stage')
             ->get()
             ->keyBy(fn ($row) => $row->stage->value);
 
         // --- Attention panel -------------------------------------------
-        // Each detection is one scoped query. Overdue commitments come from
-        // the request-scoped aggregate the header bell already resolved, so
-        // they add nothing here.
-        $overdueFollowUpsCount = $overdue->count();
-        $overdueActivities = $overdue->recent();
+        // Each detection is one scoped query, over the team's records. The
+        // header bell is personal and stays on OverdueFollowUps (the signed-in
+        // user's own follow-ups); this card is the team's, so it cannot share
+        // that result and runs its own count, and its own list when there is
+        // anything to list.
+        $overdueFollowUpsCount = Activity::visibleTo($user)->overdue()->count();
+        $teamOverdueActivities = $overdueFollowUpsCount === 0
+            ? new Collection
+            : Activity::visibleTo($user)
+                ->overdue()
+                ->with('subject')
+                ->orderByDesc('due_at')
+                ->limit(self::OVERDUE_LIMIT)
+                ->get();
 
         // Follow-ups still ahead of us but landing before midnight.
-        $dueTodayActivities = $user->activities()
+        $dueTodayActivities = Activity::visibleTo($user)
             ->whereNotNull('due_at')
             ->whereNull('completed_at')
             ->whereBetween('due_at', [now(), now()->endOfDay()])
@@ -97,7 +113,7 @@ class DashboardController extends Controller
         // Open deals with nothing logged in a fortnight. "No activity at all"
         // needs no separate branch: a deal with none has no activity newer
         // than the cutoff either. withMax adds a subquery, not a round trip.
-        $staleDeals = $user->deals()
+        $staleDeals = Deal::visibleTo($user)
             ->whereNotIn('stage', $closedStages)
             ->withMax('activities as last_activity_at', 'created_at')
             ->whereDoesntHave(
@@ -116,7 +132,7 @@ class DashboardController extends Controller
             ->get();
 
         // Closing within the week with no follow-up booked.
-        $closingWithoutNextStep = $user->deals()
+        $closingWithoutNextStep = Deal::visibleTo($user)
             ->whereNotIn('stage', $closedStages)
             ->whereNotNull('expected_close_date')
             ->whereBetween('expected_close_date', [now()->startOfDay(), now()->addDays(self::CLOSING_WITHIN_DAYS)->endOfDay()])
@@ -129,7 +145,7 @@ class DashboardController extends Controller
             ->get();
 
         // Leads nobody has moved off New.
-        $neglectedLeads = $user->leads()
+        $neglectedLeads = Lead::visibleTo($user)
             ->where('status', LeadStatus::New)
             ->where('created_at', '<=', now()->subDays(self::NEGLECTED_AFTER_DAYS))
             ->oldest()
@@ -148,13 +164,13 @@ class DashboardController extends Controller
             + $neglectedLeads->count()
             + $dueTodayActivities->count();
 
-        $recentActivities = $user->activities()
+        $recentActivities = Activity::visibleTo($user)
             ->with('subject')
             ->latest()
             ->limit(8)
             ->get();
 
-        $upcomingDeals = $user->deals()
+        $upcomingDeals = Deal::visibleTo($user)
             ->with('customer')
             ->whereNotIn('stage', $closedStages)
             ->whereNotNull('expected_close_date')
@@ -183,7 +199,7 @@ class DashboardController extends Controller
             'dealsByStage' => $dealsByStage,
             'pipelineTotal' => (float) $dealsByStage->sum('total'),
             'overdueFollowUpsCount' => $overdueFollowUpsCount,
-            'overdueActivities' => $overdueActivities,
+            'teamOverdueActivities' => $teamOverdueActivities,
             'dueTodayActivities' => $dueTodayActivities,
             'staleDeals' => $staleDeals,
             'closingWithoutNextStep' => $closingWithoutNextStep,
