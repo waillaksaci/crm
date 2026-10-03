@@ -104,8 +104,10 @@ class CustomerController extends Controller
         $filter = $request->query('filter');
         $userId = $request->user()->id;
 
-        return $request->user()
-            ->customers()
+        // The user's team, not only the user: teammates' customers are listed
+        // and exported too. The bulk action below starts from the same scope,
+        // so reads and writes cannot disagree about which rows are in play.
+        return Customer::visibleTo($request->user())
             ->withCount('deals')
             ->withCount('contacts')
             ->when($filter === 'unreachable', fn ($query) => $query->unreachable())
@@ -141,10 +143,11 @@ class CustomerController extends Controller
     /**
      * Bulk status change or delete.
      *
-     * Ids are never trusted on their own: the query starts from the signed-in
-     * user's own customers, so an id belonging to somebody else simply does
-     * not match and is silently ignored. Rules a query cannot express are then
-     * checked per record through the policy.
+     * Ids are never trusted on their own: the query starts from the customers
+     * visible to the signed-in user's team, so an id belonging to another team
+     * simply does not match and is silently ignored. Rules a query cannot
+     * express, ownership included for now, are then checked per record through
+     * the policy.
      */
     public function bulk(Request $request): RedirectResponse
     {
@@ -163,8 +166,10 @@ class CustomerController extends Controller
         $user = $request->user();
         $ability = $data['action'] === 'delete' ? 'delete' : 'update';
 
-        // Scoped through the relationship, then filtered by policy in memory.
-        $matched = $user->customers()->whereKey($ids)->get(['id', 'user_id']);
+        // Scoped to the team, then filtered by policy in memory. team_id is
+        // selected because the policy runs on these partly-loaded models; a
+        // column left out of the select reads as null there.
+        $matched = Customer::visibleTo($user)->whereKey($ids)->get(['id', 'user_id', 'team_id']);
         $allowed = $matched->filter(fn (Customer $customer) => $user->can($ability, $customer));
         $keys = $allowed->modelKeys();
 
@@ -175,7 +180,7 @@ class CustomerController extends Controller
                 Activity::purgeForSubjects((new Deal)->getMorphClass(), Deal::query()->whereIn('customer_id', $keys)->select('id'));
                 Activity::purgeForSubjects((new Customer)->getMorphClass(), $keys);
 
-                $user->customers()->whereKey($keys)->delete();
+                Customer::visibleTo($user)->whereKey($keys)->delete();
             }
 
             $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'customer', 'customers', 'you cannot delete them', 'Deleted');
@@ -183,7 +188,7 @@ class CustomerController extends Controller
             $status = $data['action'] === 'activate' ? CustomerStatus::Active : CustomerStatus::Inactive;
 
             if ($keys !== []) {
-                $user->customers()->whereKey($keys)->update(['status' => $status]);
+                Customer::visibleTo($user)->whereKey($keys)->update(['status' => $status]);
             }
 
             $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'customer', 'customers', 'you cannot edit them');
