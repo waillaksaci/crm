@@ -21,7 +21,7 @@ class LeadPolicy
      */
     public function view(User $user, Lead $lead): bool
     {
-        return $lead->user_id === $user->id;
+        return $lead->team_id === $user->team_id;
     }
 
     /**
@@ -37,7 +37,7 @@ class LeadPolicy
      */
     public function update(User $user, Lead $lead): bool
     {
-        return $lead->user_id === $user->id && $lead->status !== LeadStatus::Converted;
+        return $lead->team_id === $user->team_id && $lead->status !== LeadStatus::Converted;
     }
 
     /**
@@ -45,7 +45,7 @@ class LeadPolicy
      */
     public function delete(User $user, Lead $lead): bool
     {
-        return $lead->user_id === $user->id && $lead->status !== LeadStatus::Converted;
+        return $lead->team_id === $user->team_id && $lead->status !== LeadStatus::Converted;
     }
 
     /**
@@ -53,7 +53,7 @@ class LeadPolicy
      */
     public function convert(User $user, Lead $lead): bool
     {
-        return $lead->user_id === $user->id && $lead->status !== LeadStatus::Converted;
+        return $lead->team_id === $user->team_id && $lead->status !== LeadStatus::Converted;
     }
 
     /**

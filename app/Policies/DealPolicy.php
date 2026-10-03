@@ -20,7 +20,7 @@ class DealPolicy
      */
     public function view(User $user, Deal $deal): bool
     {
-        return $deal->user_id === $user->id;
+        return $deal->team_id === $user->team_id;
     }
 
     /**
@@ -36,7 +36,7 @@ class DealPolicy
      */
     public function update(User $user, Deal $deal): bool
     {
-        return $deal->user_id === $user->id;
+        return $deal->team_id === $user->team_id;
     }
 
     /**
@@ -44,7 +44,7 @@ class DealPolicy
      */
     public function delete(User $user, Deal $deal): bool
     {
-        return $deal->user_id === $user->id;
+        return $deal->team_id === $user->team_id;
     }
 
     /**
@@ -52,7 +52,7 @@ class DealPolicy
      */
     public function changeStage(User $user, Deal $deal): bool
     {
-        return $deal->user_id === $user->id && ! $deal->stage->isClosed();
+        return $deal->team_id === $user->team_id && ! $deal->stage->isClosed();
     }
 
     /**

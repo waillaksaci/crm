@@ -21,7 +21,7 @@ class ContactPolicy
      */
     public function view(User $user, Contact $contact): bool
     {
-        return $contact->customer->user_id === $user->id;
+        return $contact->customer->team_id === $user->team_id;
     }
 
     /**
@@ -29,7 +29,7 @@ class ContactPolicy
      */
     public function create(User $user, Customer $customer): bool
     {
-        return $customer->user_id === $user->id;
+        return $customer->team_id === $user->team_id;
     }
 
     /**
@@ -37,7 +37,7 @@ class ContactPolicy
      */
     public function update(User $user, Contact $contact): bool
     {
-        return $contact->customer->user_id === $user->id;
+        return $contact->customer->team_id === $user->team_id;
     }
 
     /**
@@ -45,7 +45,7 @@ class ContactPolicy
      */
     public function delete(User $user, Contact $contact): bool
     {
-        return $contact->customer->user_id === $user->id;
+        return $contact->customer->team_id === $user->team_id;
     }
 
     /**

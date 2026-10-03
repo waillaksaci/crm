@@ -13,9 +13,9 @@ use Tests\TestCase;
 /**
  * Deals are read through Deal::visibleTo(), so a teammate's deals are listed,
  * exported and drawn on the pipeline board with the user's own. Writing is
- * still decided by DealPolicy, which compares user_id until the policies move
- * to teams. A deal's customer must still belong to the deal's user, so every
- * deal here is made with a customer of its owner's.
+ * decided by DealPolicy, which compares teams, so a teammate may act on them
+ * too. A deal's customer must still belong to the deal's user, so every deal
+ * here is made with a customer of its owner's.
  */
 class DealTeamVisibilityTest extends TestCase
 {
@@ -172,21 +172,16 @@ class DealTeamVisibilityTest extends TestCase
             ->post(route('deals.bulk'), ['action' => 'delete', 'ids' => [$mine->id, $teammates->id, $others->id]])
             ->assertRedirect();
 
+        // The user's deal and the teammate's deal are both deleted: DealPolicy
+        // compares teams, so a teammate's deal is as deletable as one's own.
         $this->assertModelMissing($mine);
+        $this->assertModelMissing($teammates);
         $this->assertModelExists($others);
 
-        // CURRENT BEHAVIOR, changing in slice 4. A teammate's deal is now in
-        // scope, so it is counted as skipped, but DealPolicy still compares
-        // user_id and refuses it. Once the policy moves to teams this deal is
-        // deleted and the assertions below flip.
-        $this->assertModelExists($teammates);
-        $this->assertSame(
-            'Deleted 1 deal. 1 was skipped because you cannot delete them.',
-            session('error'),
-        );
-
-        // The other team's id is in neither number: one deleted, one skipped.
-        $this->assertStringNotContainsString('2 were skipped', session('error'));
+        // The other team's id is in neither number: two deleted, not three, and
+        // nothing skipped.
+        $this->assertSame('Deleted 2 deals.', session('success'));
+        $this->assertNull(session('error'));
     }
 
     public function test_bulk_stage_change_with_own_teammate_and_other_team_ids(): void
@@ -207,17 +202,13 @@ class DealTeamVisibilityTest extends TestCase
         $this->assertNotNull($mine->fresh()->stage_changed_at);
         $this->assertSame('proposal', $others->fresh()->stage->value);
 
-        // CURRENT BEHAVIOR, changing in slice 4. The teammate's deal is in
-        // scope, so it is counted as skipped, but DealPolicy::changeStage still
-        // compares user_id and refuses it, leaving it where it was. The reason
-        // in the message ("already closed") is the stock one for this action and
-        // is wrong here; the policy slice has to deal with that too.
-        $this->assertSame('proposal', $teammates->fresh()->stage->value);
-        $this->assertSame(
-            'Updated 1 deal. 1 was skipped because they are already closed.',
-            session('error'),
-        );
-        $this->assertStringNotContainsString('2 were skipped', session('error'));
+        // The teammate's deal moves too, with the same lifecycle stamp:
+        // DealPolicy::changeStage compares teams. Two updated, not three, and
+        // nothing skipped, so the other team's id is in neither number.
+        $this->assertSame('negotiation', $teammates->fresh()->stage->value);
+        $this->assertNotNull($teammates->fresh()->stage_changed_at);
+        $this->assertSame('Updated 2 deals.', session('success'));
+        $this->assertNull(session('error'));
     }
 
     public function test_another_teams_id_is_indistinguishable_from_one_that_does_not_exist_on_delete(): void
@@ -260,10 +251,10 @@ class DealTeamVisibilityTest extends TestCase
     public function test_the_policy_is_handed_deals_that_carry_their_team_id(): void
     {
         // The bulk select is partial, and the policy runs on those partial
-        // models. DealPolicy does not read team_id yet, so nothing visible
-        // depends on it today; this pins the column the team policy will need,
-        // and fails if it is dropped from the select. Both bulk actions share
-        // the select but ask different abilities (delete, changeStage).
+        // models. DealPolicy compares team_id, so a deal selected without it
+        // reads as null there and is refused; this pins the column and fails
+        // if it is dropped from the select. Both bulk actions share the select
+        // but ask different abilities (delete, changeStage).
         $seen = [];
         Gate::before(function ($user, $ability, $arguments) use (&$seen) {
             foreach ($arguments as $argument) {

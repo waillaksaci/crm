@@ -11,8 +11,8 @@ use Tests\TestCase;
 
 /**
  * Leads are read through Lead::visibleTo(), so a teammate's leads are listed
- * and exported with the user's own. Writing is still decided by LeadPolicy,
- * which compares user_id until the policies move to teams.
+ * and exported with the user's own. Writing is decided by LeadPolicy, which
+ * compares teams, so a teammate may act on those leads too.
  */
 class LeadTeamVisibilityTest extends TestCase
 {
@@ -134,24 +134,16 @@ class LeadTeamVisibilityTest extends TestCase
             ->post(route('leads.bulk'), ['action' => 'delete', 'ids' => [$mine->id, $teammates->id, $others->id]])
             ->assertRedirect();
 
+        // The user's lead and the teammate's lead are both deleted: LeadPolicy
+        // compares teams, so a teammate's lead is as deletable as one's own.
         $this->assertModelMissing($mine);
+        $this->assertModelMissing($teammates);
         $this->assertModelExists($others);
 
-        // CURRENT BEHAVIOR, changing in slice 4. A teammate's lead is now in
-        // scope, so it is counted as skipped, but LeadPolicy still compares
-        // user_id and refuses it. Once the policy moves to teams this lead is
-        // deleted and the assertions below flip. The stock skip reason ("already
-        // been converted") is also wrong for this case and is part of what
-        // slice 4 has to fix.
-        $this->assertModelExists($teammates);
-        $this->assertSame(
-            'Deleted 1 lead. 1 was skipped because they have already been converted.',
-            session('error'),
-        );
-
-        // The other team's id is in neither number: one deleted, one skipped,
-        // not one and two.
-        $this->assertStringNotContainsString('2 were skipped', session('error'));
+        // The other team's id is in neither number: two deleted, not three, and
+        // nothing skipped.
+        $this->assertSame('Deleted 2 leads.', session('success'));
+        $this->assertNull(session('error'));
     }
 
     public function test_another_teams_id_is_indistinguishable_from_one_that_does_not_exist(): void
@@ -189,9 +181,9 @@ class LeadTeamVisibilityTest extends TestCase
     public function test_the_policy_is_handed_leads_that_carry_their_team_id(): void
     {
         // The bulk select is partial, and the policy runs on those partial
-        // models. LeadPolicy does not read team_id yet, so nothing visible
-        // depends on it today; this pins the column the team policy will need,
-        // and fails if it is dropped from the select.
+        // models. LeadPolicy compares team_id, so a lead selected without it
+        // reads as null there and is refused; this pins the column and fails
+        // if it is dropped from the select.
         $seen = [];
         Gate::before(function ($user, $ability, $arguments) use (&$seen) {
             foreach ($arguments as $argument) {

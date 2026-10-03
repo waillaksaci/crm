@@ -12,8 +12,8 @@ use Tests\TestCase;
 
 /**
  * Customers are read through Customer::visibleTo(), so a teammate's customers
- * are listed and exported with the user's own. Writing is still decided by
- * CustomerPolicy, which compares user_id until the policies move to teams.
+ * are listed and exported with the user's own. Writing is decided by
+ * CustomerPolicy, which compares teams, so a teammate may act on them too.
  */
 class CustomerTeamVisibilityTest extends TestCase
 {
@@ -181,21 +181,17 @@ class CustomerTeamVisibilityTest extends TestCase
             ->post(route('customers.bulk'), ['action' => 'delete', 'ids' => [$mine->id, $teammates->id, $others->id]])
             ->assertRedirect();
 
+        // The user's customer and the teammate's customer are both deleted:
+        // CustomerPolicy compares teams, so a teammate's customer is as
+        // deletable as one's own.
         $this->assertModelMissing($mine);
+        $this->assertModelMissing($teammates);
         $this->assertModelExists($others);
 
-        // CURRENT BEHAVIOR, changing in slice 4. A teammate's customer is now
-        // in scope, so it is counted as skipped, but CustomerPolicy still
-        // compares user_id and refuses it. Once the policy moves to teams this
-        // customer is deleted and the assertions below flip.
-        $this->assertModelExists($teammates);
-        $this->assertSame(
-            'Deleted 1 customer. 1 was skipped because you cannot delete them.',
-            session('error'),
-        );
-
-        // The other team's id is in neither number: one deleted, one skipped.
-        $this->assertStringNotContainsString('2 were skipped', session('error'));
+        // The other team's id is in neither number: two deleted, not three, and
+        // nothing skipped.
+        $this->assertSame('Deleted 2 customers.', session('success'));
+        $this->assertNull(session('error'));
     }
 
     public function test_another_teams_id_is_indistinguishable_from_one_that_does_not_exist(): void
@@ -233,8 +229,8 @@ class CustomerTeamVisibilityTest extends TestCase
     public function test_the_policy_is_handed_customers_that_carry_their_team_id(): void
     {
         // The bulk select is partial, and the policy runs on those partial
-        // models. CustomerPolicy does not read team_id yet, so nothing visible
-        // depends on it today; this pins the column the team policy will need,
+        // models. CustomerPolicy compares team_id, so a customer selected
+        // without it reads as null there and is refused; this pins the column
         // and fails if it is dropped from the select.
         $seen = [];
         Gate::before(function ($user, $ability, $arguments) use (&$seen) {

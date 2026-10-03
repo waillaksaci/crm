@@ -21,16 +21,16 @@ class ActivityPolicy
      */
     public function view(User $user, Activity $activity): bool
     {
-        return $activity->user_id === $user->id;
+        return $activity->team_id === $user->team_id;
     }
 
     /**
      * Determine whether the user can log an activity against the given
-     * subject. Any of the three subjects carries its owner on user_id.
+     * subject. Any of the three subjects carries its team on team_id.
      */
     public function create(User $user, Model $subject): bool
     {
-        return $subject->user_id === $user->id;
+        return $subject->team_id === $user->team_id;
     }
 
     /**
@@ -38,7 +38,7 @@ class ActivityPolicy
      */
     public function update(User $user, Activity $activity): bool
     {
-        return $activity->user_id === $user->id;
+        return $activity->team_id === $user->team_id;
     }
 
     /**
@@ -46,7 +46,7 @@ class ActivityPolicy
      */
     public function complete(User $user, Activity $activity): bool
     {
-        return $activity->user_id === $user->id;
+        return $activity->team_id === $user->team_id;
     }
 
     /**
@@ -54,6 +54,6 @@ class ActivityPolicy
      */
     public function delete(User $user, Activity $activity): bool
     {
-        return $activity->user_id === $user->id;
+        return $activity->team_id === $user->team_id;
     }
 }
