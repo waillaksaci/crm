@@ -129,29 +129,25 @@ class Contact extends Model
     }
 
     /**
-     * Contacts belonging to one user, reached through their customers.
-     *
-     * @param  Builder<Contact>  $query
-     */
-    public function scopeOfUser(Builder $query, int $userId): void
-    {
-        $query->whereIn('customer_id', Customer::query()->where('user_id', $userId)->select('id'));
-    }
-
-    /**
-     * Shares an email, or a first and last name, with another of this user's
-     * contacts. One correlated EXISTS rather than grouping, so the count is
+     * Shares an email, or a first and last name, with another contact of the
+     * user's team. One correlated EXISTS rather than grouping, so the count is
      * of the contacts involved rather than of the duplicate groups.
      *
+     * Only the other contact is looked for across the team. The contact being
+     * tested is not limited here: callers pair this with visibleTo(), or reach
+     * contacts through the team's customers, as the health report and the
+     * customer list filter both do. Left unlimited, a contact of another team
+     * that happened to match one of the user's would be flagged too.
+     *
      * @param  Builder<Contact>  $query
      */
-    public function scopeDuplicated(Builder $query, int $userId): void
+    public function scopeDuplicated(Builder $query, User $user): void
     {
-        $query->whereExists(function ($sub) use ($userId) {
+        $query->whereExists(function ($sub) use ($user) {
             $sub->selectRaw('1')
                 ->from('contacts as duplicate')
                 ->join('customers as duplicate_customer', 'duplicate_customer.id', '=', 'duplicate.customer_id')
-                ->where('duplicate_customer.user_id', $userId)
+                ->where('duplicate_customer.team_id', $user->team_id)
                 ->whereColumn('duplicate.id', '!=', 'contacts.id')
                 ->where(fn ($match) => $match
                     ->where(fn ($byEmail) => $byEmail

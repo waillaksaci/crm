@@ -102,12 +102,12 @@ class CustomerController extends Controller
         // found. Both sides go through the same scopes, so its counts and
         // these rows cannot drift apart.
         $filter = $request->query('filter');
-        $userId = $request->user()->id;
+        $user = $request->user();
 
         // The user's team, not only the user: teammates' customers are listed
         // and exported too. The bulk action below starts from the same scope,
         // so reads and writes cannot disagree about which rows are in play.
-        return Customer::visibleTo($request->user())
+        return Customer::visibleTo($user)
             ->withCount('deals')
             ->withCount('contacts')
             ->when($filter === 'unreachable', fn ($query) => $query->unreachable())
@@ -115,7 +115,7 @@ class CustomerController extends Controller
             ->when($filter === 'unreachable_contacts', fn ($query) => $query
                 ->whereHas('contacts', fn ($contact) => $contact->unreachable()))
             ->when($filter === 'duplicate_contacts', fn ($query) => $query
-                ->whereHas('contacts', fn ($contact) => $contact->duplicated($userId)))
+                ->whereHas('contacts', fn ($contact) => $contact->duplicated($user)))
             ->orderBy('company_name');
     }
 

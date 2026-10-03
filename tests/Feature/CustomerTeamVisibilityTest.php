@@ -155,19 +155,17 @@ class CustomerTeamVisibilityTest extends TestCase
         );
     }
 
-    public function test_duplicates_are_still_judged_against_the_users_own_contacts(): void
+    public function test_duplicates_among_teammates_are_found_for_the_user(): void
     {
-        // CURRENT BEHAVIOR, changing when the duplicate check moves to teams.
-        // Contact::duplicated() looks for the matching contact among the
-        // customers of one user id, which is still the signed-in user's. Two
-        // teammate contacts that duplicate only each other are therefore not
-        // found, even though both customers are listed.
+        // Contact::duplicated() looks for the matching contact across the
+        // user's team, so two teammate contacts that duplicate only each other
+        // are found, even though neither belongs to the signed-in user.
         $email = ['email' => 'teammates-only@example.test'];
 
         Contact::factory()->for($this->customer($this->teammate, 'Teammate One'))->create($email);
         Contact::factory()->for($this->customer($this->teammate, 'Teammate Two'))->create($email);
 
-        $this->assertSame([], $this->indexNames(['filter' => 'duplicate_contacts']));
+        $this->assertEqualsCanonicalizing(['Teammate One', 'Teammate Two'], $this->indexNames(['filter' => 'duplicate_contacts']));
         $this->assertEqualsCanonicalizing(['Teammate One', 'Teammate Two'], $this->indexNames());
     }
 

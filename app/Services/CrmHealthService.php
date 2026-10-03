@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Enums\HealthSeverity;
 use App\Models\Contact;
+use App\Models\Customer;
 use App\Models\Deal;
+use App\Models\Lead;
 use App\Models\User;
 
 class CrmHealthService
@@ -16,7 +18,7 @@ class CrmHealthService
     protected const NEGLECTED_LEAD_DAYS = 14;
 
     /**
-     * Count every check for one user and score the result.
+     * Count every check over one user's team and score the result.
      *
      * Scoring, stated plainly: each check knows the population it applies to
      * (all customers, all contacts, open deals, and so on). A check's dirty
@@ -81,16 +83,16 @@ class CrmHealthService
     protected function totals(User $user): array
     {
         return [
-            'customers' => $user->customers()->count(),
-            'contacts' => Contact::query()->ofUser($user->id)->count(),
-            'deals' => $user->deals()->count(),
-            'open_deals' => $user->deals()->open()->count(),
-            'leads' => $user->leads()->count(),
+            'customers' => Customer::visibleTo($user)->count(),
+            'contacts' => Contact::visibleTo($user)->count(),
+            'deals' => Deal::visibleTo($user)->count(),
+            'open_deals' => Deal::visibleTo($user)->open()->count(),
+            'leads' => Lead::visibleTo($user)->count(),
         ];
     }
 
     /**
-     * One query per check, each scoped to the user.
+     * One query per check, each scoped to the user's team.
      *
      * @param  array<string, int>  $totals
      * @return array<int, array{key: string, title: string, count: int, population: int, severity: HealthSeverity, why: string, route: string}>
@@ -101,7 +103,7 @@ class CrmHealthService
             [
                 'key' => 'unreachable_customers',
                 'title' => __('Customers with no email or phone'),
-                'count' => $user->customers()->unreachable()->count(),
+                'count' => Customer::visibleTo($user)->unreachable()->count(),
                 'population' => $totals['customers'],
                 'severity' => HealthSeverity::Critical,
                 'why' => __('There is no way to contact these companies at all.'),
@@ -110,7 +112,7 @@ class CrmHealthService
             [
                 'key' => 'customers_without_contacts',
                 'title' => __('Customers with no contacts'),
-                'count' => $user->customers()->withoutContacts()->count(),
+                'count' => Customer::visibleTo($user)->withoutContacts()->count(),
                 'population' => $totals['customers'],
                 'severity' => HealthSeverity::Critical,
                 'why' => __('Nobody is recorded at these companies to actually call.'),
@@ -119,7 +121,7 @@ class CrmHealthService
             [
                 'key' => 'deals_without_next_step',
                 'title' => __('Open deals with no next action'),
-                'count' => $user->deals()->open()->withoutNextStep()->count(),
+                'count' => Deal::visibleTo($user)->open()->withoutNextStep()->count(),
                 'population' => $totals['open_deals'],
                 'severity' => HealthSeverity::Critical,
                 'why' => __('Nothing is scheduled, so these deals rely on someone remembering.'),
@@ -128,7 +130,7 @@ class CrmHealthService
             [
                 'key' => 'stale_deals',
                 'title' => __('Open deals with no recent activity'),
-                'count' => $user->deals()->open()->stale(self::STALE_DEAL_DAYS)->count(),
+                'count' => Deal::visibleTo($user)->open()->stale(self::STALE_DEAL_DAYS)->count(),
                 'population' => $totals['open_deals'],
                 'severity' => HealthSeverity::Warning,
                 'why' => __('Nothing has been logged against these for :days days.', ['days' => self::STALE_DEAL_DAYS]),
@@ -137,7 +139,7 @@ class CrmHealthService
             [
                 'key' => 'neglected_leads',
                 'title' => __('Leads left in New'),
-                'count' => $user->leads()->neglected(self::NEGLECTED_LEAD_DAYS)->count(),
+                'count' => Lead::visibleTo($user)->neglected(self::NEGLECTED_LEAD_DAYS)->count(),
                 'population' => $totals['leads'],
                 'severity' => HealthSeverity::Warning,
                 'why' => __('These have sat untouched for over :days days and are going cold.', ['days' => self::NEGLECTED_LEAD_DAYS]),
@@ -146,7 +148,7 @@ class CrmHealthService
             [
                 'key' => 'unreachable_contacts',
                 'title' => __('Contacts with no email or phone'),
-                'count' => Contact::query()->ofUser($user->id)->unreachable()->count(),
+                'count' => Contact::visibleTo($user)->unreachable()->count(),
                 'population' => $totals['contacts'],
                 'severity' => HealthSeverity::Warning,
                 'why' => __('A name on its own cannot be contacted.'),
@@ -155,7 +157,7 @@ class CrmHealthService
             [
                 'key' => 'duplicate_contacts',
                 'title' => __('Duplicate contacts'),
-                'count' => Contact::query()->ofUser($user->id)->duplicated($user->id)->count(),
+                'count' => Contact::visibleTo($user)->duplicated($user)->count(),
                 'population' => $totals['contacts'],
                 'severity' => HealthSeverity::Minor,
                 'why' => __('These share an email address, or a first and last name, with another contact.'),
@@ -164,7 +166,7 @@ class CrmHealthService
             [
                 'key' => 'deals_without_close_date',
                 'title' => __('Open deals with no expected close date'),
-                'count' => $user->deals()->open()->withoutCloseDate()->count(),
+                'count' => Deal::visibleTo($user)->open()->withoutCloseDate()->count(),
                 'population' => $totals['open_deals'],
                 'severity' => HealthSeverity::Minor,
                 'why' => __('Without a date these cannot be forecast or chased.'),
