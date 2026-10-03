@@ -127,8 +127,10 @@ class LeadController extends Controller
         $status = LeadStatus::tryFrom((string) $request->query('status'));
         $filter = $request->query('filter');
 
-        return $request->user()
-            ->leads()
+        // The user's team, not only the user: teammates' leads are listed and
+        // exported too. Reads and the bulk writes below start from the same
+        // scope, so they cannot disagree about which rows are in play.
+        return Lead::visibleTo($request->user())
             ->when(
                 $status,
                 fn ($query) => $query->where('status', $status)
@@ -181,7 +183,9 @@ class LeadController extends Controller
         $user = $request->user();
         $ability = $data['action'] === 'delete' ? 'delete' : 'update';
 
-        $matched = $user->leads()->whereKey($ids)->get(['id', 'user_id', 'status']);
+        // team_id is selected because the policy check below runs on these
+        // partly-loaded models; a column left out reads as null there.
+        $matched = Lead::visibleTo($user)->whereKey($ids)->get(['id', 'user_id', 'team_id', 'status']);
         $allowed = $matched->filter(fn (Lead $lead) => $user->can($ability, $lead));
         $keys = $allowed->modelKeys();
 
@@ -189,13 +193,13 @@ class LeadController extends Controller
             if ($keys !== []) {
                 Activity::purgeForSubjects((new Lead)->getMorphClass(), $keys);
 
-                $user->leads()->whereKey($keys)->delete();
+                Lead::visibleTo($user)->whereKey($keys)->delete();
             }
 
             $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'lead', 'leads', 'they have already been converted', 'Deleted');
         } else {
             if ($keys !== []) {
-                $user->leads()->whereKey($keys)->update(['status' => LeadStatus::from($data['action'])]);
+                Lead::visibleTo($user)->whereKey($keys)->update(['status' => LeadStatus::from($data['action'])]);
             }
 
             $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'lead', 'leads', 'they have already been converted');
