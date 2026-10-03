@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\DealStage;
 use App\Http\Requests\StoreDealRequest;
 use App\Models\Activity;
+use App\Models\Customer;
 use App\Models\Deal;
 use App\Support\BulkOutcome;
 use App\Support\CsvExport;
@@ -29,7 +30,11 @@ class DealController extends Controller
 
         $deals = $this->filtered($request)->paginate(20)->withQueryString();
 
-        $customers = $request->user()->customers()->orderBy('company_name')->get();
+        // The "filter by customer" choices are the team's customers, the same
+        // ones whose deals the list can now contain. The create and edit forms
+        // below stay on the user's own, because a deal's customer must still
+        // belong to the deal's user.
+        $customers = Customer::visibleTo($request->user())->orderBy('company_name')->get();
 
         return view('deals.index', compact('deals', 'stage', 'customerId', 'customers'));
     }
@@ -41,7 +46,8 @@ class DealController extends Controller
     {
         $this->authorize('viewAny', Deal::class);
 
-        $deals = $request->user()->deals()->with('customer')->withHealth()->get();
+        // The team's deals, so the board and its stage totals match the list.
+        $deals = Deal::visibleTo($request->user())->with('customer')->withHealth()->get();
 
         $board = collect(DealStage::cases())->mapWithKeys(function (DealStage $stage) use ($deals) {
             $stageDeals = $deals->where('stage', $stage);
@@ -145,8 +151,10 @@ class DealController extends Controller
         $customerId = $request->query('customer');
         $filter = $request->query('filter');
 
-        return $request->user()
-            ->deals()
+        // The user's team, not only the user: teammates' deals are listed and
+        // exported too. The bulk action below starts from the same scope, so
+        // reads and writes cannot disagree about which rows are in play.
+        return Deal::visibleTo($request->user())
             ->with('customer')
             ->withHealth()
             ->when($stage, fn ($query) => $query->where('stage', $stage))
@@ -208,7 +216,9 @@ class DealController extends Controller
         $user = $request->user();
         $ability = $data['action'] === 'delete' ? 'delete' : 'changeStage';
 
-        $matched = $user->deals()->whereKey($ids)->get(['id', 'user_id', 'stage']);
+        // team_id is selected because the policy check below runs on these
+        // partly-loaded models; a column left out reads as null there.
+        $matched = Deal::visibleTo($user)->whereKey($ids)->get(['id', 'user_id', 'team_id', 'stage']);
         $allowed = $matched->filter(fn (Deal $deal) => $user->can($ability, $deal));
         $keys = $allowed->modelKeys();
 
@@ -216,7 +226,7 @@ class DealController extends Controller
             if ($keys !== []) {
                 Activity::purgeForSubjects((new Deal)->getMorphClass(), $keys);
 
-                $user->deals()->whereKey($keys)->delete();
+                Deal::visibleTo($user)->whereKey($keys)->delete();
             }
 
             $outcome = new BulkOutcome(count($keys), $matched->count() - count($keys), 'deal', 'deals', 'you cannot delete them', 'Deleted');
@@ -229,7 +239,7 @@ class DealController extends Controller
                 // stage are left out, as the observer ignores a save that does
                 // not move the stage. No row has a closed_at to keep, because
                 // changeStage only lets open deals through.
-                $user->deals()->whereKey($keys)->where('stage', '!=', $stage)->update([
+                Deal::visibleTo($user)->whereKey($keys)->where('stage', '!=', $stage)->update([
                     'stage' => $stage,
                     ...Deal::stageChangeStamps($stage, null),
                 ]);
