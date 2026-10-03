@@ -6,10 +6,12 @@ use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Deal;
 use App\Models\Lead;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,11 +22,20 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::create([
-            'name' => 'Demo User',
-            'email' => 'demo@crm.test',
-            'password' => 'password',
-        ]);
+        // team_id is not fillable, so the team is attached through the
+        // relation, as in registration.
+        $user = DB::transaction(function () {
+            $user = new User([
+                'name' => 'Demo User',
+                'email' => 'demo@crm.test',
+                'password' => 'password',
+            ]);
+
+            $user->team()->associate(Team::create(['name' => Team::nameFor('Demo User')]));
+            $user->save();
+
+            return $user;
+        });
 
         // email_verified_at is not in the model's $fillable list, so it is set
         // on the instance instead of being mass-assigned above.
