@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Deal;
+use App\Models\User;
 use LogicException;
 
 class DealObserver
@@ -31,13 +32,16 @@ class DealObserver
      */
     public function saving(Deal $deal): void
     {
-        // StoreDealRequest already limits customer_id to the user's own
-        // customers; this holds the rule for every other way a deal is saved.
-        if ($deal->isDirty(['user_id', 'customer_id'])) {
-            $owner = Customer::query()->whereKey($deal->customer_id)->value('user_id');
+        // StoreDealRequest already limits customer_id to the team's customers;
+        // this holds the rule for every other way a deal is saved.
+        if ($deal->isDirty(['user_id', 'customer_id', 'team_id'])) {
+            // The creating hook that fills team_id runs after this, so on create
+            // the deal's team is its owner's.
+            $dealTeam = $deal->team_id ?? User::query()->whereKey($deal->user_id)->value('team_id');
+            $customerTeam = Customer::query()->whereKey($deal->customer_id)->value('team_id');
 
-            if ($owner === null || (int) $owner !== (int) $deal->user_id) {
-                throw new LogicException("A deal's customer must belong to the deal's user.");
+            if ($dealTeam === null || $customerTeam === null || (int) $dealTeam !== (int) $customerTeam) {
+                throw new LogicException("A deal's customer must belong to the deal's team.");
             }
         }
 

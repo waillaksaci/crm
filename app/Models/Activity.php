@@ -36,22 +36,33 @@ class Activity extends Model
     }
 
     /**
-     * The policy checks the subject on the way in; this holds the rule for
-     * every other way an activity is saved.
+     * The policy checks the subject on the way in; this holds the rules for
+     * every other way an activity is saved. user_id is the author, and a
+     * teammate may log on a record that is not theirs, so what must hold is
+     * about teams: the author is on the subject's team, and the activity
+     * carries the subject's team.
      */
     protected static function booted(): void
     {
         static::saving(function (Activity $activity) {
-            if (! $activity->isDirty(['user_id', 'subject_type', 'subject_id'])) {
+            if (! $activity->isDirty(['user_id', 'subject_type', 'subject_id', 'team_id'])) {
                 return;
             }
 
-            // Queried fresh rather than read from a loaded relation, which
-            // could describe the subject before it was changed.
+            // Both queried fresh rather than read from a loaded relation, which
+            // could describe the subject or the author before it was changed.
             $subject = $activity->subject()->first();
+            $authorTeam = User::query()->whereKey($activity->user_id)->value('team_id');
 
-            if ($subject === null || (int) $subject->user_id !== (int) $activity->user_id) {
-                throw new LogicException("An activity's subject must belong to the activity's user.");
+            if ($subject === null || $authorTeam === null || (int) $authorTeam !== (int) $subject->team_id) {
+                throw new LogicException("An activity's author must belong to its subject's team.");
+            }
+
+            // On create team_id is still null here: the creating hook below runs
+            // after this and fills it from the subject, so it is the subject's
+            // by construction. Set explicitly, or on any later save, it is checked.
+            if ($activity->team_id !== null && (int) $activity->team_id !== (int) $subject->team_id) {
+                throw new LogicException('An activity must carry the team of its subject.');
             }
         });
 

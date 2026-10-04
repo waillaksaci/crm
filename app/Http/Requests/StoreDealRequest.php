@@ -29,7 +29,7 @@ class StoreDealRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'customer_id' => [
                 'required',
-                Rule::exists('customers', 'id')->where('user_id', $this->user()->id),
+                Rule::exists('customers', 'id')->where('team_id', $this->user()->team_id),
             ],
             'value' => ['required', 'numeric', 'min:0'],
             'stage' => ['required', Rule::enum(DealStage::class)],

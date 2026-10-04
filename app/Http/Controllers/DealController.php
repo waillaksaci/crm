@@ -67,7 +67,7 @@ class DealController extends Controller
     {
         $this->authorize('create', Deal::class);
 
-        $customers = $request->user()->customers()->orderBy('company_name')->get();
+        $customers = Customer::visibleTo($request->user())->orderBy('company_name')->get();
 
         return view('deals.create', compact('customers'));
     }
@@ -97,7 +97,7 @@ class DealController extends Controller
     {
         $this->authorize('update', $deal);
 
-        $customers = $request->user()->customers()->orderBy('company_name')->get();
+        $customers = Customer::visibleTo($request->user())->orderBy('company_name')->get();
 
         return view('deals.edit', compact('deal', 'customers'));
     }
