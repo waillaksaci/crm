@@ -145,6 +145,27 @@ The apply step is a locked transaction that reports honestly, like the bulk acti
 
 To be clear about what exists: there are two extractors, and the real one has only ever been run against faked responses, never against a live API. What is genuinely exercised is the review-and-apply path — validation, authorization, the staleness check, the audit trail — which is the half that would be tempting to skip.
 
+## Teams
+
+**Ownership and visibility are separate.** `user_id` means owner on customers, leads and deals, and author on activities. `team_id` decides who can see and act on a record. Every user belongs to exactly one team, and registration creates one; a `team_id` in the request is ignored.
+
+**Visibility goes through one scope.** `visibleTo($user)` is the single definition of "what this user can see", and lists, exports, search, the dashboard and the health report all read through it. Contacts have no `team_id` of their own; they resolve visibility through their customer in one subquery. Stamping still goes through `$user->customers()->create()`, so `user_id` is set from the session and `team_id` from a model hook that copies it from the owner (an activity takes its subject's).
+
+**Authorization compares teams, and the invariants hold below the policies.** A policy allows an action when the record's `team_id` matches the user's. A deal's customer and owner must share the deal's team, and an activity's author must share its subject's team. Those rules are enforced in the model layer as well as in the form request, for every write that goes through the Eloquent models, so a controller, console command or service can't write around the form. The seeder, which runs without model events, and the `toBase()` transfer in account deletion bypass them by design.
+
+**The bell is personal on purpose.** The header bell counts the overdue follow-ups the signed-in user authored. The dashboard card counts the team's. The two can differ, and a teammate's overdue follow-up shows on the card but not in your bell.
+
+**Deleting a member hands their records over.** The `user_id` foreign keys cascade, so deleting a user used to delete everything they owned, including deals on a teammate's customer. Now the customers, leads, deals and authored activities go to the longest-standing remaining member (oldest account, ties by id) in one transaction, and only then is the user deleted. The transfer uses `toBase()`, so no model events fire and `updated_at` doesn't move. A solo user's deletion removes everything they own and their team. A guard on the user model throws if a user with teammates still owns records, so an Eloquent delete that skips the service fails loudly instead of cascading. The guard covers an Eloquent delete of the user only: the database `user_id` cascades are still in place, so a raw query-builder delete of a user would still destroy their records. That is a known gap, and the foreign keys were left as they are to avoid rebuilding four tables.
+
+**A SQLite hazard worth recording.** Making a column non-null rebuilds the table: SQLite copies it, drops the original and renames the copy. The drop cascades into every table that references it, which for customers would have deleted contacts and deals. The usual protection is switching foreign keys off around the rebuild, but SQLite silently ignores that inside a transaction, so the migrations refuse to run inside one rather than risk it. The rebuild also drops enum CHECK constraints (`activities.type`, `customers.status`, `deals.stage`, `leads.status`) and SQLite can't add them back later, so each migration restates them.
+
+What exists and what doesn't:
+
+- Nobody can join a team yet. There are no invites, and teammates exist only through factories and tests.
+- The team work has only been run on SQLite. The migrations, the enum restatement, and `lockForUpdate()` (a no-op on SQLite) are untested on MySQL.
+- After a member leaves, the activities they authored show the successor as author.
+- The two contact-based health checks count contacts while their links list customers, so the numbers agree only when each customer has at most one flagged contact.
+
 ## Known limitations
 
 - Single-user ownership. No teams, roles, or shared records.
