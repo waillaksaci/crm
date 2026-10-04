@@ -165,7 +165,7 @@ To be clear about what exists: there are two extractors, and the real one has on
 What exists and what doesn't:
 
 - Nobody can join a team yet. There are no invites, and teammates exist only through factories and tests.
-- The team work has only been run on SQLite. The migrations, the enum restatement, and `lockForUpdate()` (a no-op on SQLite) are untested on MySQL.
+- CI runs the suite, including the team migrations, on SQLite and on MySQL 8. On MySQL it also rolls back and re-applies the five team migrations and runs the seeder on a fresh database, and the lock test checks that the real MySQL grammar emits `FOR UPDATE` inside a transaction. Two things are still unproven: concurrent locking under real contention, since the tests show the lock is requested, not that two requests serialise; and the migrations against a large production database, since CI ran them on empty or small test data.
 - After a member leaves, the activities they authored show the successor as author.
 - The two contact-based health checks count contacts while their links list customers, so the numbers agree only when each customer has at most one flagged contact.
 
@@ -173,7 +173,7 @@ What exists and what doesn't:
 
 - Teams are closed: no invites yet (see Teams). No roles, so every member can act on every record of the team.
 - No soft deletes. Deletion is permanent.
-- Concurrency is protected with row locks, but the test suite runs on SQLite, which ignores them — the tests verify a lock is requested, not how MySQL behaves under load.
+- Concurrency is protected with row locks. The suite runs on SQLite, which ignores them, and also on MySQL 8 in CI, where the lock test checks the lock is emitted — but nothing tests how it behaves under concurrent load.
 - No email or calendar integration.
 
 ## Future direction
