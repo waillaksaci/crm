@@ -432,23 +432,16 @@ class TeamPolicyTest extends TestCase
         $this->assertNull(session('error'));
     }
 
-    // ----------------------------------- blocked until a user_id check goes
+    // ------------------------------- what the cross-row checks now allow
 
     /*
-     * The three tests below say what a teammate should be able to do, and they
-     * are skipped because something that still compares user_id stops them. The
-     * policies are no longer what refuses these; the policy slice cannot make
-     * them pass on its own. They are written out in full so that removing the
-     * skip is all it takes once the checks named in each reason move to teams.
+     * These were written first and skipped while Activity::saving, StoreDealRequest
+     * and DealObserver still compared user_id. They compare teams now, so a
+     * teammate can log on, edit and annotate the team's records.
      */
 
     public function test_a_teammate_can_log_an_activity_against_the_teams_records(): void
     {
-        $this->markTestSkipped(
-            'Blocked until 4b: Activity::saving requires the subject\'s user_id to equal the activity\'s user_id, '
-            .'so an activity logged by a teammate on the owner\'s record throws a LogicException.'
-        );
-
         foreach ([['customers', $this->customer()], ['leads', $this->lead()], ['deals', $this->deal()]] as [$type, $subject]) {
             $this->actingAs($this->teammate)
                 ->post(route('activities.store', ['type' => $type, 'id' => $subject->id]), ['type' => 'note', 'body' => "On {$type}"])
@@ -465,11 +458,6 @@ class TeamPolicyTest extends TestCase
 
     public function test_a_teammate_can_update_a_deal_through_the_form(): void
     {
-        $this->markTestSkipped(
-            'Blocked until 4b: StoreDealRequest only accepts customers whose user_id is the signed-in user, '
-            .'and DealObserver requires a deal\'s customer to belong to the deal\'s user, so the deal\'s own customer is refused.'
-        );
-
         $deal = $this->deal(['title' => 'Before']);
 
         $this->actingAs($this->teammate)
@@ -485,13 +473,40 @@ class TeamPolicyTest extends TestCase
         $this->assertSame('After', $deal->fresh()->title);
     }
 
+    public function test_another_team_gets_403_updating_a_deal_when_its_data_is_valid(): void
+    {
+        // The form validates before the controller authorizes, so to reach the
+        // 403 the request has to pass the form: the customer is the outsider's
+        // own, which the customer rule accepts for them.
+        $deal = $this->deal(['title' => 'Before']);
+        $theirCustomer = Customer::factory()->for($this->outsider)->create();
+
+        $this->actingAs($this->outsider)
+            ->put(route('deals.update', $deal), [
+                'title' => 'Hijacked',
+                'customer_id' => $theirCustomer->id,
+                'value' => 1,
+                'stage' => 'proposal',
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertForbidden();
+
+        $this->assertSame('Before', $deal->fresh()->title);
+
+        // With the deal's own customer the form refuses it first, which is why
+        // the case above had to be set up as it is.
+        $this->actingAs($this->outsider)
+            ->put(route('deals.update', $deal), [
+                'title' => 'Hijacked',
+                'customer_id' => $deal->customer_id,
+                'value' => 1,
+                'stage' => 'proposal',
+            ])
+            ->assertSessionHasErrors('customer_id');
+    }
+
     public function test_a_teammate_can_apply_meeting_notes_to_a_deal(): void
     {
-        $this->markTestSkipped(
-            'Blocked until 4b: applying notes logs a meeting activity as the signed-in user, and Activity::saving '
-            .'requires the deal\'s user_id to equal it.'
-        );
-
         $deal = $this->deal(['value' => 1000]);
 
         $this->actingAs($this->teammate)
