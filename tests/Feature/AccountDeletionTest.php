@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Deal;
+use App\Models\Invitation;
 use App\Models\Lead;
 use App\Models\Team;
 use App\Models\User;
@@ -99,6 +100,55 @@ class AccountDeletionTest extends TestCase
 
         $this->assertModelMissing($user);
         $this->assertModelMissing($this->team);
+    }
+
+    public function test_a_solo_user_who_created_an_invitation_deletes_their_account_cleanly(): void
+    {
+        $user = $this->member('2021-01-01 00:00:00');
+        [$invitation] = Invitation::issue($user, 'For a future teammate');
+
+        // The invitation cascades with the team, and created_by is nulled by
+        // the user delete that comes first; neither may raise a foreign key error.
+        $this->service()->delete($user);
+
+        $this->assertModelMissing($user);
+        $this->assertModelMissing($this->team);
+        $this->assertModelMissing($invitation);
+    }
+
+    public function test_a_member_who_created_an_invitation_can_be_deleted_and_the_invitation_survives(): void
+    {
+        $this->member('2019-01-01 00:00:00');
+        $leaving = $this->member('2020-01-01 00:00:00');
+        [$invitation] = Invitation::issue($leaving, 'For a future teammate');
+
+        $this->service()->delete($leaving);
+
+        $this->assertModelMissing($leaving);
+        $fresh = $invitation->fresh();
+        $this->assertNotNull($fresh, 'the invitation was deleted with its creator');
+        $this->assertNull($fresh->created_by);
+        $this->assertSame($this->team->id, $fresh->team_id);
+        $this->assertTrue($fresh->isUsable());
+    }
+
+    public function test_a_member_who_accepted_an_invitation_can_be_deleted_and_it_stays_used(): void
+    {
+        $this->member('2019-01-01 00:00:00');
+        $leaving = $this->member('2020-01-01 00:00:00');
+        $mine = $this->records($leaving);
+        $invitation = Invitation::factory()->for($this->team)->used()->create(['used_by' => $leaving->id]);
+        $usedAt = $invitation->fresh()->used_at;
+
+        $this->service()->delete($leaving);
+
+        $this->assertModelMissing($leaving);
+        $fresh = $invitation->fresh();
+        $this->assertNotNull($fresh, 'the invitation was deleted with the user who accepted it');
+        $this->assertNull($fresh->used_by);
+        $this->assertEquals($usedAt, $fresh->used_at, 'used_at was lost');
+        $this->assertFalse($fresh->isUsable());
+        $this->assertModelExists($mine['customer']);
     }
 
     public function test_when_the_team_delete_fails_the_solo_user_is_not_deleted(): void
