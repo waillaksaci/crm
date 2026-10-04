@@ -57,3 +57,83 @@ jobs:
 
       - name: Run tests
         run: php artisan test
+
+  test-mysql:
+    name: Test suite (MySQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: crm_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -ppassword"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: crm_test
+      DB_USERNAME: root
+      DB_PASSWORD: password
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, fileinfo, mbstring, pdo_mysql, pdo_sqlite, sqlite3, xml
+          coverage: none
+
+      - name: Prepare the environment file
+        run: cp .env.example .env
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Generate the application key
+        run: php artisan key:generate
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      # The layouts call @vite, which throws without a build manifest.
+      - name: Build frontend assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Migrate the empty MySQL database
+        run: php artisan migrate --force
+
+      # The five team migrations: one from the teams slice, four that add
+      # team_id to activities, deals, leads and customers.
+      - name: Roll back the team migrations
+        run: php artisan migrate:rollback --step=5 --force
+
+      - name: Migrate again
+        run: php artisan migrate --force
+
+      - name: Seed a fresh database
+        run: |
+          php artisan migrate:fresh --force
+          php artisan db:seed --force
+
+      - name: Run tests against MySQL
+        run: |
+          php artisan migrate:fresh --force
+          vendor/bin/phpunit -c phpunit.mysql.xml

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    For the CI MySQL job only (.github/workflows/ci.yml, test-mysql), run with
+    vendor/bin/phpunit -c phpunit.mysql.xml. The credentials below belong to a
+    throwaway MySQL service container that exists for the length of that job.
+    This file must never point at a real database: RefreshDatabase migrates
+    and wipes whatever the connection below names.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <!--
+            The variables that decide which environment and which database the
+            suite runs against are pinned twice over.
+
+            force makes PHPUnit overwrite a value already present rather than
+            defer to it. It has to be declared as both env and server: env
+            writes $_ENV and putenv, server writes $_SERVER, and Laravel's env
+            repository reads $_SERVER first. Without the server half an
+            exported variable still wins, and RefreshDatabase would happily
+            migrate and truncate whatever it was pointed at.
+
+            DB_URL is included because every connection in config/database.php
+            reads it, and a URL overrides the individual connection settings.
+        -->
+        <env name="APP_ENV" value="testing" force="true"/>
+        <server name="APP_ENV" value="testing" force="true"/>
+
+        <env name="DB_CONNECTION" value="mysql" force="true"/>
+        <server name="DB_CONNECTION" value="mysql" force="true"/>
+
+        <env name="DB_HOST" value="127.0.0.1" force="true"/>
+        <server name="DB_HOST" value="127.0.0.1" force="true"/>
+
+        <env name="DB_PORT" value="3306" force="true"/>
+        <server name="DB_PORT" value="3306" force="true"/>
+
+        <env name="DB_DATABASE" value="crm_test" force="true"/>
+        <server name="DB_DATABASE" value="crm_test" force="true"/>
+
+        <env name="DB_USERNAME" value="root" force="true"/>
+        <server name="DB_USERNAME" value="root" force="true"/>
+
+        <env name="DB_PASSWORD" value="password" force="true"/>
+        <server name="DB_PASSWORD" value="password" force="true"/>
+
+        <env name="DB_URL" value="" force="true"/>
+        <server name="DB_URL" value="" force="true"/>
+
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>
