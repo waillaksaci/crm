@@ -25,12 +25,14 @@ class TeamBackfillMigrationTest extends TestCase
     }
 
     /**
-     * The team_id columns on customers, leads, deals and activities reference
-     * teams, so they have to be rolled back before teams can be.
+     * Invitations and the team_id columns on customers, leads, deals and
+     * activities reference teams, so they have to be rolled back before teams
+     * can be.
      */
     protected function rollBackTeamIdOnRecords(): void
     {
         foreach ([
+            '2026_10_04_120000_create_invitations_table',
             '2026_10_03_140300_add_team_id_to_customers_table',
             '2026_10_03_140200_add_team_id_to_leads_table',
             '2026_10_03_140100_add_team_id_to_deals_table',

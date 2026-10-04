@@ -26,6 +26,14 @@ class Team extends Model
     }
 
     /**
+     * @return HasMany<Invitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
+    }
+
+    /**
      * The name a user's own team starts with. The user's name is cut short
      * so the result still fits the 255-character column; users.name allows
      * the full 255 on its own.

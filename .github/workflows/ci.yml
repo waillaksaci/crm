@@ -120,10 +120,11 @@ jobs:
       - name: Migrate the empty MySQL database
         run: php artisan migrate --force
 
-      # The five team migrations: one from the teams slice, four that add
-      # team_id to activities, deals, leads and customers.
+      # The six newest migrations: the five team ones (one from the teams
+      # slice, four that add team_id to activities, deals, leads and
+      # customers) plus invitations.
       - name: Roll back the team migrations
-        run: php artisan migrate:rollback --step=5 --force
+        run: php artisan migrate:rollback --step=6 --force
 
       - name: Migrate again
         run: php artisan migrate --force
