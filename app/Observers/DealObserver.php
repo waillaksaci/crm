@@ -35,13 +35,18 @@ class DealObserver
         // StoreDealRequest already limits customer_id to the team's customers;
         // this holds the rule for every other way a deal is saved.
         if ($deal->isDirty(['user_id', 'customer_id', 'team_id'])) {
-            // The creating hook that fills team_id runs after this, so on create
-            // the deal's team is its owner's.
-            $dealTeam = $deal->team_id ?? User::query()->whereKey($deal->user_id)->value('team_id');
+            // The owner's team is always read from user_id: on update team_id is
+            // already loaded and would hide a change of owner. The creating hook
+            // that fills team_id runs after this, so on create the deal's team
+            // falls back to its owner's.
+            $ownerTeam = User::query()->whereKey($deal->user_id)->value('team_id');
+            $dealTeam = $deal->team_id ?? $ownerTeam;
             $customerTeam = Customer::query()->whereKey($deal->customer_id)->value('team_id');
 
-            if ($dealTeam === null || $customerTeam === null || (int) $dealTeam !== (int) $customerTeam) {
-                throw new LogicException("A deal's customer must belong to the deal's team.");
+            if ($ownerTeam === null || $dealTeam === null || $customerTeam === null
+                || (int) $ownerTeam !== (int) $dealTeam
+                || (int) $dealTeam !== (int) $customerTeam) {
+                throw new LogicException("A deal's owner and customer must belong to the deal's team.");
             }
         }
 
