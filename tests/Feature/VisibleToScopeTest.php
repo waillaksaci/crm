@@ -151,9 +151,11 @@ class VisibleToScopeTest extends TestCase
             ->visibleTo($this->me)
             ->count();
 
+        $grammar = Deal::query()->getQuery()->getGrammar();
+
         $this->assertSame(1, $count);
         $this->assertStringContainsString(
-            '"deals"."team_id"',
+            $grammar->wrap('deals.team_id'),
             Deal::visibleTo($this->me)->toSql(),
         );
     }

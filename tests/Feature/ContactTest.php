@@ -135,33 +135,63 @@ class ContactTest extends TestCase
         // that the lock is requested, and from inside a transaction, which is
         // what makes MySQL serialise two concurrent promotions.
         $connection = DB::connection();
-        $original = $connection->getQueryGrammar();
-        $spy = new class($connection) extends SQLiteGrammar
-        {
-            /** @var array<int, array{table: string, level: int}> */
-            public array $locks = [];
-
-            protected function compileLock(Builder $query, $value)
-            {
-                $this->locks[] = ['table' => $query->from, 'level' => $this->connection->transactionLevel()];
-
-                return parent::compileLock($query, $value);
-            }
-        };
-
         $baseLevel = $connection->transactionLevel();
-        $connection->setQueryGrammar($spy);
 
-        try {
-            $contact->makePrimary();
-        } finally {
-            $connection->setQueryGrammar($original);
+        // The spy extends SQLiteGrammar because SQLite compiles the lock to
+        // nothing, so compileLock() is the only place the request shows up. On
+        // any other driver the grammar emits FOR UPDATE itself, and swapping in
+        // an SQLite grammar would make the connection emit SQLite-quoted SQL,
+        // so there the queries are read from a listener instead.
+        if ($connection->getDriverName() === 'sqlite') {
+            $original = $connection->getQueryGrammar();
+            $spy = new class($connection) extends SQLiteGrammar
+            {
+                /** @var array<int, array{table: string, level: int}> */
+                public array $locks = [];
+
+                protected function compileLock(Builder $query, $value)
+                {
+                    $this->locks[] = ['table' => $query->from, 'level' => $this->connection->transactionLevel()];
+
+                    return parent::compileLock($query, $value);
+                }
+            };
+
+            $connection->setQueryGrammar($spy);
+
+            try {
+                $contact->makePrimary();
+            } finally {
+                $connection->setQueryGrammar($original);
+            }
+
+            $contactLocks = array_filter($spy->locks, fn (array $lock) => $lock['table'] === 'contacts');
+            $lockLevels = array_column($contactLocks, 'level');
+        } else {
+            // A listener cannot be removed from the connection, so the flag
+            // stops it recording once the action is done.
+            $recording = true;
+            $lockLevels = [];
+            $contactsTable = $connection->getQueryGrammar()->wrapTable('contacts');
+
+            DB::listen(function ($query) use (&$recording, &$lockLevels, $contactsTable) {
+                if ($recording
+                    && str_starts_with(strtolower($query->sql), 'select')
+                    && str_contains($query->sql, $contactsTable)
+                    && str_contains(strtolower($query->sql), 'for update')) {
+                    $lockLevels[] = $query->connection->transactionLevel();
+                }
+            });
+
+            try {
+                $contact->makePrimary();
+            } finally {
+                $recording = false;
+            }
         }
 
-        $contactLocks = array_filter($spy->locks, fn (array $lock) => $lock['table'] === 'contacts');
-
-        $this->assertNotEmpty($contactLocks, 'the contacts were not locked');
-        $this->assertGreaterThan($baseLevel, min(array_column($contactLocks, 'level')), 'the lock was taken outside the transaction');
+        $this->assertNotEmpty($lockLevels, 'the contacts were not locked');
+        $this->assertGreaterThan($baseLevel, min($lockLevels), 'the lock was taken outside the transaction');
         $this->assertSame([$contact->id], $this->primaryIds($customer));
     }
 
