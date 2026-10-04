@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 195 tests |
+| Testing | PHPUnit, 376 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -67,13 +67,16 @@ User
  └── Lead ──────── converts to → Customer + Contact + Deal
 
 Activity  →  polymorphic: Customer | Lead | Deal
+
+Team  →  has many Users; customers, leads, deals and activities carry its team_id
+         (contacts resolve through their customer)
 ```
 
 **Why leads are their own table rather than a status on Customer.** A lead and a customer look similar but live different lives. Leads carry a source and a qualification state; customers carry billing details and an account owner. Most leads never convert, and you want to archive them without touching the customer table. Conversion is also an event worth recording — one lead becomes three records, and a status flag can't express that. The cost is some duplicated fields, which is a trade I'd make again.
 
 **Why activities are polymorphic.** A salesperson logs calls against people who aren't customers yet. Three nullable foreign keys would mean a migration every time a new entity became loggable, plus columns that are empty on most rows. The cost is real: a database can't enforce referential integrity across a polymorphic key, so cascade deletion is handled by model observers instead.
 
-**Ownership through relationships.** Every query reaches records through `$user->customers()` rather than `Customer::where(...)`, so the ownership filter is structural rather than remembered. Foreign keys aren't mass-assignable — a record's owner comes from the session, never from a form.
+**Ownership through relationships.** Records are created through `$user->customers()` rather than `Customer::create(...)`, so the owner is structural rather than remembered, and reads go through `visibleTo()` (see Teams). Foreign keys aren't mass-assignable — a record's owner comes from the session, never from a form.
 
 ## Setup
 
@@ -110,9 +113,9 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-195 tests. The suite is weighted toward the things that would be worst if they broke:
+376 tests. The suite is weighted toward the things that would be worst if they broke:
 
-- **Authorization boundaries** — can one user reach another's records by id, through a form field, in a bulk action, or via search?
+- **Authorization boundaries** — can one user reach another team's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
 - **Transaction behaviour** — a failed conversion leaves nothing behind.
 - **Performance properties** — the pipeline's query count doesn't scale with deal count; the CSV export's memory doesn't scale with row count.
@@ -168,7 +171,7 @@ What exists and what doesn't:
 
 ## Known limitations
 
-- Single-user ownership. No teams, roles, or shared records.
+- Teams are closed: no invites yet (see Teams). No roles, so every member can act on every record of the team.
 - No soft deletes. Deletion is permanent.
 - Concurrency is protected with row locks, but the test suite runs on SQLite, which ignores them — the tests verify a lock is requested, not how MySQL behaves under load.
 - No email or calendar integration.
