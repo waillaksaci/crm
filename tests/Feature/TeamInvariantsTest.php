@@ -118,6 +118,64 @@ class TeamInvariantsTest extends TestCase
         $this->assertDatabaseCount('deals', 0);
     }
 
+    // ------------------------------------------- a deal's owner: the model
+
+    public function test_a_deal_cannot_be_handed_to_an_owner_on_another_team(): void
+    {
+        $deal = $this->deal($this->me);
+
+        // user_id is not fillable, so it is set directly, as a seeder or a
+        // service would.
+        $this->assertThrows(function () use ($deal) {
+            $deal->user_id = $this->outsider->id;
+            $deal->save();
+        }, LogicException::class);
+
+        $fresh = $deal->fresh();
+        $this->assertSame($this->me->id, $fresh->user_id);
+        $this->assertSame($this->team->id, $fresh->team_id);
+    }
+
+    public function test_a_deal_can_be_handed_to_a_teammate(): void
+    {
+        $deal = $this->deal($this->me);
+
+        $deal->user_id = $this->teammate->id;
+        $deal->save();
+
+        $fresh = $deal->fresh();
+        $this->assertSame($this->teammate->id, $fresh->user_id);
+        $this->assertSame($this->team->id, $fresh->team_id);
+    }
+
+    public function test_creating_a_deal_still_takes_the_owners_team(): void
+    {
+        $customer = $this->customer($this->me);
+
+        $viaFactory = $this->deal($this->me, $customer);
+        $this->actingAs($this->me)
+            ->post(route('deals.store'), $this->dealPayload($customer))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('deals', 2);
+        $this->assertSame($this->team->id, $viaFactory->team_id);
+        $this->assertSame($this->team->id, Deal::query()->latest('id')->first()->team_id);
+    }
+
+    public function test_a_team_id_on_a_new_deal_that_is_not_the_owners_is_refused(): void
+    {
+        // The customer is on the outsider's team and so is the explicit
+        // team_id, so the customer comparison alone would let it through.
+        // Only the owner's team tells it apart.
+        $theirs = $this->customer($this->outsider);
+
+        $this->assertThrows(
+            fn () => Deal::factory()->for($this->me)->for($theirs)->create(['team_id' => $this->outsider->team_id]),
+            LogicException::class,
+        );
+        $this->assertDatabaseCount('deals', 0);
+    }
+
     // ----------------------------------------- a deal's customer: the form
 
     public function test_the_form_accepts_a_teammates_customer_for_a_new_deal(): void
