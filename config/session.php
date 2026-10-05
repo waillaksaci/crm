@@ -45,9 +45,14 @@ return [
     | should be encrypted before it's stored. All encryption is performed
     | automatically by Laravel and you may use the session like normal.
     |
+    | On, and not read from the environment: the framework stores the full URL
+    | of every GET in the session as the previous URL, so a link that carries a
+    | token (an invitation link) puts that token in the session store. Left
+    | unencrypted it sits in the sessions table in plain text.
+    |
     */
 
-    'encrypt' => env('SESSION_ENCRYPT', false),
+    'encrypt' => true,
 
     /*
     |--------------------------------------------------------------------------
