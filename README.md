@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 376 tests |
+| Testing | PHPUnit, 453 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -113,7 +113,7 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-376 tests. The suite is weighted toward the things that would be worst if they broke:
+453 tests. The suite is weighted toward the things that would be worst if they broke:
 
 - **Authorization boundaries** — can one user reach another team's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
@@ -174,16 +174,18 @@ To be clear about what exists: there are two extractors, and the real one has on
 
 What exists and what doesn't:
 
-- Nobody can join a team yet. There are no invites, and teammates exist only through factories and tests.
-- CI runs the suite, including the team migrations, on SQLite and on MySQL 8. On MySQL it also rolls back and re-applies the five team migrations and runs the seeder on a fresh database, and the lock test checks that the real MySQL grammar emits `FOR UPDATE` inside a transaction. Two things are still unproven: concurrent locking under real contention, since the tests show the lock is requested, not that two requests serialise; and the migrations against a large production database, since CI ran them on empty or small test data.
+- CI runs the suite, including the team migrations, on SQLite and on MySQL 8. On MySQL it also rolls back and re-applies the six newest migrations (the five team ones and invitations) and runs the seeder on a fresh database, and the lock tests (contact promotion, revoking an invitation, accepting one) check that the real MySQL grammar emits `FOR UPDATE` inside a transaction. Two things are still unproven: concurrent locking under real contention, since the tests show the lock is requested, not that two requests serialise; and the migrations against a large production database, since CI ran them on empty or small test data.
+- There is no cap on outstanding invitations, only a rate limit on creating them.
+- An existing account can't join a team. That would mean moving its records to the new team, which is the account-deletion transfer run in reverse.
+- An invitation isn't bound to an email address, so whoever holds the link can use it.
 - After a member leaves, the activities they authored show the successor as author.
 - The two contact-based health checks count contacts while their links list customers, so the numbers agree only when each customer has at most one flagged contact.
 
 ## Known limitations
 
-- Teams are closed: no invites yet (see Teams). No roles, so every member can act on every record of the team.
+- Teams grow by invitation link (see Teams), and there are no roles, so every member can act on every record of the team.
 - No soft deletes. Deletion is permanent.
-- Concurrency is protected with row locks. The suite runs on SQLite, which ignores them, and also on MySQL 8 in CI, where the lock test checks the lock is emitted — but nothing tests how it behaves under concurrent load.
+- Concurrency is protected with row locks. The suite runs on SQLite, which ignores them, and also on MySQL 8 in CI, where the lock tests check the lock is emitted — but nothing tests how it behaves under concurrent load.
 - No email or calendar integration.
 
 ## Future direction
