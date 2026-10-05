@@ -15,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A failed validation flashes the request input back to the form. The
+        // invitation token is a credential, and would sit in the session store
+        // in plain text.
+        $exceptions->dontFlash('invitation');
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

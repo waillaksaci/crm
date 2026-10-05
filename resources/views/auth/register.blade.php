@@ -11,6 +11,14 @@
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
+        @isset($invitation)
+            <p class="mb-4 text-sm text-muted dark:text-muted-dark">
+                {{ __('You are joining :team.', ['team' => $invitation->team->name]) }}
+            </p>
+
+            <input type="hidden" name="invitation" value="{{ $token }}">
+        @endisset
+
         <!-- Name -->
         <div>
             <x-input-label for="name" :value="__('Name')" />

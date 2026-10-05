@@ -68,11 +68,31 @@ class Invitation extends Model
      */
     public static function findByToken(string $raw): ?self
     {
+        return static::lookup($raw)?->first();
+    }
+
+    /**
+     * The same lookup with the row locked, for the code that is about to change
+     * it. Only meaningful inside a transaction.
+     */
+    public static function findByTokenForUpdate(string $raw): ?self
+    {
+        return static::lookup($raw)?->lockForUpdate()->first();
+    }
+
+    /**
+     * The query for a raw token's hash, or null for an empty string, which can
+     * never be a token.
+     *
+     * @return Builder<Invitation>|null
+     */
+    private static function lookup(string $raw): ?Builder
+    {
         if ($raw === '') {
             return null;
         }
 
-        return static::query()->where('token_hash', hash('sha256', $raw))->first();
+        return static::query()->where('token_hash', hash('sha256', $raw));
     }
 
     /**
