@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DealController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\MeetingNotesController;
 use App\Http\Controllers\ProfileController;
@@ -69,6 +70,14 @@ Route::middleware('auth')->group(function () {
     Route::post('deals/{deal}/meeting-notes/apply', [MeetingNotesController::class, 'apply'])->name('deals.meeting-notes.apply');
 
     Route::resource('deals', DealController::class);
+
+    // Its own counter ("invitations"): an unprefixed throttle is keyed by user
+    // alone, so it would share one with every other unprefixed throttle.
+    Route::get('team/invitations', [InvitationController::class, 'index'])->name('team.invitations.index');
+    Route::post('team/invitations', [InvitationController::class, 'store'])
+        ->middleware('throttle:10,1,invitations')
+        ->name('team.invitations.store');
+    Route::delete('team/invitations/{invitation}', [InvitationController::class, 'destroy'])->name('team.invitations.destroy');
 });
 
 require __DIR__.'/auth.php';

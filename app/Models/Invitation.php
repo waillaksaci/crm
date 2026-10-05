@@ -87,6 +87,40 @@ class Invitation extends Model
     }
 
     /**
+     * Where it stands, for display: used, revoked, expired or pending. Pending
+     * is exactly isUsable(): the checks run in the same terms, so the instant
+     * of expiry is already expired.
+     */
+    public function status(): string
+    {
+        if ($this->used_at !== null) {
+            return 'used';
+        }
+
+        if ($this->revoked_at !== null) {
+            return 'revoked';
+        }
+
+        if (! $this->expires_at->isFuture()) {
+            return 'expired';
+        }
+
+        return 'pending';
+    }
+
+    /**
+     * The team's invitations. The column is qualified so the scope still works
+     * beside a join. Written here rather than through InheritsTeamFromUser,
+     * whose creating hook reads a user() relation that invitations do not have.
+     *
+     * @param  Builder<Invitation>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        $query->where($this->qualifyColumn('team_id'), $user->team_id);
+    }
+
+    /**
      * Invitations that can still be accepted: the same conditions as
      * isUsable(), as a query.
      *
