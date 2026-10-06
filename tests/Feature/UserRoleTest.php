@@ -64,4 +64,28 @@ class UserRoleTest extends TestCase
 
         $this->assertSame(TeamRole::Member, $user->role);
     }
+
+    public function test_a_role_sent_to_the_profile_update_is_ignored(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch('/profile', ['name' => 'Renamed', 'email' => $user->email, 'role' => 'owner'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $this->assertSame('Renamed', $user->fresh()->name);
+        $this->assertSame('member', DB::table('users')->where('id', $user->id)->value('role'));
+    }
+
+    public function test_a_role_sent_with_a_new_invitation_is_ignored(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('team.invitations.store'), ['label' => 'x', 'role' => 'owner'])
+            ->assertRedirect(route('team.invitations.index'));
+
+        $this->assertSame('member', DB::table('users')->where('id', $user->id)->value('role'));
+    }
 }
