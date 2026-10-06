@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TeamRole;
 use App\Observers\UserObserver;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -22,6 +23,13 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => TeamRole::Member->value,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -31,12 +39,14 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => TeamRole::class,
         ];
     }
 
     /**
      * team_id is not in the Fillable list above: like user_id on the CRM
      * records, it is set through the relation, never from request data.
+     * role is not fillable either: it is assigned in code, never filled.
      *
      * @return BelongsTo<Team, $this>
      */

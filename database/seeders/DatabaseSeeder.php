@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\TeamRole;
 use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Deal;
@@ -35,6 +36,7 @@ class DatabaseSeeder extends Seeder
             ]);
 
             $user->team()->associate(Team::create(['name' => Team::nameFor('Demo User')]));
+            $user->role = TeamRole::Owner;
             $user->save();
 
             return $user;

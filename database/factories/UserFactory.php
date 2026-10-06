@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -34,7 +35,18 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => TeamRole::Member,
         ];
+    }
+
+    /**
+     * Indicate that the user owns their team.
+     */
+    public function owner(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => TeamRole::Owner,
+        ]);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\TeamRole;
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
 use App\Models\Team;
@@ -88,6 +89,7 @@ class RegisteredUserController extends Controller
             ]);
 
             $user->team()->associate($team);
+            $user->role = TeamRole::Owner;
             $user->save();
 
             return $user;
@@ -129,6 +131,7 @@ class RegisteredUserController extends Controller
             ]);
 
             $user->team()->associate($invitation->team_id);
+            $user->role = TeamRole::Member;
             $user->save();
 
             $invitation->forceFill(['used_at' => now(), 'used_by' => $user->id])->save();

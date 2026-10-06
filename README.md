@@ -174,7 +174,7 @@ To be clear about what exists: there are two extractors, and the real one has on
 
 What exists and what doesn't:
 
-- CI runs the suite, including the team migrations, on SQLite and on MySQL 8. On MySQL it also rolls back and re-applies the six newest migrations (the five team ones and invitations) and runs the seeder on a fresh database, and the lock tests (contact promotion, revoking an invitation, accepting one) check that the real MySQL grammar emits `FOR UPDATE` inside a transaction. Two things are still unproven: concurrent locking under real contention, since the tests show the lock is requested, not that two requests serialise; and the migrations against a large production database, since CI ran them on empty or small test data.
+- CI runs the suite, including the team migrations, on SQLite and on MySQL 8. On MySQL it also rolls back and re-applies the seven newest migrations (the five team ones, invitations and the role column) and runs the seeder on a fresh database, and the lock tests (contact promotion, revoking an invitation, accepting one) check that the real MySQL grammar emits `FOR UPDATE` inside a transaction. Two things are still unproven: concurrent locking under real contention, since the tests show the lock is requested, not that two requests serialise; and the migrations against a large production database, since CI ran them on empty or small test data.
 - There is no cap on outstanding invitations, only a rate limit on creating them.
 - An existing account can't join a team. That would mean moving its records to the new team, which is the account-deletion transfer run in reverse.
 - An invitation isn't bound to an email address, so whoever holds the link can use it.
