@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 485 tests |
+| Testing | PHPUnit, 502 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -113,7 +113,7 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-485 tests. The suite is weighted toward the things that would be worst if they broke:
+502 tests. The suite is weighted toward the things that would be worst if they broke:
 
 - **Authorization boundaries** — can one user reach another team's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
@@ -158,7 +158,7 @@ To be clear about what exists: there are two extractors, and the real one has on
 
 **The bell is personal on purpose.** The header bell counts the overdue follow-ups the signed-in user authored. The dashboard card counts the team's. The two can differ, and a teammate's overdue follow-up shows on the card but not in your bell.
 
-**Deleting a member hands their records over.** The `user_id` foreign keys cascade, so deleting a user used to delete everything they owned, including deals on a teammate's customer. Now the customers, leads, deals and authored activities go to the longest-standing remaining member (oldest account, ties by id) in one transaction, and only then is the user deleted. The transfer uses `toBase()`, so no model events fire and `updated_at` doesn't move. A solo user's deletion removes everything they own and their team. A guard on the user model throws if a user with teammates still owns records, so an Eloquent delete that skips the service fails loudly instead of cascading. The guard covers an Eloquent delete of the user only: the database `user_id` cascades are still in place, so a raw query-builder delete of a user would still destroy their records. That is a known gap, and the foreign keys were left as they are to avoid rebuilding four tables.
+**Deleting a member hands their records over.** The `user_id` foreign keys cascade, so deleting a user used to delete everything they owned, including deals on a teammate's customer. Now the customers, leads, deals and authored activities go to the longest-standing remaining member (oldest account, ties by id) in one transaction, and only then is the user deleted. If no remaining member is an owner, the longest-standing remaining member becomes the owner in the same transaction. The transfer uses `toBase()`, so no model events fire and `updated_at` doesn't move. A solo user's deletion removes everything they own and their team. A guard on the user model throws if a user with teammates still owns records, so an Eloquent delete that skips the service fails loudly instead of cascading. The guard covers an Eloquent delete of the user only: the database `user_id` cascades are still in place, so a raw query-builder delete of a user would still destroy their records. That is a known gap, and the foreign keys were left as they are to avoid rebuilding four tables.
 
 **A member invites someone with a link.** The invitations page lists the team's invitations, and creating one shows its link once, in the page right after creation and not again. Only the SHA-256 of the token is stored, so the link can't be shown a second time. An invitation lasts seven days by default (`INVITATION_TTL_DAYS`, and never less than one day). Creating them is throttled, ten a minute per user. Revoking one sets a timestamp and keeps the row.
 
