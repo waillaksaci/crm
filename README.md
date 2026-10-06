@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 502 tests |
+| Testing | PHPUnit, 514 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -113,7 +113,7 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-502 tests. The suite is weighted toward the things that would be worst if they broke:
+514 tests. The suite is weighted toward the things that would be worst if they broke:
 
 - **Authorization boundaries** — can one user reach another team's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
@@ -160,7 +160,7 @@ To be clear about what exists: there are two extractors, and the real one has on
 
 **Deleting a member hands their records over.** The `user_id` foreign keys cascade, so deleting a user used to delete everything they owned, including deals on a teammate's customer. Now the customers, leads, deals and authored activities go to the longest-standing remaining member (oldest account, ties by id) in one transaction, and only then is the user deleted. If no remaining member is an owner, the longest-standing remaining member becomes the owner in the same transaction. The transfer uses `toBase()`, so no model events fire and `updated_at` doesn't move. A solo user's deletion removes everything they own and their team. A guard on the user model throws if a user with teammates still owns records, so an Eloquent delete that skips the service fails loudly instead of cascading. The guard covers an Eloquent delete of the user only: the database `user_id` cascades are still in place, so a raw query-builder delete of a user would still destroy their records. That is a known gap, and the foreign keys were left as they are to avoid rebuilding four tables.
 
-**A member invites someone with a link.** The invitations page lists the team's invitations, and creating one shows its link once, in the page right after creation and not again. Only the SHA-256 of the token is stored, so the link can't be shown a second time. An invitation lasts seven days by default (`INVITATION_TTL_DAYS`, and never less than one day). Creating them is throttled, ten a minute per user. Revoking one sets a timestamp and keeps the row.
+**A member invites someone with a link.** The invitations page lists the team's invitations, and creating one shows its link once, in the page right after creation and not again. Only the SHA-256 of the token is stored, so the link can't be shown a second time. An invitation lasts seven days by default (`INVITATION_TTL_DAYS`, and never less than one day). Creating them is throttled, ten a minute per user. Revoking one sets a timestamp and keeps the row. Only the invitation's creator or a team owner can revoke it, and one whose creator has left can be revoked only by an owner.
 
 **The link joins the team at registration.** Opening it shows the registration form with the team's name on it. Registering creates the user on the invitation's team, with no new team, in a transaction that locks the invitation row, checks it there, and marks it used. An unknown, used, revoked or expired link all give the same page, with no form, and none of them falls back to creating a solo team.
 
@@ -180,10 +180,11 @@ What exists and what doesn't:
 - An invitation isn't bound to an email address, so whoever holds the link can use it.
 - After a member leaves, the activities they authored show the successor as author.
 - The two contact-based health checks count contacts while their links list customers, so the numbers agree only when each customer has at most one flagged contact.
+- Email addresses aren't verified. `User` doesn't implement `MustVerifyEmail`, so no verification mail is sent, and the `verified` middleware on the dashboard has no effect.
 
 ## Known limitations
 
-- Teams grow by invitation link (see Teams), and there are no roles, so every member can act on every record of the team.
+- Teams grow by invitation link (see Teams). There are two roles, owner and member, and they govern team management only: every member can see and act on every record of the team, list invitations and create them. Each team has one owner. Registering alone makes one, joining by invitation makes a member, and when an owner deletes their account the longest-standing remaining member takes over. Removing members, promoting members, several owners, and leaving a team without deleting the account don't exist yet.
 - No soft deletes. Deletion is permanent.
 - Concurrency is protected with row locks. The suite runs on SQLite, which ignores them, and also on MySQL 8 in CI, where the lock tests check the lock is emitted — but nothing tests how it behaves under concurrent load.
 - No email or calendar integration.
