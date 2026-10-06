@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TeamRole;
 use App\Models\Customer;
 use App\Models\Deal;
 use App\Models\Invitation;
@@ -216,6 +217,49 @@ class InvitationAcceptanceTest extends TestCase
         $this->register($raw, ['team_id' => $this->outsider->team_id]);
 
         $this->assertSame($this->team->id, User::query()->where('email', 'new@example.com')->sole()->team_id);
+    }
+
+    public function test_joining_by_invitation_makes_the_user_a_member(): void
+    {
+        [, $raw] = $this->issue();
+
+        $this->register($raw)->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertSame(TeamRole::Member, User::query()->where('email', 'new@example.com')->sole()->role);
+    }
+
+    public function test_a_role_in_the_post_is_ignored(): void
+    {
+        [, $raw] = $this->issue();
+
+        $this->register($raw, ['role' => 'owner'])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertSame(TeamRole::Member, User::query()->where('email', 'new@example.com')->sole()->role);
+    }
+
+    public function test_a_role_array_in_the_post_is_ignored(): void
+    {
+        [, $raw] = $this->issue();
+
+        $this->register($raw, ['role' => ['owner']])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertSame(TeamRole::Member, User::query()->where('email', 'new@example.com')->sole()->role);
+    }
+
+    public function test_an_owner_who_invites_stays_the_teams_only_owner(): void
+    {
+        $owner = User::factory()->owner()->for($this->team)->create();
+        [, $raw] = Invitation::issue($owner, 'For the newcomer');
+
+        $this->register($raw)->assertRedirect(route('dashboard', absolute: false));
+
+        $owners = User::query()
+            ->where('team_id', $this->team->id)
+            ->where('role', TeamRole::Owner->value)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+        $this->assertSame([$owner->id], $owners);
     }
 
     public function test_an_empty_invitation_field_takes_the_ordinary_path(): void

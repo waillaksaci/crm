@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\TeamRole;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -65,6 +66,44 @@ class RegistrationTest extends TestCase
 
         $this->assertNotSame($existing->id, $user->team_id);
         $this->assertSame(0, $existing->users()->count());
+    }
+
+    public function test_registering_alone_makes_the_user_the_owner_of_their_team(): void
+    {
+        $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'Vx7mQra94Lts',
+            'password_confirmation' => 'Vx7mQra94Lts',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertSame(TeamRole::Owner, User::where('email', 'test@example.com')->firstOrFail()->role);
+    }
+
+    public function test_a_role_in_the_request_is_ignored(): void
+    {
+        $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'Vx7mQra94Lts',
+            'password_confirmation' => 'Vx7mQra94Lts',
+            'role' => 'member',
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertSame(TeamRole::Owner, User::where('email', 'test@example.com')->firstOrFail()->role);
+    }
+
+    public function test_a_role_array_in_the_request_is_ignored(): void
+    {
+        $this->post('/register', [
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'password' => 'Vx7mQra94Lts',
+            'password_confirmation' => 'Vx7mQra94Lts',
+            'role' => ['member'],
+        ])->assertRedirect(route('dashboard', absolute: false));
+
+        $this->assertSame(TeamRole::Owner, User::where('email', 'test@example.com')->firstOrFail()->role);
     }
 
     public function test_a_failed_registration_leaves_no_team_and_fires_no_event(): void
