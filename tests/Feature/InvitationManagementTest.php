@@ -108,7 +108,7 @@ class InvitationManagementTest extends TestCase
 
     // ---------------------------------------------------------- team scoping
 
-    public function test_a_teammate_sees_the_invitation_and_can_revoke_it(): void
+    public function test_a_teammate_sees_the_invitation_but_cannot_revoke_it(): void
     {
         $invitation = $this->issue($this->me, 'Made by me');
 
@@ -117,10 +117,9 @@ class InvitationManagementTest extends TestCase
             ->assertOk()
             ->assertSee('Made by me');
 
-        $this->delete(route('team.invitations.destroy', $invitation))
-            ->assertRedirect(route('team.invitations.index'));
+        $this->delete(route('team.invitations.destroy', $invitation))->assertForbidden();
 
-        $this->assertNotNull($invitation->fresh()->revoked_at);
+        $this->assertNull($invitation->fresh()->revoked_at);
     }
 
     public function test_another_team_does_not_see_the_invitation_and_cannot_revoke_it(): void
@@ -418,10 +417,11 @@ class InvitationManagementTest extends TestCase
 
     public function test_each_state_is_labelled_and_only_pending_ones_offer_revoke(): void
     {
-        $pending = Invitation::factory()->for($this->team)->create(['label' => 'p']);
-        $used = Invitation::factory()->for($this->team)->used()->create(['label' => 'u']);
-        $revoked = Invitation::factory()->for($this->team)->revoked()->create(['label' => 'r']);
-        $expired = Invitation::factory()->for($this->team)->expired()->create(['label' => 'e']);
+        $mine = ['created_by' => $this->me->id];
+        $pending = Invitation::factory()->for($this->team)->create(['label' => 'p'] + $mine);
+        $used = Invitation::factory()->for($this->team)->used()->create(['label' => 'u'] + $mine);
+        $revoked = Invitation::factory()->for($this->team)->revoked()->create(['label' => 'r'] + $mine);
+        $expired = Invitation::factory()->for($this->team)->expired()->create(['label' => 'e'] + $mine);
 
         $html = $this->actingAs($this->me)->get(route('team.invitations.index'))->assertOk()->getContent();
 
@@ -456,7 +456,7 @@ class InvitationManagementTest extends TestCase
         $allows = fn (Invitation $invitation) => Gate::forUser($this->me)->allows('revoke', $invitation);
 
         $this->assertTrue($allows($this->issue()), 'own team, pending');
-        $this->assertTrue($allows($this->issue($this->teammate)), 'own team, made by a teammate');
+        $this->assertFalse($allows($this->issue($this->teammate)), 'own team, made by a teammate: a member revokes only their own');
 
         $this->assertFalse($allows(Invitation::factory()->for($this->team)->used()->create()), 'used');
         $this->assertFalse($allows(Invitation::factory()->for($this->team)->expired()->create()), 'expired');

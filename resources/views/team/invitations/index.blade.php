@@ -90,7 +90,7 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-2 whitespace-nowrap text-sm text-end">
-                                        @if ($status === 'pending')
+                                        @can('revoke', $invitation)
                                             <form method="POST" action="{{ route('team.invitations.destroy', $invitation) }}"
                                                 class="inline"
                                                 onsubmit="return confirm('{{ __('Revoke this invitation? The link will stop working.') }}');">
@@ -100,7 +100,7 @@
                                                     {{ __('Revoke') }}
                                                 </button>
                                             </form>
-                                        @endif
+                                        @endcan
                                     </td>
                                 </tr>
                             @endforeach
