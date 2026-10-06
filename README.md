@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 453 tests |
+| Testing | PHPUnit, 485 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -113,7 +113,7 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-453 tests. The suite is weighted toward the things that would be worst if they broke:
+485 tests. The suite is weighted toward the things that would be worst if they broke:
 
 - **Authorization boundaries** — can one user reach another team's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
