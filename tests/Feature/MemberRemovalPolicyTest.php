@@ -10,8 +10,9 @@ use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 /**
- * UserPolicy::remove, which nothing calls yet: an owner may remove a teammate
- * who is not an owner, and nobody else may remove anyone.
+ * UserPolicy::remove, which MemberRemovalService asks about the locked rows:
+ * an owner may remove a teammate who is not an owner, and nobody else may
+ * remove anyone.
  */
 class MemberRemovalPolicyTest extends TestCase
 {
