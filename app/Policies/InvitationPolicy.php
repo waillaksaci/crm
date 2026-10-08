@@ -32,8 +32,13 @@ class InvitationPolicy
      * only by an owner.
      *
      * The role is the authenticated user's as loaded for this request. In v1
-     * the only role change is promotion by succession, so a role gone stale
-     * mid-request can only deny, never allow.
+     * a role changes in two ways: promotion by succession, and removal, which
+     * makes the removed member the owner of a new team of their own. Neither
+     * can leave a stale role that allows more: a member's stale role is still
+     * a member's, and removal revokes the usable invitations the removed
+     * member created on the old team in the same transaction, so the locked
+     * re-check in the controller denies them. A role gone stale mid-request
+     * can only deny, never allow.
      */
     public function revoke(User $user, Invitation $invitation): bool
     {

@@ -10,7 +10,7 @@ use Tests\TestCase;
 
 /**
  * The members page, through HTTP: who is listed, in what order, and how each
- * row reads. Nothing on it changes a member yet.
+ * row reads. Removing a member has its own tests.
  */
 class TeamMembersPageTest extends TestCase
 {
@@ -55,8 +55,8 @@ class TeamMembersPageTest extends TestCase
 
     /**
      * The table's rows, each as the text of its cells: name, email, role,
-     * joined. Entities are decoded, so a name like O'Reilly compares as
-     * written; escaping has its own test on the raw markup.
+     * joined, actions. Entities are decoded, so a name like O'Reilly
+     * compares as written; escaping has its own test on the raw markup.
      *
      * @return list<list<string>>
      */
@@ -172,9 +172,9 @@ class TeamMembersPageTest extends TestCase
 
         $html = $this->page($this->me);
 
-        $this->assertSame(['Owner', 'Mar 1, 2026'], array_slice($this->rowFor($html, $this->owner), 2), 'owner row');
-        $this->assertSame(['Member', 'Jan 15, 2026'], array_slice($this->rowFor($html, $this->me), 2), 'member row');
-        $this->assertSame(['Member', '—'], array_slice($this->rowFor($html, $this->teammate), 2), 'row with no join date');
+        $this->assertSame(['Owner', 'Mar 1, 2026'], array_slice($this->rowFor($html, $this->owner), 2, 2), 'owner row');
+        $this->assertSame(['Member', 'Jan 15, 2026'], array_slice($this->rowFor($html, $this->me), 2, 2), 'member row');
+        $this->assertSame(['Member', '—'], array_slice($this->rowFor($html, $this->teammate), 2, 2), 'row with no join date');
     }
 
     public function test_a_name_is_shown_escaped(): void

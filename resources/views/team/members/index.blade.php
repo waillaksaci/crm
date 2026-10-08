@@ -24,6 +24,7 @@
                                 <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Email') }}</th>
                                 <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Role') }}</th>
                                 <th scope="col" class="px-6 py-2 text-start text-xs font-medium text-muted dark:text-muted-dark">{{ __('Joined') }}</th>
+                                <th scope="col" class="px-6 py-2 text-end text-xs font-medium text-muted dark:text-muted-dark">{{ __('Actions') }}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line dark:divide-line-dark">
@@ -40,6 +41,19 @@
                                     <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $member->email }}</td>
                                     <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ __($member->role->label()) }}</td>
                                     <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark">{{ $member->created_at?->format('M j, Y') ?? '—' }}</td>
+                                    <td class="px-6 py-2 whitespace-nowrap text-sm text-end">
+                                        @can('remove', $member)
+                                            <form method="POST" action="{{ route('team.members.destroy', $member) }}"
+                                                class="inline"
+                                                onsubmit="return confirm(@js(__('Remove :name? Their customers, leads, deals and activities will move to you, and invitations they created that are still pending will be revoked. They keep their account on a team of their own.', ['name' => $member->name])));">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="text-error dark:text-error-dark hover:underline">
+                                                    {{ __('Remove') }}
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>

@@ -73,6 +73,9 @@ Route::middleware('auth')->group(function () {
     Route::resource('deals', DealController::class);
 
     Route::get('team/members', [TeamMemberController::class, 'index'])->name('team.members.index');
+    Route::delete('team/members/{member}', [TeamMemberController::class, 'destroy'])
+        ->where('member', '[0-9]{1,18}')
+        ->name('team.members.destroy');
 
     // Its own counter ("invitations"): an unprefixed throttle is keyed by user
     // alone, so it would share one with every other unprefixed throttle.
