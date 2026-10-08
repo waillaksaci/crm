@@ -11,6 +11,7 @@ use App\Http\Controllers\LeadController;
 use App\Http\Controllers\MeetingNotesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TeamMemberController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -70,6 +71,8 @@ Route::middleware('auth')->group(function () {
     Route::post('deals/{deal}/meeting-notes/apply', [MeetingNotesController::class, 'apply'])->name('deals.meeting-notes.apply');
 
     Route::resource('deals', DealController::class);
+
+    Route::get('team/members', [TeamMemberController::class, 'index'])->name('team.members.index');
 
     // Its own counter ("invitations"): an unprefixed throttle is keyed by user
     // alone, so it would share one with every other unprefixed throttle.

@@ -8,6 +8,15 @@ use App\Models\User;
 class UserPolicy
 {
     /**
+     * Determine whether the user can list their team's members. Every member
+     * can; the query, not this check, limits the list to their own team.
+     */
+    public function viewAny(User $user): bool
+    {
+        return true;
+    }
+
+    /**
      * Determine whether the actor can remove the target from their team: the
      * actor owns the team, the target is on the same team, is someone else,
      * and is not an owner.
