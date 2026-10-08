@@ -5,7 +5,7 @@
         </h2>
 
         <p class="mt-1 text-sm text-muted dark:text-muted-dark">
-            {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Before deleting your account, please download any data or information that you wish to retain.') }}
+            {{ __('Your customers, leads, deals and activities pass to the longest-standing remaining member of your team, who also becomes its owner if no one else is. Invitations you created stay usable until they expire or an owner revokes them. If you are the only member, your records are deleted along with your team and its invitations. This cannot be undone.') }}
         </p>
     </header>
 
@@ -24,7 +24,8 @@
             </h2>
 
             <p class="mt-1 text-sm text-muted dark:text-muted-dark">
-                {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
+                {{ __('Your customers, leads, deals and activities pass to the longest-standing remaining member of your team, who also becomes its owner if no one else is. Invitations you created stay usable until they expire or an owner revokes them. If you are the only member, your records are deleted along with your team and its invitations. This cannot be undone.') }}
+                {{ __('Please enter your password to confirm you would like to permanently delete your account.') }}
             </p>
 
             <div class="mt-6">
