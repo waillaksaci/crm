@@ -96,4 +96,17 @@ class ProfileTest extends TestCase
 
         $this->assertNotNull($user->fresh());
     }
+
+    public function test_the_delete_account_text_says_where_the_records_go(): void
+    {
+        $user = User::factory()->create();
+
+        $html = $this->actingAs($user)->get('/profile')->assertOk()->getContent();
+
+        $text = 'Your customers, leads, deals and activities pass to the longest-standing remaining member of your team, who also becomes its owner if no one else is. Invitations you created stay usable until they expire or an owner revokes them. If you are the only member, your records are deleted along with your team and its invitations. This cannot be undone.';
+
+        $this->assertSame(2, substr_count($html, $text), 'the delete-account text is not shown in both the header and the modal');
+        $this->assertSame(1, substr_count($html, 'Please enter your password to confirm you would like to permanently delete your account.'), 'the password prompt is not shown exactly once');
+        $this->assertStringNotContainsString('will be permanently deleted', $html);
+    }
 }
