@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 535 tests |
+| Testing | PHPUnit, 493 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -113,7 +113,7 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-535 tests. The suite is weighted toward the things that would be worst if they broke:
+493 tests. The suite is weighted toward the things that would be worst if they broke:
 
 - **Authorization boundaries** — can one user reach another team's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
@@ -133,20 +133,6 @@ That last category is unusual and deliberate. A test asserting *"10,000 rows all
 **Mass operations bypass model events.** `whereIn(...)->update()` never instantiates a model, so observers don't fire. That meant a bulk stage change wouldn't stamp `stage_changed_at`, and a bulk delete would orphan activities. Both paths now share one definition with the single-record path, with a test asserting they produce identical state.
 
 **Database cascades are invisible to observers.** Deleting a customer removes its deals via a database-level cascade — below Eloquent — so the deal observer never runs and those deals' activities were orphaned. The customer observer now clears them first.
-
-## Meeting notes
-
-**A model proposes; it has no write path.** Pasted call notes are extracted into structured suggestions — a stage change, a revised value, a next step — and each one renders as a form field rather than an update. What reaches the database is only what the user ticked, and it arrives through a FormRequest that validates it as ordinary user input, because by then that is what it is: the suggestion was a default in an editable field, and the value submitted may be nothing like the one proposed. Extraction itself touches no row.
-
-Notes are not always written by the person pasting them — a forwarded email arrives carrying someone else's text, and a hostile note could try to steer the model — but the output still passes through the same validation, the same human review form, and the same re-validating FormRequest, so injection can change what gets proposed and never what gets written.
-
-**The extractor is an interface, and which one answers is a config change.** `MeetingNotesExtractor` has a single method and two implementations: a keyword-matching stub, and one that calls a language model over HTTP. Neither the review step, the form, nor the apply path knows which of them produced a suggestion, and the stub is still the default.
-
-**Applying a next step creates a follow-up activity**, which is why this feature moves anything at all. A dated, incomplete activity is precisely what the health score looks for and what the attention panel complains about the absence of — so accepting one next step lifts a deal's rating and clears its warning, through the same tables everything else reads. No parallel state, no second source of truth.
-
-The apply step is a locked transaction that reports honestly, like the bulk actions: a deal whose stage moved while the suggestions were on screen has that change skipped and says so, rather than overwriting the newer value. Accepted or not, the notes are logged as a meeting activity — they are the record of the call, and the evidence for whatever was changed.
-
-To be clear about what exists: there are two extractors, and the real one has only ever been run against faked responses, never against a live API. What is genuinely exercised is the review-and-apply path — validation, authorization, the staleness check, the audit trail — which is the half that would be tempting to skip.
 
 ## Teams
 
@@ -197,7 +183,7 @@ What exists and what doesn't:
 
 The nearer-term ideas, roughly in order: a dedicated follow-ups view with today/overdue/upcoming tabs, saved filters, CSV import with duplicate detection, and an audit log of who changed what.
 
-Further out, the interesting version of this product is one that maintains itself — extracting commitments from meeting notes ("I'll send the proposal Tuesday") into dated follow-ups automatically, and flagging accounts waiting on a reply. That needs a language model in the loop, with suggestions reviewed before anything writes to the database — the review-and-apply path for that now exists, and so does the model call; what is still missing is the part that happens without being asked.
+Further out, the interesting version of this product is one that maintains itself — extracting commitments from meeting notes ("I'll send the proposal Tuesday") into dated follow-ups automatically, and flagging accounts waiting on a reply. That needs a language model in the loop, with suggestions reviewed before anything writes to the database. None of that is built.
 
 ## What I learned
 
