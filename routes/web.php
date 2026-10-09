@@ -8,7 +8,6 @@ use App\Http\Controllers\DealController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LeadController;
-use App\Http\Controllers\MeetingNotesController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TeamMemberController;
@@ -64,12 +63,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pipeline', [DealController::class, 'pipeline'])->name('deals.pipeline');
     Route::patch('deals/{deal}/stage', [DealController::class, 'updateStage'])->name('deals.stage');
-
-    // Above the resource route: a literal segment after {deal} would
-    // otherwise never be reached.
-    Route::post('deals/{deal}/meeting-notes', [MeetingNotesController::class, 'review'])->name('deals.meeting-notes.review');
-    Route::post('deals/{deal}/meeting-notes/apply', [MeetingNotesController::class, 'apply'])->name('deals.meeting-notes.apply');
-
     Route::resource('deals', DealController::class);
 
     Route::get('team/members', [TeamMemberController::class, 'index'])->name('team.members.index');

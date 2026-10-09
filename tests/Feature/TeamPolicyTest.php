@@ -206,7 +206,6 @@ class TeamPolicyTest extends TestCase
             'deal.edit' => $this->get(route('deals.edit', $this->deal())),
             'deal.destroy' => $this->delete(route('deals.destroy', $this->deal())),
             'deal.stage' => $this->patch(route('deals.stage', $this->deal()), ['stage' => 'negotiation']),
-            'deal.meeting-notes.review' => $this->post(route('deals.meeting-notes.review', $this->deal()), ['notes' => 'Spoke to their CTO.']),
 
             'contact.create' => $this->get(route('contacts.create', $this->customer())),
             'contact.store' => $this->post(route('contacts.store', $this->customer()), ['first_name' => 'New', 'last_name' => 'Contact']),
@@ -226,7 +225,7 @@ class TeamPolicyTest extends TestCase
             $keys = [
                 'customer.show', 'customer.edit', 'customer.update', 'customer.destroy',
                 'lead.show', 'lead.edit', 'lead.update', 'lead.destroy', 'lead.convert',
-                'deal.show', 'deal.edit', 'deal.destroy', 'deal.stage', 'deal.meeting-notes.review',
+                'deal.show', 'deal.edit', 'deal.destroy', 'deal.stage',
                 'contact.create', 'contact.store', 'contact.edit', 'contact.update', 'contact.destroy',
                 'activity.complete', 'activity.destroy',
             ],
@@ -503,20 +502,5 @@ class TeamPolicyTest extends TestCase
                 'stage' => 'proposal',
             ])
             ->assertSessionHasErrors('customer_id');
-    }
-
-    public function test_a_teammate_can_apply_meeting_notes_to_a_deal(): void
-    {
-        $deal = $this->deal(['value' => 1000]);
-
-        $this->actingAs($this->teammate)
-            ->post(route('deals.meeting-notes.apply', $deal), [
-                'notes' => 'Spoke to their CTO. Budget: $5,000.',
-                'seen_stage' => $deal->stage->value,
-                'seen_stage_changed_at' => $deal->stage_changed_at?->toIso8601String(),
-            ])
-            ->assertRedirect(route('deals.show', $deal));
-
-        $this->assertDatabaseHas('activities', ['subject_id' => $deal->id, 'user_id' => $this->teammate->id, 'type' => 'meeting']);
     }
 }
