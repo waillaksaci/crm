@@ -80,9 +80,11 @@
                         </div>
                     </x-bulk-actions>
 
-                    <div class="px-6 py-4 border-t border-line dark:border-line-dark">
-                        {{ $customers->links() }}
-                    </div>
+                    @if ($customers->hasPages())
+                        <div class="px-6 py-4 border-t border-line dark:border-line-dark">
+                            {{ $customers->links() }}
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>

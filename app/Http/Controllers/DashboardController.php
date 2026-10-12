@@ -158,7 +158,11 @@ class DashboardController extends Controller
             ->reject(fn ($deal) => $staleDeals->contains('id', $deal->id))
             ->values();
 
-        $attentionCount = $overdueFollowUpsCount
+        // The header counts what the panel holds, so every term is the size
+        // of a list that is rendered. Overdue follow-ups are listed up to
+        // OVERDUE_LIMIT; adding all of them would promise more rows than
+        // "Show all" can reveal.
+        $attentionCount = $teamOverdueActivities->count()
             + $staleDeals->count()
             + $closingWithoutNextStep->count()
             + $neglectedLeads->count()

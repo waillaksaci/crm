@@ -132,9 +132,11 @@
                         </div>
                     </x-bulk-actions>
 
-                    <div class="px-6 py-4 border-t border-line dark:border-line-dark">
-                        {{ $deals->links() }}
-                    </div>
+                    @if ($deals->hasPages())
+                        <div class="px-6 py-4 border-t border-line dark:border-line-dark">
+                            {{ $deals->links() }}
+                        </div>
+                    @endif
                 @endif
             </div>
         </div>
