@@ -136,7 +136,7 @@
                                                     {{ $deal->title }}
                                                 </a>
                                             </td>
-                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-ink dark:text-ink-dark text-end tabular-nums">{{ number_format($deal->value, 2) }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-ink dark:text-ink-dark text-end">{{ number_format($deal->value, 2) }}</td>
                                             <td class="px-6 py-2 whitespace-nowrap">
                                                 <x-deal-stage-badge :stage="$deal->stage" />
                                             </td>

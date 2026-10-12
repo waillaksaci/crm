@@ -26,9 +26,9 @@
                             <div class="p-4 border-b border-line dark:border-line-dark">
                                 <div class="flex items-center justify-between">
                                     <x-deal-stage-badge :stage="$data['stage']" />
-                                    <span class="text-xs text-muted dark:text-muted-dark tabular-nums">{{ $data['count'] }}</span>
+                                    <span class="text-xs text-muted dark:text-muted-dark">{{ $data['count'] }}</span>
                                 </div>
-                                <p class="mt-1 text-sm font-semibold text-ink dark:text-ink-dark tabular-nums">
+                                <p class="mt-1 text-sm font-semibold text-ink dark:text-ink-dark">
                                     ${{ number_format($data['total'], 2) }}
                                 </p>
                             </div>
@@ -42,7 +42,7 @@
                                             <p class="text-sm font-medium text-ink dark:text-ink-dark">{{ $deal->title }}</p>
                                         </div>
                                         <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ $deal->customer->company_name }}</p>
-                                        <p class="mt-1 text-sm font-semibold text-ink dark:text-ink-dark tabular-nums">${{ number_format($deal->value, 2) }}</p>
+                                        <p class="mt-1 text-sm font-semibold text-ink dark:text-ink-dark">${{ number_format($deal->value, 2) }}</p>
                                     </a>
                                 @empty
                                     <p class="text-xs text-muted dark:text-muted-dark text-center py-4">{{ __('No deals') }}</p>

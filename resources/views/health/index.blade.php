@@ -28,16 +28,16 @@
 
                 <dl class="mt-4 pt-4 border-t border-line dark:border-line-dark grid grid-cols-2 gap-y-2 text-sm">
                     <dt class="text-muted dark:text-muted-dark">{{ __('Customers') }}</dt>
-                    <dd class="text-end text-ink dark:text-ink-dark tabular-nums">{{ number_format($totals['customers']) }}</dd>
+                    <dd class="text-end text-ink dark:text-ink-dark">{{ number_format($totals['customers']) }}</dd>
 
                     <dt class="text-muted dark:text-muted-dark">{{ __('Contacts') }}</dt>
-                    <dd class="text-end text-ink dark:text-ink-dark tabular-nums">{{ number_format($totals['contacts']) }}</dd>
+                    <dd class="text-end text-ink dark:text-ink-dark">{{ number_format($totals['contacts']) }}</dd>
 
                     <dt class="text-muted dark:text-muted-dark">{{ __('Open deals') }}</dt>
-                    <dd class="text-end text-ink dark:text-ink-dark tabular-nums">{{ number_format($totals['open_deals']) }}</dd>
+                    <dd class="text-end text-ink dark:text-ink-dark">{{ number_format($totals['open_deals']) }}</dd>
 
                     <dt class="text-muted dark:text-muted-dark">{{ __('Leads') }}</dt>
-                    <dd class="text-end text-ink dark:text-ink-dark tabular-nums">{{ number_format($totals['leads']) }}</dd>
+                    <dd class="text-end text-ink dark:text-ink-dark">{{ number_format($totals['leads']) }}</dd>
                 </dl>
             </div>
 
@@ -66,7 +66,7 @@
                                 </div>
 
                                 <div class="shrink-0 text-end">
-                                    <p class="text-sm font-semibold text-ink dark:text-ink-dark tabular-nums">{{ number_format($issue['count']) }}</p>
+                                    <p class="text-sm font-semibold text-ink dark:text-ink-dark">{{ number_format($issue['count']) }}</p>
 
                                     <a href="{{ $issue['route'] }}" class="text-xs font-medium text-primary-strong dark:text-primary-dark-strong hover:underline">
                                         {{ __('Review') }}
