@@ -108,9 +108,11 @@
                     </table>
                 </div>
 
-                <div class="px-6 py-4 border-t border-line dark:border-line-dark">
-                    {{ $invitations->links() }}
-                </div>
+                @if ($invitations->hasPages())
+                    <div class="px-6 py-4 border-t border-line dark:border-line-dark">
+                        {{ $invitations->links() }}
+                    </div>
+                @endif
             @endif
         </div>
     </div>

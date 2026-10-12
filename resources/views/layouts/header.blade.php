@@ -8,8 +8,11 @@
 
     The controls are md-only; below that the mobile top bar carries them,
     but the title still needs to show, so only the group is hidden.
+
+    The row is 4rem tall and grows only when a page's header wraps onto a
+    second line, as the deal page's does at narrow widths.
 --}}
-<div class="h-16 flex items-center gap-4">
+<div class="min-h-16 py-3 flex items-center gap-4">
     <div class="min-w-0 flex-1">
         {{ $header ?? '' }}
     </div>

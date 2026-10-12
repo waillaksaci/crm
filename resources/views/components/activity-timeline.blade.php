@@ -64,7 +64,10 @@
                             <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted dark:text-muted-dark">
                                 <span>{{ $activity->type->label() }}</span>
                                 <span aria-hidden="true">·</span>
-                                <span>{{ $activity->user->name }}</span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <x-initials-avatar :name="$activity->user->name" />
+                                    {{ $activity->user->name }}
+                                </span>
                                 <span aria-hidden="true">·</span>
                                 <time datetime="{{ $activity->created_at->toIso8601String() }}" title="{{ $activity->created_at->format('M j, Y g:ia') }}">
                                     {{ $activity->created_at->diffForHumans() }}

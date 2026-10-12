@@ -31,7 +31,10 @@
                             @foreach ($members as $member)
                                 <tr class="hover:bg-canvas dark:hover:bg-canvas-dark">
                                     <td class="px-6 py-2 text-sm font-medium text-ink dark:text-ink-dark">
-                                        {{ $member->name }}
+                                        <span class="inline-flex items-center gap-2 align-middle">
+                                            <x-initials-avatar :name="$member->name" />
+                                            {{ $member->name }}
+                                        </span>
                                         @if ($member->id === auth()->id())
                                             <span class="ms-1.5 inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium bg-badge-neutral-tint text-badge-neutral-text dark:bg-badge-dark-neutral-tint dark:text-badge-dark-neutral-text">
                                                 {{ __('You') }}
@@ -60,9 +63,11 @@
                     </table>
                 </div>
 
-                <div class="px-6 py-4 border-t border-line dark:border-line-dark">
-                    {{ $members->links() }}
-                </div>
+                @if ($members->hasPages())
+                    <div class="px-6 py-4 border-t border-line dark:border-line-dark">
+                        {{ $members->links() }}
+                    </div>
+                @endif
             @endif
         </div>
     </div>

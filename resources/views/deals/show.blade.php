@@ -1,8 +1,10 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div class="flex items-baseline gap-3 min-w-0">
-                <h2 class="text-2xl font-semibold tracking-tight text-ink dark:text-ink-dark truncate">
+        {{-- When the title and the actions do not fit on one row, the actions
+             take a row of their own and the title truncates on the first. --}}
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <div class="flex items-baseline gap-3 min-w-0 max-w-full">
+                <h2 class="text-2xl font-semibold tracking-tight text-ink dark:text-ink-dark truncate" title="{{ $deal->title }}">
                     {{ $deal->title }}
                 </h2>
 
@@ -13,8 +15,8 @@
                 </span>
             </div>
 
-            <div class="flex items-center gap-4">
-                <a href="{{ route('deals.index') }}" class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark">
+            <div class="flex items-center gap-4 shrink-0">
+                <a href="{{ route('deals.index') }}" class="text-sm text-muted dark:text-muted-dark hover:text-ink dark:hover:text-ink-dark whitespace-nowrap">
                     {{ __('Back to deals') }}
                 </a>
 
@@ -33,6 +35,10 @@
     </x-slot>
 
     <div class="pb-16">
+        <div class="mb-6">
+            <x-deal-stage-track :stage="$deal->stage" />
+        </div>
+
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
 
             <div class="lg:col-span-2 space-y-6">

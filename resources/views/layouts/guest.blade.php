@@ -23,6 +23,8 @@
 
         <title>{{ config('app.name', 'Laravel') }}</title>
 
+        <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=schibsted-grotesk:400,500,600,700&display=swap" rel="stylesheet" />
@@ -33,7 +35,8 @@
     <body class="font-sans bg-canvas dark:bg-canvas-dark text-ink dark:text-ink-dark antialiased">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-canvas dark:bg-canvas-dark">
             <div>
-                <a href="/" class="text-base font-semibold text-ink dark:text-ink-dark">
+                <a href="/" class="inline-flex items-center gap-2 text-base font-semibold text-ink dark:text-ink-dark">
+                    <x-brand-mark />
                     {{ __('CRM') }}
                 </a>
             </div>

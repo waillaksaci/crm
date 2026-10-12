@@ -34,6 +34,20 @@ enum DealStage: string
     }
 
     /**
+     * The solid fill for this stage wherever it is drawn as a bar: the
+     * dashboard breakdown and the stage track on a deal. The two endings
+     * take their own colours; every open stage is the primary.
+     */
+    public function fillClasses(): string
+    {
+        return match ($this) {
+            self::Won => 'bg-success dark:bg-success-dark',
+            self::Lost => 'bg-muted dark:bg-muted-dark',
+            default => 'bg-primary dark:bg-primary-dark',
+        };
+    }
+
+    /**
      * Whether a deal in this stage is out of the active pipeline.
      */
     public function isClosed(): bool

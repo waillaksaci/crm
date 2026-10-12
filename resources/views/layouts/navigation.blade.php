@@ -55,7 +55,8 @@
 {{-- Sidebar: fixed from md upwards. --}}
 <aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:start-0 md:w-60 bg-shell dark:bg-shell-dark border-e border-line dark:border-line-dark">
     <div class="px-5 h-16 flex items-center">
-        <a href="{{ route('dashboard') }}" class="text-base font-semibold text-ink dark:text-ink-dark">
+        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-base font-semibold text-ink dark:text-ink-dark">
+            <x-brand-mark />
             {{ __('CRM') }}
         </a>
     </div>
@@ -79,7 +80,8 @@
 {{-- Top bar: below md the sidebar collapses into this. --}}
 <div x-data="{ open: false }" class="md:hidden bg-shell dark:bg-shell-dark border-b border-line dark:border-line-dark">
     <div class="px-5 h-16 flex items-center justify-between">
-        <a href="{{ route('dashboard') }}" class="text-base font-semibold text-ink dark:text-ink-dark">
+        <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 text-base font-semibold text-ink dark:text-ink-dark">
+            <x-brand-mark />
             {{ __('CRM') }}
         </a>
 

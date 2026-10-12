@@ -57,6 +57,8 @@ class TeamMembersPageTest extends TestCase
      * The table's rows, each as the text of its cells: name, email, role,
      * joined, actions. Entities are decoded, so a name like O'Reilly
      * compares as written; escaping has its own test on the raw markup.
+     * Elements marked aria-hidden, such as the initials avatar, are dropped
+     * first: they are decoration, not part of what the cell says.
      *
      * @return list<list<string>>
      */
@@ -69,7 +71,11 @@ class TeamMembersPageTest extends TestCase
             preg_match_all('#<td[^>]*>(.*?)</td>#s', $row, $cells);
 
             return array_map(
-                fn (string $cell) => html_entity_decode(trim(preg_replace('/\s+/', ' ', strip_tags($cell))), ENT_QUOTES | ENT_HTML5),
+                function (string $cell) {
+                    $cell = preg_replace('#<(\w+)\b[^>]*\saria-hidden="true"[^>]*>.*?</\1>#s', '', $cell);
+
+                    return html_entity_decode(trim(preg_replace('/\s+/', ' ', strip_tags($cell))), ENT_QUOTES | ENT_HTML5);
+                },
                 $cells[1],
             );
         }, $rows[1]);

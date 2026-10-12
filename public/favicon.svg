@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+    <!-- The brand mark, as drawn in resources/views/components/brand-mark.blade.php.
+         The fill is `primary` from tailwind.config.js; change the two together. -->
+    <rect width="32" height="32" rx="7" fill="#1F3A93"/>
+    <path d="M20.95 11.05A7 7 0 1 0 20.95 20.95" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
