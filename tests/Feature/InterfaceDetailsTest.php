@@ -5,10 +5,12 @@ namespace Tests\Feature;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Deal;
+use App\Models\Lead;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -269,6 +271,25 @@ class InterfaceDetailsTest extends TestCase
         $this->assertStringNotContainsString('Show all', $panel);
     }
 
+    public function test_the_header_counts_the_items_listed_when_more_follow_ups_are_overdue_than_fit(): void
+    {
+        // Eleven are overdue and the panel lists eight of them.
+        Activity::factory()->for($this->user)->for($this->customer, 'subject')->count(11)->create([
+            'created_at' => now()->subDays(5),
+            'due_at' => now()->subDays(3),
+        ]);
+        $this->deal(['title' => 'Gone quiet']);
+
+        $panel = $this->attentionPanel();
+        $items = $this->attentionItems($panel);
+
+        $this->assertSame(1, preg_match('#(\d+) things? needs? attention#', $panel, $header), 'no count in the panel header');
+
+        $this->assertCount(9, $items, 'eight follow-ups and the stale deal');
+        $this->assertSame(count($items), (int) $header[1], 'the header promises exactly what the list holds');
+        $this->assertSame(1, preg_match('#<button\b[^>]*>\s*Show all 9\s*</button>#s', $panel), '"Show all" names the same number');
+    }
+
     // ---------------------------------------------------------------- trend
 
     /** The Customers tile, which is where the customer trend is drawn. */
@@ -409,5 +430,111 @@ class InterfaceDetailsTest extends TestCase
 
         $this->assertStringStartsWith('<div', $after);
         $this->assertStringContainsString('aria-label="Pagination Navigation"', $after);
+    }
+
+    // ---------------------------------------------------------- list pages
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function lists(): array
+    {
+        return [
+            'customers' => ['customers'],
+            'leads' => ['leads'],
+            'deals' => ['deals'],
+        ];
+    }
+
+    /**
+     * A list page holding $rows records, reduced to whatever follows its
+     * table inside the card: nothing on a single page, the pagination strip
+     * once there is a second.
+     */
+    private function afterListTable(string $list, int $rows): string
+    {
+        match ($list) {
+            // setUp has already made one customer.
+            'customers' => Customer::factory()->for($this->user)->count($rows - 1)->create(),
+            'leads' => Lead::factory()->for($this->user)->count($rows)->create(),
+            'deals' => Deal::factory()->for($this->user)->for($this->customer)->count($rows)->create(),
+        };
+
+        $html = $this->actingAs($this->user)->get(route("{$list}.index"))->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match('#</table>(.*?)</main>#s', $html, $after), "no table on the {$list} page");
+
+        // Drop the closing tags of the wrappers on either side; an empty strip
+        // still leaves its opening tag behind.
+        return trim(preg_replace('#^(\s*</div>)+|(\s*</div>)+\s*$#', '', $after[1]));
+    }
+
+    #[DataProvider('lists')]
+    public function test_a_single_page_of_a_list_has_no_pagination_strip(string $list): void
+    {
+        $this->assertSame('', $this->afterListTable($list, 3));
+    }
+
+    #[DataProvider('lists')]
+    public function test_a_second_page_of_a_list_brings_the_pagination_strip(string $list): void
+    {
+        // Twenty-six is more than any of the three pages holds.
+        $after = $this->afterListTable($list, 26);
+
+        $this->assertStringStartsWith('<div', $after);
+        $this->assertStringContainsString('aria-label="Pagination Navigation"', $after);
+    }
+
+    // ---------------------------------------------------------- shared header
+
+    public function test_the_header_folds_its_search_behind_a_button_that_reports_its_state(): void
+    {
+        $html = $this->dashboard();
+
+        $this->assertSame(1, preg_match('#<button\b([^>]*\bdata-search-toggle\b[^>]*)>#s', $html, $toggle), 'no search toggle in the header');
+        $this->assertStringContainsString('aria-label="Search"', $toggle[1]);
+        $this->assertStringContainsString('aria-expanded="false"', $toggle[1], 'closed until Alpine says otherwise');
+        $this->assertStringContainsString(':aria-expanded="searchOpen.toString()"', $toggle[1], 'the state is bound, not fixed');
+        $this->assertStringContainsString('aria-controls="header-search"', $toggle[1]);
+        $this->assertStringContainsString('lg:hidden', $toggle[1], 'the button is for below lg only');
+    }
+
+    public function test_the_folded_search_is_the_whole_search_box_and_the_only_desktop_one(): void
+    {
+        $html = $this->dashboard();
+
+        // What the button controls: one element, holding the field and the
+        // panel its results land in.
+        $this->assertSame(1, substr_count($html, 'id="header-search"'));
+        $box = $this->between($html, 'id="header-search"', 'data-search-toggle');
+
+        $this->assertSame(1, preg_match('#<input\b([^>]*\bid="global-search"[^>]*)>#s', $box, $field), 'no search field inside what the button controls');
+        $this->assertStringContainsString('type="search"', $field[1]);
+        $this->assertStringContainsString('data-search-input', $field[1]);
+        $this->assertStringContainsString('data-search-url="'.route('search').'"', $field[1]);
+        $this->assertStringContainsString('aria-controls="global-search-results"', $field[1]);
+        $this->assertStringContainsString('id="global-search-results"', $box);
+        $this->assertStringContainsString('<label for="global-search"', $box);
+
+        // Folded, not duplicated: the same box serves lg and up.
+        $this->assertSame(1, substr_count($html, 'id="global-search"'));
+    }
+
+    public function test_the_user_menu_trigger_shows_initials_and_keeps_the_name_for_screen_readers(): void
+    {
+        $ada = User::factory()->create(['name' => 'Ada King Lovelace']);
+
+        $html = $this->actingAs($ada)->get(route('dashboard'))->assertOk()->getContent();
+
+        $this->assertSame(
+            1,
+            preg_match(
+                '#<button type="button"[^>]*>\s*<span aria-hidden="true" class="([^"]*)">AL</span>\s*<span class="sr-only lg:not-sr-only">Ada King Lovelace</span>#s',
+                $html,
+                $trigger,
+            ),
+            'the user menu trigger does not hold the avatar followed by the name',
+        );
+        $this->assertStringContainsString('lg:hidden', $trigger[1], 'the initials give way to the name from lg up');
     }
 }
