@@ -80,7 +80,7 @@ Team  →  has many Users; customers, leads, deals and activities carry its team
 
 ## Setup
 
-Requires PHP 8.4, Composer, and Node 18+.
+Requires PHP 8.4, Composer, and Node 20.19+ or 22.12+.
 
 ```bash
 git clone https://github.com/waillaksaci/crm.git
