@@ -309,9 +309,11 @@ class MemberRemovalTest extends TestCase
         // it recording once the removal is done.
         $recording = true;
         $queries = [];
-        DB::listen(function ($query) use (&$recording, &$queries) {
+        $levels = [];
+        DB::listen(function ($query) use (&$recording, &$queries, &$levels) {
             if ($recording) {
                 $queries[] = $query->sql;
+                $levels[] = $query->connection->transactionLevel();
             }
         });
 
@@ -367,6 +369,7 @@ class MemberRemovalTest extends TestCase
             $lock = $queries[$locking[0]];
             $this->assertStringStartsWith('select * from '.$grammar->wrapTable('users'), $lock);
             $this->assertStringContainsString('where '.$grammar->wrap('team_id').' = ?', $lock);
+            $this->assertGreaterThan($baseLevel, $levels[$locking[0]], 'the lock was taken outside the transaction');
             $before = array_slice($queries, 0, $locking[0]);
         }
 
