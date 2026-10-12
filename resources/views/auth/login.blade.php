@@ -38,7 +38,7 @@
         <!-- Remember Me -->
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-field dark:border-field-dark text-primary-strong shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30" name="remember">
+                <input id="remember_me" type="checkbox" class="rounded border-field dark:border-field-dark text-primary-strong dark:text-primary-dark-strong shadow-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30" name="remember">
                 <span class="ms-2 text-sm text-muted dark:text-muted-dark">{{ __('Remember me') }}</span>
             </label>
         </div>

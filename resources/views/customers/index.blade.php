@@ -71,8 +71,8 @@
                                             <td class="px-6 py-2 whitespace-nowrap">
                                                 <x-customer-status-badge :status="$customer->status" />
                                             </td>
-                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end">{{ $customer->deals_count }}</td>
-                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end">{{ $customer->contacts_count }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end tabular-nums">{{ $customer->deals_count }}</td>
+                                            <td class="px-6 py-2 whitespace-nowrap text-sm text-muted dark:text-muted-dark text-end tabular-nums">{{ $customer->contacts_count }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>

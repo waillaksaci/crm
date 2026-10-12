@@ -31,7 +31,7 @@
             <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Customers') }}</p>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <p class="text-2xl font-semibold text-ink dark:text-ink-dark">{{ number_format($totalCustomers) }}</p>
+                    <p class="text-2xl font-semibold text-ink dark:text-ink-dark tabular-nums">{{ number_format($totalCustomers) }}</p>
                     @if ($customersTrend)
                         <span @class([
                             'text-xs font-medium',
@@ -43,19 +43,19 @@
                         </span>
                     @endif
                 </div>
-                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ number_format($activeCustomers) }} {{ __('active') }}</p>
+                <p class="mt-1 text-xs text-muted dark:text-muted-dark tabular-nums">{{ number_format($activeCustomers) }} {{ __('active') }}</p>
             </div>
 
             <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Open Pipeline') }}</p>
-                <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark">${{ number_format($openPipelineValue, 0) }}</p>
+                <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark tabular-nums">${{ number_format($openPipelineValue, 0) }}</p>
                 <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ __('deals not yet won or lost') }}</p>
             </div>
 
             <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Won This Month') }}</p>
                 <div class="mt-1 flex items-baseline gap-2">
-                    <p class="text-2xl font-semibold text-ink dark:text-ink-dark">${{ number_format($wonThisMonthValue, 0) }}</p>
+                    <p class="text-2xl font-semibold text-ink dark:text-ink-dark tabular-nums">${{ number_format($wonThisMonthValue, 0) }}</p>
                     @if ($wonTrend)
                         <span @class([
                             'text-xs font-medium',
@@ -67,12 +67,12 @@
                         </span>
                     @endif
                 </div>
-                <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ trans_choice('{1}:count deal|[0,*]:count deals', $wonThisMonthCount, ['count' => number_format($wonThisMonthCount)]) }}</p>
+                <p class="mt-1 text-xs text-muted dark:text-muted-dark tabular-nums">{{ trans_choice('{1}:count deal|[0,*]:count deals', $wonThisMonthCount, ['count' => number_format($wonThisMonthCount)]) }}</p>
             </div>
 
             <div class="col-span-12 sm:col-span-6 lg:col-span-3 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <p class="text-sm font-medium text-muted dark:text-muted-dark">{{ __('Active Leads') }}</p>
-                <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark">{{ number_format($activeLeadsCount) }}</p>
+                <p class="mt-1 text-2xl font-semibold text-ink dark:text-ink-dark tabular-nums">{{ number_format($activeLeadsCount) }}</p>
                 <p class="mt-1 text-xs text-muted dark:text-muted-dark">{{ __('not converted or unqualified') }}</p>
             </div>
 
@@ -91,7 +91,7 @@
             <div class="col-span-12 bg-surface dark:bg-surface-dark border border-line dark:border-line-dark shadow-soft dark:shadow-none rounded-md p-5">
                 <div class="flex items-baseline justify-between">
                     <h3 class="text-base font-semibold text-ink dark:text-ink-dark">{{ __('Pipeline by Stage') }}</h3>
-                    <span class="text-xs text-muted dark:text-muted-dark">${{ number_format($pipelineTotal, 0) }} {{ __('total') }}</span>
+                    <span class="text-xs text-muted dark:text-muted-dark tabular-nums">${{ number_format($pipelineTotal, 0) }} {{ __('total') }}</span>
                 </div>
 
                 @if ($dealsByStage->isEmpty())
@@ -113,7 +113,7 @@
                                     <div class="h-full rounded bg-primary dark:bg-primary-dark" style="width: {{ round($share, 2) }}%"></div>
                                 </div>
 
-                                <span class="w-8 shrink-0 text-end text-xs text-muted dark:text-muted-dark">{{ $count }}</span>
+                                <span class="w-8 shrink-0 text-end text-xs text-muted dark:text-muted-dark tabular-nums">{{ $count }}</span>
                                 <span class="w-24 shrink-0 text-end text-sm text-ink dark:text-ink-dark tabular-nums">${{ number_format($total, 0) }}</span>
                             </div>
                         @endforeach

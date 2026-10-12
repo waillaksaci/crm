@@ -39,7 +39,7 @@
                         <a href="{{ route('leads.index', $filter['value'] ? ['status' => $filter['value']->value] : []) }}"
                             @class([
                                 'px-2.5 py-1 rounded text-sm',
-                                'bg-primary dark:bg-primary-dark text-ink dark:text-shell-dark font-medium' => $status === $filter['value'],
+                                'bg-primary dark:bg-primary-dark text-white dark:text-ink font-medium' => $status === $filter['value'],
                                 'text-muted dark:text-muted-dark hover:bg-canvas dark:hover:bg-line-dark hover:text-ink dark:hover:text-ink-dark' => $status !== $filter['value'],
                             ])>
                             {{ __($filter['label']) }}
