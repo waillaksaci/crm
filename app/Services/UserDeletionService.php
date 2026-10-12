@@ -47,6 +47,7 @@ class UserDeletionService
      */
     public function delete(User $user): void
     {
+        // Three attempts: an invitation accept or a lead conversion can deadlock this.
         DB::transaction(function () use ($user) {
             $teamId = User::query()->whereKey($user->id)->value('team_id');
 
@@ -98,6 +99,6 @@ class UserDeletionService
             }
 
             $leaver->delete();
-        });
+        }, attempts: 3);
     }
 }

@@ -42,6 +42,7 @@ class MemberRemovalService
      */
     public function remove(User $actor, int $targetId): User
     {
+        // Three attempts: an invitation accept or a lead conversion can deadlock this.
         return DB::transaction(function () use ($actor, $targetId) {
             $teamId = User::query()->whereKey($actor->id)->value('team_id');
 
@@ -92,6 +93,6 @@ class MemberRemovalService
             $target->forceFill(['team_id' => $team->id, 'role' => TeamRole::Owner])->save();
 
             return $target;
-        });
+        }, attempts: 3);
     }
 }

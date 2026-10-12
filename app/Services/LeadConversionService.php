@@ -18,6 +18,7 @@ class LeadConversionService
      */
     public function convert(Lead $lead, ?array $dealData = null): Customer
     {
+        // Three attempts: deleting or removing the lead's owner can deadlock this.
         return DB::transaction(function () use ($lead, $dealData) {
             $lead = Lead::query()->lockForUpdate()->findOrFail($lead->id);
 
@@ -57,7 +58,7 @@ class LeadConversionService
             $lead->save();
 
             return $customer;
-        });
+        }, attempts: 3);
     }
 
     /**

@@ -117,6 +117,7 @@ class RegisteredUserController extends Controller
             throw $this->invalidInvitation();
         }
 
+        // Three attempts: an account deletion or a member removal can deadlock this.
         $user = DB::transaction(function () use ($request, $token) {
             $invitation = Invitation::findByTokenForUpdate($token);
 
@@ -137,7 +138,7 @@ class RegisteredUserController extends Controller
             $invitation->forceFill(['used_at' => now(), 'used_by' => $user->id])->save();
 
             return $user;
-        });
+        }, attempts: 3);
 
         // After the commit, and to the dashboard: no redirect carries the token.
         event(new Registered($user));
