@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .find((candidate) => candidate.offsetParent !== null);
 
         if (! input) {
-            // Between md and lg the header's box is folded behind a button;
+            // Between md and xl the header's box is folded behind a button;
             // opening it moves focus into the field.
             const toggle = [...document.querySelectorAll('[data-search-toggle]')]
                 .find((candidate) => candidate.offsetParent !== null);

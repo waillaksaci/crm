@@ -496,7 +496,7 @@ class InterfaceDetailsTest extends TestCase
         $this->assertStringContainsString('aria-expanded="false"', $toggle[1], 'closed until Alpine says otherwise');
         $this->assertStringContainsString(':aria-expanded="searchOpen.toString()"', $toggle[1], 'the state is bound, not fixed');
         $this->assertStringContainsString('aria-controls="header-search"', $toggle[1]);
-        $this->assertStringContainsString('lg:hidden', $toggle[1], 'the button is for below lg only');
+        $this->assertStringContainsString('xl:hidden', $toggle[1], 'the button is for below xl only');
     }
 
     public function test_the_folded_search_is_the_whole_search_box_and_the_only_desktop_one(): void
@@ -516,7 +516,7 @@ class InterfaceDetailsTest extends TestCase
         $this->assertStringContainsString('id="global-search-results"', $box);
         $this->assertStringContainsString('<label for="global-search"', $box);
 
-        // Folded, not duplicated: the same box serves lg and up.
+        // Folded, not duplicated: the same box serves xl and up.
         $this->assertSame(1, substr_count($html, 'id="global-search"'));
     }
 
@@ -529,12 +529,12 @@ class InterfaceDetailsTest extends TestCase
         $this->assertSame(
             1,
             preg_match(
-                '#<button type="button"[^>]*>\s*<span aria-hidden="true" class="([^"]*)">AL</span>\s*<span class="sr-only lg:not-sr-only">Ada King Lovelace</span>#s',
+                '#<button type="button"[^>]*>\s*<span aria-hidden="true" class="([^"]*)">AL</span>\s*<span class="sr-only xl:not-sr-only">Ada King Lovelace</span>#s',
                 $html,
                 $trigger,
             ),
             'the user menu trigger does not hold the avatar followed by the name',
         );
-        $this->assertStringContainsString('lg:hidden', $trigger[1], 'the initials give way to the name from lg up');
+        $this->assertStringContainsString('xl:hidden', $trigger[1], 'the initials give way to the name from xl up');
     }
 }

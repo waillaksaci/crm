@@ -12,14 +12,14 @@
     The row is 4rem tall and grows only when a page's header wraps onto a
     second line, as the deal page's does at narrow widths.
 
-    Between md and lg the sidebar leaves too little room for the title and
+    Between md and xl the sidebar leaves too little room for the title and
     the full controls, so two of them fold. The search box is the same one
-    element throughout: from lg it sits in the row, and below lg it wraps
+    element throughout: from xl it sits in the row, and below xl it wraps
     onto a full-width row of its own, shown only once its button opens it.
-    The user menu shows initials in place of the name. From lg up nothing
+    The user menu shows initials in place of the name. From xl up nothing
     folds and the row lays out exactly as it did before.
 --}}
-<div class="min-h-16 py-3 flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-3"
+<div class="min-h-16 py-3 flex flex-wrap xl:flex-nowrap items-center gap-x-4 gap-y-3"
     x-data="{
         searchOpen: false,
         toggleSearch() {
@@ -52,18 +52,18 @@
         {{ $header ?? '' }}
     </div>
 
-    {{-- lg:-me-3 leaves the box the same 4px from the bell that it had as
+    {{-- xl:-me-3 leaves the box the same 4px from the bell that it had as
          the first of the controls. --}}
     <div id="header-search" x-ref="search" :class="searchOpen ? 'md:block' : ''"
-        class="hidden md:order-last md:basis-full lg:block lg:order-none lg:basis-auto lg:-me-3">
-        <x-global-search id="global-search" input-class="w-full lg:w-64" panel-class="inset-x-0 lg:inset-x-auto lg:w-80 lg:end-0" />
+        class="hidden md:order-last md:basis-full xl:block xl:order-none xl:basis-auto xl:-me-3">
+        <x-global-search id="global-search" input-class="w-full xl:w-64" panel-class="inset-x-0 xl:inset-x-auto xl:w-80 xl:end-0" />
     </div>
 
     <div class="hidden md:flex items-center gap-1 -me-2">
         <button type="button" x-ref="searchToggle" data-search-toggle @click="toggleSearch()"
             aria-label="{{ __('Search') }}" title="{{ __('Search') }}" aria-controls="header-search"
             aria-expanded="false" :aria-expanded="searchOpen.toString()"
-            class="lg:hidden shrink-0 inline-flex items-center justify-center p-2 rounded text-muted dark:text-muted-dark hover:bg-canvas dark:hover:bg-line-dark hover:text-ink dark:hover:text-ink-dark focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 transition duration-150 ease-in-out">
+            class="xl:hidden shrink-0 inline-flex items-center justify-center p-2 rounded text-muted dark:text-muted-dark hover:bg-canvas dark:hover:bg-line-dark hover:text-ink dark:hover:text-ink-dark focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 transition duration-150 ease-in-out">
             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
             </svg>
@@ -77,9 +77,9 @@
             <x-slot name="trigger">
                 <button type="button"
                     class="inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-sm font-medium text-ink dark:text-ink-dark hover:bg-canvas dark:hover:bg-line-dark focus:outline-none focus:ring-1 focus:ring-primary/30 dark:focus:ring-primary-dark/30 transition duration-150 ease-in-out">
-                    {{-- Initials below lg, with the name still there for a screen reader. --}}
-                    <x-initials-avatar :name="Auth::user()->name" class="lg:hidden" />
-                    <span class="sr-only lg:not-sr-only">{{ Auth::user()->name }}</span>
+                    {{-- Initials below xl, with the name still there for a screen reader. --}}
+                    <x-initials-avatar :name="Auth::user()->name" class="xl:hidden" />
+                    <span class="sr-only xl:not-sr-only">{{ Auth::user()->name }}</span>
 
                     <svg class="w-4 h-4 shrink-0 text-muted dark:text-muted-dark" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
