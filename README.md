@@ -53,7 +53,7 @@ That logic isn't a separate module. It reads the same tables everything else doe
 | Frontend | Blade, Tailwind CSS, Alpine.js |
 | Database | SQLite (development), MySQL-compatible |
 | Auth | Laravel Breeze |
-| Testing | PHPUnit, 493 tests |
+| Testing | PHPUnit, 502 tests |
 | CI | GitHub Actions |
 
 Deliberately server-rendered. No SPA, no API layer, no build complexity beyond compiling Tailwind.
@@ -113,7 +113,7 @@ The seeder creates 25 customers with contacts, 20 leads, 40-odd deals spread acr
 php artisan test
 ```
 
-493 tests. The suite is weighted toward the things that would be worst if they broke:
+502 tests. The suite is weighted toward the things that would be worst if they broke:
 
 - **Authorization boundaries** — can one user reach another team's records by id, through a form field, in a bulk action, or via search?
 - **Business invariants** — exactly one primary contact per customer; a converted lead can't be edited; won deals can't change stage; activities can't outlive their subject.
@@ -162,7 +162,7 @@ That last category is unusual and deliberate. A test asserting *"10,000 rows all
 
 What exists and what doesn't:
 
-- CI runs the suite, including the team migrations, on SQLite and on MySQL 8. On MySQL it also rolls back and re-applies the seven newest migrations (the five team ones, invitations and the role column) and runs the seeder on a fresh database. Five lock tests check that the real MySQL grammar emits `FOR UPDATE`: contact promotion, revoking an invitation and accepting one each lock their rows inside the transaction; account deletion takes exactly one lock on users, by `team_id`, inside the transaction; and member removal issues exactly one locking query, on users by `team_id`, with only the read of the actor's `team_id` before it. Two things are still unproven: concurrent locking under real contention, since the tests show the lock is requested, not that two requests serialise; and the migrations against a large production database, since CI ran them on empty or small test data.
+- CI runs the suite, including the team migrations, on SQLite and on MySQL 8. On MySQL it also rolls back and re-applies the seven newest migrations (the five team ones, invitations and the role column) and runs the seeder on a fresh database. Five lock tests check that the real MySQL grammar emits `FOR UPDATE`: contact promotion, revoking an invitation and accepting one each lock their rows inside the transaction; account deletion takes exactly one lock on users, by `team_id`, inside the transaction; and member removal issues exactly one locking query, on users by `team_id`, with only the read of the actor's `team_id` before it, inside the transaction. Two things are still unproven: concurrent locking under real contention, since the tests show the lock is requested, not that two requests serialise; and the migrations against a large production database, since CI ran them on empty or small test data.
 - There is no cap on outstanding invitations, only a rate limit on creating them.
 - An existing account can't join another team. Removal does move an account to a new team, but only after its records have gone to the owner; joining would mean moving the records with it, which is the account-deletion transfer run in reverse.
 - An invitation isn't bound to an email address, so whoever holds the link can use it.
@@ -175,6 +175,7 @@ What exists and what doesn't:
 - Teams grow by invitation link (see Teams). There are two roles, owner and member, and they govern team management only: every member can see and act on every record of the team, list the team's members, and list and create invitations. Each team has one owner. Registering alone makes one, joining by invitation makes a member, when an owner deletes their account the longest-standing remaining member takes over, and a removed member becomes the owner of a new team of their own. Promoting members, several owners, and leaving a team without deleting the account don't exist yet.
 - A removed member gets no notice.
 - Requests already in flight when a removal commits. An edit or delete that is already running can still change one record on the old team, because the policies compare the team of the user the request loaded. A create can land on the old team under the removed member: the owner's team is read in one statement and the row inserted in the next, so a read just before the removal commits and an insert just after puts it there. Customers and leads take the team from that read. Deals and activities read the owner's team again when they are saved and refuse a mismatch, so one saved after the removal commits is refused, but the same window applies to that read.
+- Accepting an invitation, converting a lead, deleting an account and removing a member are retried up to three times when the database reports a deadlock. The tests inject that error; none produces a real one.
 - No soft deletes. Deletion is permanent.
 - Concurrency is protected with row locks. The suite runs on SQLite, which ignores them, and also on MySQL 8 in CI, where the lock tests check the lock is emitted — but nothing tests how it behaves under concurrent load.
 - No email or calendar integration.
